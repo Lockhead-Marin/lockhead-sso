@@ -59,7 +59,7 @@ The SRS step 2 branch for `legacy-crm` is dropped (LH-D03).
 | SSO session idle / max | 30 min / 10 h |
 | Remember device | Reduces new-device warnings only; never skips MFA (OI-06) |
 | Access token | 5 min |
-| Refresh token | Rotating; idle 30 min; max 10 h |
+| Refresh token | Rotating; idle 30 min; max 10 h (client session limits left at 0, which follows the SSO session) |
 | Sensitive clients | Re-authenticate after 30 min: `max_age=1800` |
 | Signing keys | ES256 preferred, RS256 for RSA-only clients; rotate every 90 days, publish 24 h before, keep old key 24 h |
 
@@ -76,6 +76,6 @@ The SRS step 2 branch for `legacy-crm` is dropped (LH-D03).
 
 | Environment | Example host | Realm | Data |
 |---|---|---|---|
-| Development | `localhost:8443` | `lockhead-dev` | Synthetic |
+| Development | `localhost:8080` (`lockhead/realm-config/dev`) | `lockhead` (set by `LOCKHEAD_REALM`) | Synthetic |
 | Staging / UAT | `sso-uat.<domain>` | deployment realm | Anonymised copy |
 | Production | `sso.<domain>` | deployment realm | Real; deploy only via an approved pipeline |

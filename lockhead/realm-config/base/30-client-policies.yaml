@@ -1,0 +1,35 @@
+# LH-002 client policies (FR-SSO-01.01, SRS §3.4).
+# Owns: clientProfiles, clientPolicies. Applies to every client of the realm.
+realm: $(env:LOCKHEAD_REALM:-lockhead)
+clientProfiles:
+  profiles:
+    - name: lockhead-baseline
+      description: PKCE S256, exact redirect URIs, no implicit or password grant
+      executors:
+        - executor: pkce-enforcer
+          configuration:
+            auto-configure: "true"
+        - executor: secure-redirect-uris-enforcer
+          configuration:
+            allow-ipv4-loopback-address: "false"
+            allow-ipv6-loopback-address: "false"
+            allow-private-use-uri-scheme: "false"
+            allow-http-scheme: "$(env:LOCKHEAD_ALLOW_HTTP_REDIRECT_URIS:-false)"
+            allow-wildcard-context-path: "false"
+            allow-open-redirect: "false"
+            oauth-2-1-compliant: "false"
+        - executor: reject-implicit-grant
+          configuration:
+            auto-configure: "true"
+        - executor: reject-ropc-grant
+          configuration:
+            auto-configure: "true"
+clientPolicies:
+  policies:
+    - name: lockhead-baseline
+      description: Baseline for every client
+      enabled: true
+      conditions:
+        - condition: any-client
+          configuration: {}
+      profiles: [lockhead-baseline]

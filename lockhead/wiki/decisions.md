@@ -63,6 +63,7 @@ Hashed secret storage is deferred as a possible later change.
 * **A04 Admin REST:** Lockhead modules expose admin endpoints under the realm admin API and are protected by the `iam.*` realm roles.
 * **A05 Outbound events:** the CloudEvents webhook outbox (SRS §8.4) is kept but has no consumer today, so its card is late in the backlog.
 * **A06 Realm config as code:** realm configuration is versioned in `lockhead/realm-config`, split into one subdirectory per area so cards edit disjoint files (SRS §2.6.6).
+  It is applied with keycloak-config-cli, which updates an existing realm idempotently; the merge rules are in `lockhead/realm-config/README.md` (LH-002).
 
 ## SRS open decisions (§14)
 

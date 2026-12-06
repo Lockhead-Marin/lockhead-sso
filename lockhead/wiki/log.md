@@ -8,3 +8,5 @@ Newest entry last.
 ## [2026-12-06] lint | Split module ownership out of `backlog.md` into `modules.md` to keep pages under 1,000 words; one sentence per line fixes
 
 ## [2026-12-06] update | Owner decisions: OI-10 closed as LH-D06 (coarse roles, single `iam.approver`, `iam.helpdesk`), OI-09 closed as LH-D07 (no secret hashing now, show once, recommend `private_key_jwt`); dropped `lh_cs_` naming row
+
+## [2026-12-06] update | LH-002: A06 import mechanism (keycloak-config-cli), OI-21 PKCE error redirect vs error page, LH-002 acceptance wording, development host and realm, refresh token limits follow the SSO session
