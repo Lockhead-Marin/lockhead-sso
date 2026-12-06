@@ -4,7 +4,7 @@ Source: SRS §6.4.5, adapted to admin-managed lifecycle (LH-D03, A02).
 Built in `js/apps/admin-ui/src/lockhead/...`; backend `lockhead/lifecycle`, `lockhead/offboarding`, `lockhead/groups`.
 
 ### SSO-MH-20 User list
-Entry: Identity › Users; role `iam.admin` (full) or `iam.helpdesk` (view, unlock temporary lock) (OI-10).
+Entry: Identity › Users; role `iam.admin` (full) or `iam.helpdesk` (view, unlock temporary lock) (LH-D06).
 Fields: 6 stat cards (total, active, pending activation, locked, pending deactivation, disabled; click filters); search (name, email, `employee_id`, ≥ 2 chars); filters org unit (tree from MH-26), source (manual, SCIM), status, MFA (passkey, TOTP, none); table (user, `employee_id`, unit and title, source, MFA, status with warning flag, last login; 50 per page; multi-select); status chips (active, pending activation, locked until hh:mm, locked, pending deactivation, disabled).
 Actions: row → MH-22 (pending deactivation also links MH-24); "+ Create user" → MH-21; CSV export (no credentials, logged); row menu: force logout, lock (MH-23), send reset link, unlock temporary lock.
 Rules: no duplicate `employee_id` or email; service accounts are not listed (MH-30); active accounts must have MFA; pending accounts cannot use apps until MH-08–12 are done.

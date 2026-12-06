@@ -11,7 +11,7 @@ No other application connects to the database (§7.1).
 | User | `id` (= `sub`), `username`, `email`, `email_verified`, names, `enabled`, created time, extended attributes | Business state derives from `enabled`, `expires_at`, required actions, temporary lock. |
 | Credential | type (`password`, `otp`, `webauthn-passwordless`, `webauthn`, `recovery-codes`), label, created, last used | Hashes or public keys only. |
 | Group | path `/org/...` or `/func/...`; attributes `org_unit_code`, `source`, `status` | |
-| Client | `client_id`, name, type, redirect URIs, back-channel URL; attributes `owner_business`, `owner_tech`, `environment`, `min_acr` | Secret storage: OI-09. |
+| Client | `client_id`, name, type, redirect URIs, back-channel URL; attributes `owner_business`, `owner_tech`, `environment`, `min_acr` | Secret stored retrievably by Keycloak, shown once, never redisplayed (LH-D07). |
 | Session | `sid`, user, IP, start, last activity, clients, `acr` | |
 
 ## User profile attributes (§7.2a)

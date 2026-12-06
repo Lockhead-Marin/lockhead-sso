@@ -13,8 +13,6 @@ Each card that touches an issue names it; the implementing session picks the pro
 | OI-06 | New-device trigger and memory: first time seen vs unseen 90 days vs location differs from 30-day usual; remember device 30 days vs 90 days. | FR-SSO-01.08; §3.3; MH-07, MH-19 | New if device cookie or fingerprint unseen for 90 days, or country/city differs from the last 30 days; remember 90 days; remembering never skips MFA (MH-31). |
 | OI-07 | "Not me" result: revoke sessions and require reset vs also lock the account and raise a high alert. | FR-SSO-12.06; MH-07 | Revoke sessions, require password reset, raise high alert; lock only from the signed email link. |
 | OI-08 | Token signing: ES256 preferred vs RS256 stated on MH-28. | FR-SSO-13.01; §3.3; MH-28 | ES256 default, RS256 per client. |
-| OI-09 | Client secrets "stored hashed, never viewable again" vs Keycloak, which stores secrets retrievably. | MH-29, MH-30 | Open: hashing needs a **core change** in client credential storage; until decided, show once in the wizard and hide in Lockhead screens. |
-| OI-10 | Approver role: `iam.approver` vs `iam.security_approver` vs "second `iam.admin`" vs "CISO approves production"; `iam.helpdesk` appears only on MH-20. | §2.4; MH-20, MH-27, MH-29, MH-31, MH-34 | One role `iam.approver`, distinct from the requester; add `iam.helpdesk` (view, unlock temporary lock). |
 | OI-11 | Session limits: web 30 min idle / 10 h max vs a mobile app with 30-day refresh tokens. | FR-SSO-05.01; MH-19, MH-31 | Web limits as realm defaults; mobile clients use per-client offline settings only if a mobile app is registered. |
 | OI-12 | Org claims: `org_unit_code` and `groups` vs `department` and `legal_entity`. | §3.3, §8.2; MH-26 | `org_unit_code`, `groups`; add `legal_entity` only if a deployment needs it. |
 | OI-13 | Org tree source: SRS syncs `/org` from HR and makes it read-only; there is no HR source now. | FR-SSO-07.01, 07.02; LH-D03 | Admin-maintained `/org` tree (A02); "read-only" applies to non-admins. |
@@ -25,3 +23,5 @@ Each card that touches an issue names it; the implementing session picks the pro
 | OI-18 | Back-channel logout retries (3 times at 10, 30, 90 s) and the list of apps that acknowledged logout are not Keycloak behaviour. | FR-SSO-05.02, 05.07 | **Core change** in `services/` (LH-011). |
 | OI-19 | Removing the last qualifying credential must be blocked server side, but the account REST API is core. | FR-SSO-11.03; MH-18 | **Core change** guard, or a credential validator hook if one exists. |
 | OI-20 | Recovery-code login for passkey users opens a "limited session" that can only enrol a passkey; Keycloak has no such session type. | MH-04, MH-06, MH-12 | Implement as a forced passkey-registration required action with no token issued to clients until done. |
+
+Closed: OI-09 by LH-D07 and OI-10 by LH-D06 (`decisions.md`).

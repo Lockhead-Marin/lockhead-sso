@@ -39,4 +39,5 @@ The SRS threat "legacy password-verification API" is dropped with SSO-F14.
 
 ## Core changes with security impact
 
-Each needs a **core change** marker (LH-D02): lockout keying (OI-04), back-channel logout retries (OI-18), last-credential guard (OI-19), hashed client secrets if chosen (OI-09).
+Each needs a **core change** marker (LH-D02): lockout keying (OI-04), back-channel logout retries (OI-18), last-credential guard (OI-19).
+Hashed client secrets are deferred (LH-D07); until then secrets are shown once and never redisplayed, and `private_key_jwt` is recommended.

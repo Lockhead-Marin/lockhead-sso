@@ -6,8 +6,8 @@ Raw sources (Vietnamese, immutable) are in `lockhead/sources/`.
 
 ## Start here
 
-* [decisions.md](decisions.md) — authoritative decisions LH-D01 to D05, working assumptions, status of QĐ-SSO-01 to 12.
-* [open-issues.md](open-issues.md) — SRS contradictions and scope-cut gaps (OI-01 to OI-20) with proposed defaults.
+* [decisions.md](decisions.md) — authoritative decisions LH-D01 to D07, working assumptions, status of QĐ-SSO-01 to 12.
+* [open-issues.md](open-issues.md) — SRS contradictions and scope-cut gaps (OI-01 to OI-20; OI-09 and OI-10 closed) with proposed defaults.
 * [naming.md](naming.md) — MRC to Lockhead rename map and example deployment values.
 * [backlog.md](backlog.md) — 43 implementation cards in 6 parallel waves, with module ownership.
 * [modules.md](modules.md) — which card owns which directory, in order.

@@ -14,7 +14,6 @@ They are owned by the deployment team and the product owner; deployment data (ho
 | Dedicated or shared server (2 vCPU, 4 GB suggested) | QĐ-SSO-08, GĐ-SSO-04 |
 | Two named identity admins, one approver, sealed break-glass account | QĐ-SSO-11, SEC-SSO-03 |
 | Security mailbox for alerts (OI-16) | FR-SSO-12.04 |
-| Decide open issues OI-09 (hashed secrets) and OI-10 (approver role) | `open-issues.md` |
 
 ## Infrastructure
 

@@ -26,12 +26,11 @@ Customer deployment data (domain, realm name, people, example accounts) may stay
 | Schema `iam` (`iam.auth_event` and others) | Server tables prefixed `LOCKHEAD_` | See `data-model.md`. |
 | Event type prefix `vn.mrc.iam.` | `lockhead.iam.` | CloudEvents `type`. |
 | Header `X-MRC-Signature`, `X-MRC-Event-Id` | `X-Lockhead-Signature`, `X-Lockhead-Event-Id` | |
-| Client secret prefix `mrc_cs_` | `lh_cs_` | Only if custom secret generation is kept (see OI-09). |
 | Group names `grp-passkey-required`, `grp-ctv-ngoai`, `grp-it-admin` (screens) | `/func/passkey-required`, `/func/contractors`, `/func/it-admin` | SRS §3.3 path form wins. |
 
 ## Kept unchanged
 
-Realm roles `staff`, `contractor`, `iam.admin`, `iam.approver`, `iam.auditor` (plus `iam.helpdesk`, see OI-10).
+Realm roles `staff`, `contractor`, `iam.admin`, `iam.approver`, `iam.auditor`, `iam.helpdesk` (LH-D06).
 Group roots `/org/...` and `/func/...`.
 Privileged account prefix `adm-`.
 User attributes in `data-model.md`.

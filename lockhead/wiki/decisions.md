@@ -40,6 +40,20 @@ The SRS `iam-sync` REST API (§8.3) becomes admin REST endpoints served by Lockh
 The SRS sprint and cutover dates (Oct 2026 to Jan 2027) are obsolete.
 The backlog is ordered in waves, not dates.
 
+### LH-D06 Coarse realm roles and approver (closes OI-10, decided 2026-12-06)
+
+The coarse realm roles are `staff`, `contractor`, `iam.admin`, `iam.approver`, `iam.auditor`, `iam.helpdesk`.
+Two-person approval uses the single role `iam.approver`, and the approver must be a different person from the requester.
+`iam.helpdesk` can view users and unlock a temporary lock, nothing else.
+The SRS variants `iam.security_approver`, "second `iam.admin`" and "CISO approves production" are dropped.
+
+### LH-D07 Client secrets (closes OI-09, decided 2026-12-06)
+
+No core change now: Keycloak keeps storing client secrets retrievably.
+A secret is shown once in the registration wizard or rotation dialog and is never displayed again in any Lockhead screen or API response.
+New clients are recommended to use `private_key_jwt`.
+Hashed secret storage is deferred as a possible later change.
+
 ## Working assumptions (made while building this wiki; confirm or replace)
 
 * **A01 Built-ins first:** use Keycloak features already in this fork before writing code: recovery codes, WebAuthn passwordless, conditional authenticators, Level of Authentication (ACR to LoA), client policies (PKCE, secure redirect URIs, secret rotation), user profile, brute-force protection, workflows, organizations, SCIM module.

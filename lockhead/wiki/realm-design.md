@@ -13,7 +13,7 @@ Configuration is kept as code in `lockhead/realm-config` (A06).
 
 * `/org/...` mirrors the organisation tree (division, department, team, up to 5 levels); maintained by admins (OI-13).
 * `/func/...` are functional groups managed by admins, for example `/func/passkey-required`, `/func/finance-approvers`, `/func/oncall`, `/func/contractors`.
-* Coarse realm roles only: `staff`, `contractor`, `iam.admin`, `iam.approver`, `iam.auditor`, plus `iam.helpdesk` (OI-10); business roles are not stored here.
+* Coarse realm roles only: `staff`, `contractor`, `iam.admin`, `iam.approver`, `iam.auditor`, `iam.helpdesk` (LH-D06); business roles are not stored here.
 
 | Role | Who | Required authentication (§2.4) |
 |---|---|---|
@@ -23,6 +23,7 @@ Configuration is kept as code in `lockhead/realm-config` (A06).
 | `iam.admin` | 2–3 IT admins using separate `adm-` accounts | Passkey or FIDO2 key |
 | `iam.approver` | Second person for production changes | Passkey |
 | `iam.auditor` | Read-only configuration, events, reports | Passkey |
+| `iam.helpdesk` | View users, unlock temporary locks | Passkey |
 | Service account | System-to-system | Client credentials or `private_key_jwt` |
 
 ## Client scopes

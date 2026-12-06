@@ -5,7 +5,7 @@ Built in `js/apps/admin-ui/src/lockhead/clients` and `.../service-accounts`; bac
 
 ### SSO-MH-27 Register app, step 1/3: information
 Entry: Applications › Connected apps › "+ Register app (OIDC)"; role `iam.admin`.
-Fields: display name (3–60, shown on login page); client id (lowercase, digits, hyphen, 3–40, unique, immutable, live check); app type (server-side web = confidential, SPA or mobile = public with PKCE, machine-to-machine → MH-30); environment (development, UAT, production; production needs approval, OI-10); home URL (HTTPS on an allowed domain); business owner and technical contact (active users; receive secret and review reminders); minimum ACR (`lockhead-mfa` or `lockhead-phr`; finance data apps must use `lockhead-phr`); description (≤ 500); automatic pre-checks.
+Fields: display name (3–60, shown on login page); client id (lowercase, digits, hyphen, 3–40, unique, immutable, live check); app type (server-side web = confidential, SPA or mobile = public with PKCE, machine-to-machine → MH-30); environment (development, UAT, production; production needs `iam.approver` approval, LH-D06); home URL (HTTPS on an allowed domain); business owner and technical contact (active users; receive secret and review reminders); minimum ACR (`lockhead-mfa` or `lockhead-phr`; finance data apps must use `lockhead-phr`); description (≤ 500); automatic pre-checks.
 Actions: continue (validate, save draft, MH-28); cancel (confirm, delete draft).
 Rules: apps get identity only, not fine-grained permissions; SAML apps use the separate SAML form (MH-34); Implicit and Password grants unsupported.
 
@@ -15,7 +15,7 @@ Actions: create (enabled only without errors) → create client, secret for `cli
 Rules: Code + PKCE is the only user flow; exact redirect matching; tokens carry no fine-grained roles; signing per OI-08.
 
 ### SSO-MH-29 Register app, step 3/3: secret shown once
-Fields: result (name, time, creator, state); client id with copy; client secret with copy (≥ 256 bit random; prefix per OI-09; shown only here); secret expiry (180 days, reminder 14 days before); red one-time warning; mandatory "I stored the secret in a vault" checkbox; OIDC endpoints (issuer, discovery, authorization, token, JWKS); next steps (configure app, test in UAT, request production).
+Fields: result (name, time, creator, state); client id with copy; client secret with copy (≥ 256 bit random; shown only here, never redisplayed (LH-D07)); secret expiry (180 days, reminder 14 days before); red one-time warning; mandatory "I stored the secret in a vault" checkbox; OIDC endpoints (issuer, discovery, authorization, token, JWKS); next steps (configure app, test in UAT, request production).
 Actions: copy (logged without value); download `.env` (issuer, client id, redirect URIs, no secret); finish → hide secret (last 4 chars kept for identification), go to app detail; leaving before confirming warns.
 Rules: lost secret → generate a new one, old one revoked; never send secrets by email or chat; production clients active only after approval; UAT clients may not use production redirect URIs.
 
