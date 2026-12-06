@@ -23,5 +23,6 @@ Each card that touches an issue names it; the implementing session picks the pro
 | OI-18 | Back-channel logout retries (3 times at 10, 30, 90 s) and the list of apps that acknowledged logout are not Keycloak behaviour. | FR-SSO-05.02, 05.07 | **Core change** in `services/` (LH-011). |
 | OI-19 | Removing the last qualifying credential must be blocked server side, but the account REST API is core. | FR-SSO-11.03; MH-18 | **Core change** guard, or a credential validator hook if one exists. |
 | OI-20 | Recovery-code login for passkey users opens a "limited session" that can only enrol a passkey; Keycloak has no such session type. | MH-04, MH-06, MH-12 | Implement as a forced passkey-registration required action with no token issued to clients until done. |
+| OI-21 | Lockhead admin API needs a `lockhead-phr` session, but the ACR is defined only in LH-005 and LH-013, and `lockhead/common` (owned by LH-001) checks realm roles only. | §8.3; `tokens-api-events.md` | Add an ACR check to the common admin helper once `lockhead-phr` exists; this needs a small follow-up card, since no later card owns `lockhead/common`. |
 
 Closed: OI-09 by LH-D07 and OI-10 by LH-D06 (`decisions.md`).

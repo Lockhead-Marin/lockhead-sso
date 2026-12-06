@@ -24,7 +24,8 @@ Dropped claim: `crm_user_id`.
 Served by Lockhead modules under the realm admin API (A04), authenticated with Keycloak admin tokens.
 Admin users need an `iam.*` role and a `lockhead-phr` session.
 JSON, errors as RFC 9457 Problem Details, paging `?first=&max=` (≤ 100), following admin API conventions.
-Paths below are logical; each card fixes the concrete path in its own module.
+Paths below are logical; each card fixes the concrete path in its own module, under `/admin/realms/{realm}/lockhead-<module>/`.
+The shared helper in `lockhead/common` (LH-001) checks the realm role only; the `lockhead-phr` session requirement is not enforced yet (see `open-issues.md`).
 
 | Capability | Role | Screen | Module |
 |---|---|---|---|
