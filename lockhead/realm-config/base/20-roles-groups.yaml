@@ -1,0 +1,32 @@
+# LH-002 coarse realm roles (LH-D06) and base groups (realm-design.md).
+# Owns: roles.realm, groups. Sub-groups under /org are created by administrators;
+# the importer only deletes groups it created itself (remote state), so they are kept.
+realm: $(env:LOCKHEAD_REALM:-lockhead)
+roles:
+  realm:
+    - name: staff
+      description: Employee
+    - name: contractor
+      description: Contractor or seasonal worker; account expires within 180 days
+    - name: iam.admin
+      description: Lockhead administrator; separate adm- account
+    - name: iam.approver
+      description: Second person in two-person approval; must differ from the requester
+    - name: iam.auditor
+      description: Read-only configuration, events and reports
+    - name: iam.helpdesk
+      description: View users and unlock temporary locks only
+groups:
+  - name: org
+    attributes:
+      description: [Organisation tree, maintained by administrators (A02)]
+  - name: func
+    attributes:
+      description: [Functional groups managed by administrators]
+    subGroups:
+      - name: passkey-required
+        attributes:
+          description: [Members may only sign in with a passkey or FIDO2 key (lockhead-phr)]
+      - name: contractors
+        attributes:
+          description: [Contractors and seasonal workers]

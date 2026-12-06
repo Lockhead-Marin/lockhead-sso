@@ -54,6 +54,12 @@ A secret is shown once in the registration wizard or rotation dialog and is neve
 New clients are recommended to use `private_key_jwt`.
 Hashed secret storage is deferred as a possible later change.
 
+### LH-D08 Refused authorization requests (closes OI-22, decided 2026-12-06)
+
+FR-SSO-01.01 is met by Keycloak's built-in behaviour, with no core change.
+A `/auth` request whose `redirect_uri` does not exactly match a registered one gets an error page and no redirect.
+A request with an exactly registered `redirect_uri` but a missing or `plain` PKCE challenge, or a response type other than `code`, gets an OAuth error redirect to that URI (RFC 6749 §4.1.2.1) and never a code.
+
 ## Working assumptions (made while building this wiki; confirm or replace)
 
 * **A01 Built-ins first:** use Keycloak features already in this fork before writing code: recovery codes, WebAuthn passwordless, conditional authenticators, Level of Authentication (ACR to LoA), client policies (PKCE, secure redirect URIs, secret rotation), user profile, brute-force protection, workflows, organizations, SCIM module.
@@ -63,6 +69,7 @@ Hashed secret storage is deferred as a possible later change.
 * **A04 Admin REST:** Lockhead modules expose admin endpoints under the realm admin API and are protected by the `iam.*` realm roles.
 * **A05 Outbound events:** the CloudEvents webhook outbox (SRS §8.4) is kept but has no consumer today, so its card is late in the backlog.
 * **A06 Realm config as code:** realm configuration is versioned in `lockhead/realm-config`, split into one subdirectory per area so cards edit disjoint files (SRS §2.6.6).
+  It is applied with keycloak-config-cli, which updates an existing realm idempotently; the merge rules are in `lockhead/realm-config/README.md` (LH-002).
 
 ## SRS open decisions (§14)
 

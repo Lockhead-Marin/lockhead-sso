@@ -1,0 +1,20 @@
+# Development only: a sample confidential client used by verify.sh and local testing.
+# Owns: clients (dev overlay). Never part of a deployment.
+realm: $(env:LOCKHEAD_REALM:-lockhead)
+clients:
+  - clientId: lockhead-sample-app
+    name: Lockhead sample app
+    enabled: true
+    protocol: openid-connect
+    publicClient: false
+    clientAuthenticatorType: client-secret
+    secret: $(env:LOCKHEAD_SAMPLE_CLIENT_SECRET)
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    redirectUris: [https://app.example.test/callback]
+    webOrigins: [https://app.example.test]
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: https://app.example.test/

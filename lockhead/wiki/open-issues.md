@@ -25,4 +25,4 @@ Each card that touches an issue names it; the implementing session picks the pro
 | OI-20 | Recovery-code login for passkey users opens a "limited session" that can only enrol a passkey; Keycloak has no such session type. | MH-04, MH-06, MH-12 | Implement as a forced passkey-registration required action with no token issued to clients until done. |
 | OI-21 | Lockhead admin API needs a `lockhead-phr` session, but the ACR is defined only in LH-005 and LH-013, and `lockhead/common` (owned by LH-001) checks realm roles only. | §8.3; `tokens-api-events.md` | Add an ACR check to the common admin helper once `lockhead-phr` exists: [LH-044](tasks/LH-044.md). |
 
-Closed: OI-09 by LH-D07 and OI-10 by LH-D06 (`decisions.md`).
+Closed: OI-09 by LH-D07, OI-10 by LH-D06 and OI-22 by LH-D08 (`decisions.md`).

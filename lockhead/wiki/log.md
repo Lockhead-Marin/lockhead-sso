@@ -12,3 +12,7 @@ Newest entry last.
 ## [2026-12-06] update | LH-001 as built: `lockhead/server-bundle` added to module ownership, admin API path convention `lockhead-<module>`, email template id to file and subject key convention, LH-001 build command note, new OI-21 (`lockhead-phr` not enforced by the common admin helper)
 
 ## [2026-12-06] update | Added card LH-044 (`lockhead-phr` check in `lockhead/common`, wave 2) for OI-21; `modules.md` lets LH-044 edit `lockhead/common`
+
+## [2026-12-06] update | LH-002: A06 import mechanism (keycloak-config-cli), OI-22 PKCE error redirect vs error page, LH-002 acceptance wording, development host and realm, refresh token limits follow the SSO session
+
+## [2026-12-06] update | OI-22 closed as LH-D08 (keep Keycloak's OAuth error redirect to the exact registered URI, no core change); README index line for LH-044
