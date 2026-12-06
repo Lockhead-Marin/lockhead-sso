@@ -513,6 +513,14 @@
             </exclusions>
         </dependency>
 
+        <!-- Lockhead: all Lockhead provider and theme jars; the bundle lists them, so new Lockhead modules need no change here (lockhead/wiki/tasks/LH-001.md) -->
+        <dependency>
+            <groupId>org.keycloak</groupId>
+            <artifactId>lockhead-server-bundle</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+
         <!-- Keycloak Dependencies-->
         <dependency>
             <groupId>org.jboss.logging</groupId>

@@ -36,7 +36,7 @@ Size is in person-days (pd).
 | [LH-013](tasks/LH-013.md) | Token claims, client scopes, signing keys | `lockhead/realm-config` | 2 | 002 |
 | [LH-014](tasks/LH-014.md) | Groups: org tree, functional groups, rules | `lockhead/groups` | 3 | 001 |
 
-### Wave 2 — features on the blocks (40 pd)
+### Wave 2 — features on the blocks (41 pd)
 
 | Card | Title | Start in | Size | Depends on |
 |---|---|---|---|---|
@@ -51,6 +51,7 @@ Size is in person-days (pd).
 | [LH-023](tasks/LH-023.md) | Event retention and archive | `lockhead/events` | 2 | 007 |
 | [LH-024](tasks/LH-024.md) | Admin UI: user list and manual creation | `js/apps/admin-ui` | 4 | 003, 008 |
 | [LH-025](tasks/LH-025.md) | Admin UI: groups and org tree | `js/apps/admin-ui` | 2 | 003, 014 |
+| [LH-044](tasks/LH-044.md) | `lockhead-phr` check for the Lockhead admin API | `lockhead/common` | 1 | 001, 005 |
 
 ### Wave 3 — screens and hardening (46 pd)
 
@@ -87,7 +88,7 @@ Admin UI cards in this wave each stay inside their own `src/lockhead/<area>` dir
 | [LH-042](tasks/LH-042.md) | End-to-end acceptance suite | `lockhead/tests` | 5 | waves 0–4 |
 | [LH-043](tasks/LH-043.md) | Load test | `lockhead/tests` | 2 | 012, 005 |
 
-Total: 43 cards, 159 pd.
+Total: 44 cards, 160 pd.
 
 ## Original tasks not carried over
 

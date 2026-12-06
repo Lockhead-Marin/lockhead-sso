@@ -3,6 +3,7 @@
 Source: SRS §5.4 (INT-SSO-04), trimmed by LH-D03: email only, no Mattermost bot.
 Templates live in the `lockhead` email theme (`lockhead/themes`) in `vi`, `en`, `km`, HTML and plain text.
 Senders use the server email facility and the realm SMTP settings; SMTP setup itself is ops.
+A template id `x-y` is rendered from `html/x-y.ftl` and `text/x-y.ftl` with the subject message key `xYSubject` (for example `lockheadNewDeviceSubject`); LH-001 fixed this convention in `lockhead/common`.
 
 ## Catalog
 
