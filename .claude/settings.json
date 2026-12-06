@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(**/target/**)",
+      "Edit(**/target/**)",
+      "Read(**/node_modules/**)",
+      "Edit(**/node_modules/**)",
+      "Read(/js/**/dist/**)",
+      "Edit(/js/**/dist/**)",
+      "Read(/js/libs/keycloak-admin-client/lib/**)",
+      "Edit(/js/libs/keycloak-admin-client/lib/**)",
+      "Read(/js/libs/keycloak-admin-client/generated/**)",
+      "Edit(/js/libs/keycloak-admin-client/generated/**)",
+      "Read(/docs/guides/high-availability/examples/generated/**)",
+      "Edit(/docs/guides/high-availability/examples/generated/**)",
+      "Read(**/pnpm-lock.yaml)",
+      "Edit(**/pnpm-lock.yaml)",
+      "Read(**/*.class)"
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "lockhead-sso": {
+      "source": {
+        "source": "github",
+        "repo": "Lockhead-Marin/lockhead-sso"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "lockhead-dev@lockhead-sso": true,
+    "jdtls-lsp@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "lockhead-sso",
+  "description": "Claude Code setup for the Lockhead SSO repository",
+  "owner": {
+    "name": "Lockhead SSO team"
+  },
+  "plugins": [
+    {
+      "name": "lockhead-dev",
+      "description": "CLAUDE.md reminder hook, read-only subsystem-mapper agent and scoped module-check skill for Lockhead SSO.",
+      "version": "1.0.0",
+      "source": "./.claude/lockhead-plugin",
+      "category": "development"
+    }
+  ]
+}

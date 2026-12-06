@@ -1,6 +1,9 @@
 ---
 name: kc-database-changelog
 description: Create or review Keycloak Liquibase changelog entries that must work for automatic migration and migration-strategy=manual SQL generation. Use for schema changes, data migrations, preconditions, customChange implementations, and index creation or replacement.
+paths:
+  - "model/jpa/src/main/resources/META-INF/**"
+  - "model/jpa/src/main/java/org/keycloak/connections/jpa/updater/**"
 ---
 
 # Keycloak database changelog
