@@ -10,6 +10,8 @@ import dashboardRoutes from "./dashboard/routes";
 import eventRoutes from "./events/routes";
 import groupsRoutes from "./groups/routes";
 import identityProviders from "./identity-providers/routes";
+// Lockhead: all Lockhead admin sections register through this import (src/lockhead/README.md).
+import lockheadRoutes from "./lockhead/routes";
 import organizationRoutes from "./organizations/routes";
 import pageRoutes from "./page/routes";
 import permissionsConfigurationRoute from "./permissions-configuration/routes";
@@ -57,5 +59,6 @@ export const routes: AppRouteObject[] = [
   ...groupsRoutes,
   ...dashboardRoutes,
   ...pageRoutes,
+  ...lockheadRoutes,
   NotFoundRoute,
 ];

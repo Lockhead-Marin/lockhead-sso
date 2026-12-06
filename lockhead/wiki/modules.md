@@ -33,3 +33,4 @@ Cards in the same wave never share a directory; see [backlog.md](backlog.md) for
 | `js/apps/admin-ui/src/lockhead/<area>` | LH-024 `users`, LH-025 `groups`, LH-029 `user-detail`, LH-030 `offboarding`, LH-031 `clients`, LH-032 `service-accounts`, LH-033 `policy`, LH-034 `events`, LH-036 `idp` |
 | `js/apps/account-ui` | LH-035, LH-038 |
 
+Every Lockhead server module registers at least one SPI or provider whose id starts with `lockhead`; the admin console uses this to decide whether to show the Lockhead area (LH-003).

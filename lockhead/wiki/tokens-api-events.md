@@ -23,6 +23,7 @@ Dropped claim: `crm_user_id`.
 
 Served by Lockhead modules under the realm admin API (A04), authenticated with Keycloak admin tokens.
 Admin users need an `iam.*` role and a `lockhead-phr` session.
+Because the `iam.*` roles are realm roles, Lockhead admins sign in to the managed realm itself; the admin console shows the Lockhead area only then, and only when the server runs a module whose SPI or provider id starts with `lockhead` (LH-003).
 JSON, errors as RFC 9457 Problem Details, paging `?first=&max=` (≤ 100), following admin API conventions.
 Paths below are logical; each card fixes the concrete path in its own module.
 

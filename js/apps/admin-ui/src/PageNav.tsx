@@ -13,6 +13,8 @@ import { useAccess } from "./context/access/Access";
 import { useRealm } from "./context/realm-context/RealmContext";
 import { useServerInfo } from "./context/server-info/ServerInfoProvider";
 import type { Environment } from "./environment-types";
+// Lockhead: navigation groups of the Lockhead admin sections (src/lockhead/README.md).
+import { LockheadNav } from "./lockhead/LockheadNav";
 import { toPage } from "./page/routes";
 import { normalizeNavRoutePath } from "./page-nav-utils";
 import { routes } from "./routes";
@@ -164,6 +166,8 @@ export const PageNav = () => {
                 ))}
             </NavGroup>
           )}
+          {/* Lockhead: Identity, Applications and Security groups */}
+          <LockheadNav />
         </Nav>
       </PageSidebarBody>
     </PageSidebar>
