@@ -17,10 +17,15 @@ export type LockheadRequest = {
   body?: unknown;
 };
 
-/** Builds `<base>/admin/realms/<realm>/lockhead/<path>?<query>`; drops undefined query values and caps `max`. */
+/**
+ * Builds `<base>/admin/realms/<realm>/lockhead-<module>/<path>?<query>`
+ * (the `lockhead-<module>` admin resource of a Lockhead module, LH-001);
+ * drops undefined query values and caps `max`.
+ */
 export function lockheadUrl(
   baseUrl: string,
   realm: string,
+  module: string,
   path: string,
   query: LockheadQuery = {},
 ): string {
@@ -35,7 +40,7 @@ export function lockheadUrl(
     baseUrl,
     "admin/realms",
     encodeURIComponent(realm),
-    "lockhead",
+    `lockhead-${module}`,
     path,
   );
   const search = params.toString();
@@ -43,12 +48,14 @@ export function lockheadUrl(
 }
 
 /**
- * Calls a Lockhead admin endpoint of the selected realm with the admin token.
+ * Calls an admin endpoint of Lockhead module `module` (for example `lifecycle`)
+ * in the selected realm with the admin token.
  * Errors (RFC 9457 Problem Details) are thrown as `NetworkError`.
  * Returns `undefined` for an empty response body.
  */
 export async function lockheadFetch<T>(
   adminClient: KeycloakAdminClient,
+  module: string,
   path: string,
   { method = "GET", query, body }: LockheadRequest = {},
 ): Promise<T | undefined> {
@@ -62,7 +69,13 @@ export async function lockheadFetch<T>(
   }
 
   const response = await fetchWithError(
-    lockheadUrl(adminClient.baseUrl, adminClient.realmName, path, query),
+    lockheadUrl(
+      adminClient.baseUrl,
+      adminClient.realmName,
+      module,
+      path,
+      query,
+    ),
     {
       method,
       headers,

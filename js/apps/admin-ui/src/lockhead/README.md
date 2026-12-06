@@ -48,7 +48,7 @@ The server must still check every request: the UI only hides what the admin cann
 
 | Export | Use |
 |---|---|
-| `lockheadFetch(adminClient, path, { method, query, body })` (`shared/api.ts`) | Call `/admin/realms/<realm>/lockhead/<path>` with the admin token; caps `max` at 100; throws `NetworkError` with the Problem Details body. |
+| `lockheadFetch(adminClient, module, path, { method, query, body })` (`shared/api.ts`) | Call `/admin/realms/<realm>/lockhead-<module>/<path>` (the module's admin resource, LH-001) with the admin token; caps `max` at 100; throws `NetworkError` with the Problem Details body. |
 | `useLockheadAccess()`, `LockheadGuard` | Role checks. |
 | `ReasonDialog` | Confirmation with a mandatory reason for destructive or other-user actions (common rule 2). |
 | `OneTimeSecret` | Show a secret once with a copy button (common rule 3, LH-D07); keep the value only in the showing component's state. |
