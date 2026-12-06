@@ -1,0 +1,81 @@
+# LH-002 base realm settings.
+# Owns: login settings, locales, sessions and tokens, password policy, OTP and WebAuthn policies,
+# security headers, events, SMTP.
+# Values marked $(env:...) are deployment data (QĐ-SSO-03, LH-D01); see ../README.md.
+realm: $(env:LOCKHEAD_REALM:-lockhead)
+enabled: true
+displayName: Lockhead
+sslRequired: external
+
+# Login (SRS §3.3, FR-SSO-01.03). Keycloak always stores usernames in lower case,
+# so username login is case-insensitive without a setting.
+loginWithEmailAllowed: true
+duplicateEmailsAllowed: false
+registrationEmailAsUsername: false
+editUsernameAllowed: false
+registrationAllowed: false
+rememberMe: false
+
+# Locales (FR-SSO-01.10).
+internationalizationEnabled: true
+supportedLocales: [vi, en, km]
+defaultLocale: vi
+
+# Sessions and tokens (realm-design.md, FR-SSO-05.01, FR-SSO-01.07). Seconds.
+ssoSessionIdleTimeout: 1800
+ssoSessionMaxLifespan: 36000
+# Client session and refresh token idle / max are left at 0, which means "same as the SSO session"
+# (30 min / 10 h). Do not set them here: keycloak-config-cli resets them to 0 whenever a later
+# area file is imported, so the realm would not be reproducible.
+revokeRefreshToken: true
+refreshTokenMaxReuse: 0
+accessTokenLifespan: 300
+accessCodeLifespan: 60
+
+# Built-in password policy (FR-SSO-10.01). The breached-password list is added by LH-006:
+# Keycloak refuses a passwordBlacklist(...) entry whose file does not exist yet.
+passwordPolicy: >-
+  length(12) and maxLength(128) and notUsername(undefined) and notEmail(undefined)
+  and passwordHistory(5) and hashAlgorithm(argon2)
+
+# OTP policy (FR-SSO-10.02).
+otpPolicyType: totp
+otpPolicyAlgorithm: HmacSHA1
+otpPolicyDigits: 6
+otpPolicyPeriod: 30
+otpPolicyLookAheadWindow: 1
+
+# WebAuthn passwordless policy (passkeys). The RP ID must be set per deployment and never changed
+# afterwards: changing it invalidates every enrolled passkey (QĐ-SSO-03).
+webAuthnPolicyPasswordlessRpEntityName: $(env:LOCKHEAD_WEBAUTHN_RP_NAME:-Lockhead)
+webAuthnPolicyPasswordlessRpId: $(env:LOCKHEAD_WEBAUTHN_RP_ID)
+webAuthnPolicyPasswordlessUserVerificationRequirement: required
+webAuthnPolicyPasswordlessResidentKey: preferred
+
+# Security headers (SEC-SSO-02).
+browserSecurityHeaders:
+  contentSecurityPolicy: "frame-src 'self'; frame-ancestors 'none'; object-src 'none';"
+  contentSecurityPolicyReportOnly: ""
+  xFrameOptions: DENY
+  strictTransportSecurity: max-age=31536000; includeSubDomains
+  xContentTypeOptions: nosniff
+  xRobotsTag: none
+  referrerPolicy: no-referrer
+
+# Events (SRS §3.3); the Lockhead listener and retention come with LH-007.
+eventsEnabled: true
+adminEventsEnabled: true
+adminEventsDetailsEnabled: true
+eventsListeners: [jboss-logging]
+
+# Outgoing mail; every value is deployment data.
+smtpServer:
+  host: $(env:LOCKHEAD_SMTP_HOST)
+  port: $(env:LOCKHEAD_SMTP_PORT:-587)
+  from: $(env:LOCKHEAD_SMTP_FROM)
+  fromDisplayName: $(env:LOCKHEAD_SMTP_FROM_NAME:-Lockhead)
+  starttls: $(env:LOCKHEAD_SMTP_STARTTLS:-true)
+  ssl: $(env:LOCKHEAD_SMTP_SSL:-false)
+  auth: $(env:LOCKHEAD_SMTP_AUTH:-true)
+  user: $(env:LOCKHEAD_SMTP_USER:-)
+  password: $(env:LOCKHEAD_SMTP_PASSWORD:-)

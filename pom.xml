@@ -342,6 +342,8 @@
         <module>scim</module>
         <module>ssf</module>
         <module>authzen</module>
+        <!-- Lockhead: Lockhead SSO server modules (lockhead/wiki/tasks/LH-001.md) -->
+        <module>lockhead</module>
     </modules>
 
     <dependencyManagement>
