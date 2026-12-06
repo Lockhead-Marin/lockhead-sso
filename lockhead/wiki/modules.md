@@ -5,7 +5,8 @@ Cards in the same wave never share a directory; see [backlog.md](backlog.md) for
 
 | Directory | Cards (in order) |
 |---|---|
-| `lockhead/` root, `lockhead/common`, `lockhead/server-bundle`, distribution wiring | LH-001 |
+| `lockhead/` root, `lockhead/server-bundle`, distribution wiring | LH-001 |
+| `lockhead/common` | LH-001, then LH-044 (the only later card allowed to edit it) |
 | `lockhead/realm-config/base`, `dev` | LH-002 |
 | `lockhead/realm-config/flows` | LH-005, then LH-028 |
 | `lockhead/realm-config/tokens` | LH-013 |
