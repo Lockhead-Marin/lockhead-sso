@@ -70,4 +70,5 @@ There is no consumer today (OI-17).
 ## Keycloak events recorded (FR-SSO-12.01)
 
 `LOGIN`, `LOGIN_ERROR`, `LOGOUT`, `CODE_TO_TOKEN`, `CODE_TO_TOKEN_ERROR`, `REFRESH_TOKEN_ERROR`, `UPDATE_PASSWORD`, `UPDATE_CREDENTIAL`, `REMOVE_CREDENTIAL`, `RESET_PASSWORD`, `IDENTITY_PROVIDER_LINK_ACCOUNT` and others, plus all admin events, within 5 seconds.
+A `REFRESH_TOKEN_ERROR` caused by refresh-token reuse carries the details `lockhead_severity=high` and `lockhead_refresh_token_reuse=true`, so `lockhead-events` can flag it (FR-SSO-05.03, LH-011).
 Never stored: passwords, OTP codes, tokens, authorization codes, recovery codes (FR-SSO-12.02, SEC-SSO-08).
