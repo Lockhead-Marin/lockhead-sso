@@ -23,6 +23,6 @@ Each card that touches an issue names it; the implementing session picks the pro
 | OI-18 | Back-channel logout retries (3 times at 10, 30, 90 s) and the list of apps that acknowledged logout are not Keycloak behaviour. | FR-SSO-05.02, 05.07 | **Core change** in `services/` (LH-011). |
 | OI-19 | Removing the last qualifying credential must be blocked server side, but the account REST API is core. | FR-SSO-11.03; MH-18 | **Core change** guard, or a credential validator hook if one exists. |
 | OI-20 | Recovery-code login for passkey users opens a "limited session" that can only enrol a passkey; Keycloak has no such session type. | MH-04, MH-06, MH-12 | Implement as a forced passkey-registration required action with no token issued to clients until done. |
-| OI-21 | FR-SSO-01.01 asks for an error page without redirect for every refused `/auth` request. Keycloak shows one only when the `redirect_uri` is not registered; a missing or `plain` PKCE challenge or a non-`code` response type with an exactly registered `redirect_uri` gets an OAuth error redirect to that URI (RFC 6749 §4.1.2.1), never a code. | FR-SSO-01.01; LH-002 | Accept the OAuth error redirect: no code is issued and the target is the exact registered URI. An error page instead would need a **core change** in the authorization endpoint. |
+| OI-21 | Lockhead admin API needs a `lockhead-phr` session, but the ACR is defined only in LH-005 and LH-013, and `lockhead/common` (owned by LH-001) checks realm roles only. | §8.3; `tokens-api-events.md` | Add an ACR check to the common admin helper once `lockhead-phr` exists: [LH-044](tasks/LH-044.md). |
 
-Closed: OI-09 by LH-D07 and OI-10 by LH-D06 (`decisions.md`).
+Closed: OI-09 by LH-D07, OI-10 by LH-D06 and OI-22 by LH-D08 (`decisions.md`).

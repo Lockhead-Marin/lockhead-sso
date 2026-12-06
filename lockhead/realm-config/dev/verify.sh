@@ -56,7 +56,7 @@ AUTH="$KC/realms/$REALM/protocol/openid-connect/auth?client_id=$CLIENT&response_
 
 echo "== FR-SSO-01.01 authorization request checks"
 # Refused means no code is issued. With an unregistered redirect URI Keycloak shows an error page;
-# with the exactly registered one it returns an OAuth error to that URI (RFC 6749 4.1.2.1, OI-21).
+# with the exactly registered one it returns an OAuth error to that URI (RFC 6749 4.1.2.1, LH-D08).
 check_refused() { # $1 label, $2 url
   local out code loc
   out=$(curl -s -o "$WORK/page.html" -w '%{http_code} %{redirect_url}' "$2")

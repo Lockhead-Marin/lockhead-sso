@@ -54,6 +54,12 @@ A secret is shown once in the registration wizard or rotation dialog and is neve
 New clients are recommended to use `private_key_jwt`.
 Hashed secret storage is deferred as a possible later change.
 
+### LH-D08 Refused authorization requests (closes OI-22, decided 2026-12-06)
+
+FR-SSO-01.01 is met by Keycloak's built-in behaviour, with no core change.
+A `/auth` request whose `redirect_uri` does not exactly match a registered one gets an error page and no redirect.
+A request with an exactly registered `redirect_uri` but a missing or `plain` PKCE challenge, or a response type other than `code`, gets an OAuth error redirect to that URI (RFC 6749 §4.1.2.1) and never a code.
+
 ## Working assumptions (made while building this wiki; confirm or replace)
 
 * **A01 Built-ins first:** use Keycloak features already in this fork before writing code: recovery codes, WebAuthn passwordless, conditional authenticators, Level of Authentication (ACR to LoA), client policies (PKCE, secure redirect URIs, secret rotation), user profile, brute-force protection, workflows, organizations, SCIM module.

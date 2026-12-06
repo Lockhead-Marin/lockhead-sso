@@ -70,5 +70,5 @@ docker compose up -d
 * Usernames are case-insensitive because Keycloak stores them in lower case; there is no setting.
 * Unique `employee_id`, `expires_at` required for contractors and `sponsor_employee_id` required for manual contractors cannot be expressed in the user profile; lifecycle modules enforce them.
 * The breached-password list (`passwordBlacklist`) is added by LH-006 together with its file; Keycloak refuses the policy while the file is missing.
-* A missing or `plain` PKCE challenge, or an implicit response type, with an exactly registered redirect URI is answered with an OAuth error redirect to that URI, not an error page (OI-21).
+* A missing or `plain` PKCE challenge, or an implicit response type, with an exactly registered redirect URI is answered with an OAuth error redirect to that URI, not an error page (LH-D08).
 * `frame-ancestors 'none'` also blocks the OIDC session-status iframe of this realm; Lockhead apps use the back-end pattern and do not need it.
