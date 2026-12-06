@@ -16,3 +16,5 @@ Newest entry last.
 ## [2026-12-06] update | LH-002: A06 import mechanism (keycloak-config-cli), OI-22 PKCE error redirect vs error page, LH-002 acceptance wording, development host and realm, refresh token limits follow the SSO session
 
 ## [2026-12-06] update | OI-22 closed as LH-D08 (keep Keycloak's OAuth error redirect to the exact registered URI, no core change); README index line for LH-044
+
+## [2026-12-06] update | LH-003: recorded how the admin console detects Lockhead access (admin signed in to the managed realm, `lockhead`-prefixed provider id), the `lockhead.` message key prefix, and that `km` is not yet an admin theme locale
