@@ -4,7 +4,7 @@
   <#local effectiveBrand = configuredBrand?has_content?then(configuredBrand, brandName?has_content?then(brandName, msg("lockheadBrandName")))>
   <#local logoUrl = (properties.lockheadBrandLogoUrl)!''>
   <div id="kc-header-wrapper" class="${properties.kcLoginBrand!} lockhead-brand"
-       style="--lockhead-brand-primary: ${(properties.lockheadPrimaryColor)!'#0f4c81'}; --lockhead-brand-primary-hover: ${(properties.lockheadPrimaryHoverColor)!'#0a355c'}; --lockhead-brand-accent: ${(properties.lockheadAccentColor)!'#1d70b8'}; --lockhead-focus-ring: ${(properties.lockheadFocusColor)!'#0f4c81'};">
+       style="--lockhead-brand-primary: ${(properties.lockheadPrimaryColor)!'#b91c1c'}; --lockhead-brand-primary-hover: ${(properties.lockheadPrimaryHoverColor)!'#991b1b'}; --lockhead-brand-accent: ${(properties.lockheadAccentColor)!'#dc2626'}; --lockhead-focus-ring: ${(properties.lockheadFocusColor)!'#b91c1c'};">
     <#if logoUrl?has_content>
       <img class="lockhead-brand__logo" src="${logoUrl}" alt="${effectiveBrand}" />
     <#else>

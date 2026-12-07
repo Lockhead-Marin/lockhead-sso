@@ -13,6 +13,10 @@ export type StatCard = {
   labelKey: string;
   /** Undefined while loading. */
   value?: number | string;
+  /** Color of the KPI number; "default" renders dark slate. */
+  tone?: "default" | "success" | "danger" | "warning";
+  /** Message key of the caption under the KPI number. */
+  captionKey?: string;
 };
 
 type StatCardRowProps = { stats: StatCard[] };
@@ -26,15 +30,32 @@ export const StatCardRow = ({ stats }: StatCardRowProps) => {
       : value;
 
   return (
-    <Gallery hasGutter minWidths={{ default: "180px" }}>
-      {stats.map(({ id, labelKey, value }) => (
-        <Card key={id} isCompact data-testid={`lockhead-stat-${id}`}>
+    <Gallery
+      hasGutter
+      minWidths={{ default: "100%", sm: "200px", xl: "220px" }}
+    >
+      {stats.map(({ id, labelKey, value, tone = "default", captionKey }) => (
+        <Card
+          key={id}
+          isCompact
+          className={`lh-stat-card lh-stat-card--${tone}`}
+          data-testid={`lockhead-stat-${id}`}
+        >
           <CardTitle>{t(labelKey)}</CardTitle>
           <CardBody>
             {value === undefined ? (
               <Skeleton screenreaderText={t("lockhead.loading")} />
             ) : (
-              <span className="pf-v5-u-font-size-2xl">{format(value)}</span>
+              <>
+                <span
+                  className={`pf-v5-u-font-size-2xl lh-stat-card__value lh-stat-card__value--${tone}`}
+                >
+                  {format(value)}
+                </span>
+                {captionKey && (
+                  <div className="lh-stat-card__caption">{t(captionKey)}</div>
+                )}
+              </>
             )}
           </CardBody>
         </Card>
