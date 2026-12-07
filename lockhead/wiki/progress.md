@@ -27,7 +27,7 @@ How to update:
 | [ ] | [LH-006](tasks/LH-006.md) | Password policy extensions | Not started | |
 | [ ] | [LH-007](tasks/LH-007.md) | `lockhead-events` storage and query API | Not started | |
 | [ ] | [LH-008](tasks/LH-008.md) | Account lifecycle model, manual accounts, expiry | Not started | |
-| [ ] | [LH-009](tasks/LH-009.md) | Two-person approval framework | Not started | |
+| [x] | [LH-009](tasks/LH-009.md) | Two-person approval framework | Done | |
 | [ ] | [LH-010](tasks/LH-010.md) | Client governance and validation | Not started | |
 | [ ] | [LH-011](tasks/LH-011.md) | Session revocation and back-channel logout (core) | Not started | |
 | [ ] | [LH-012](tasks/LH-012.md) | Test harness and sample OIDC apps | Not started | |
