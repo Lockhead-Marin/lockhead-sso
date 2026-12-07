@@ -20,3 +20,5 @@ Newest entry last.
 ## [2026-12-06] update | LH-003: recorded how the admin console detects Lockhead access (admin signed in to the managed realm, `lockhead`-prefixed provider id), the `lockhead.` message key prefix, and that `km` is not yet an admin theme locale
 
 ## [2026-12-07] update | Added progress.md (per-card checklist ticked by the implementing session in its own PR) and the project Stop hook `.claude/hooks/progress-reminder.sh` that reminds code branches to tick it
+
+## [2026-12-07] update | LH-014: unit tests for TC-SSO-13 (org move rule membership), membership expiry job, referenced functional group delete refusal, org unit dissolve/delete rules and lifecycle hooks; module README describes the group service, rules and testing approach
