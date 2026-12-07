@@ -32,10 +32,10 @@ refreshTokenMaxReuse: 0
 accessTokenLifespan: 300
 accessCodeLifespan: 60
 
-# Built-in password policy (FR-SSO-10.01). The breached-password list is added by LH-006:
-# Keycloak refuses a passwordBlacklist(...) entry whose file does not exist yet.
+# Password policy (FR-SSO-10.01, LH-002, LH-006).
 passwordPolicy: >-
   length(12) and maxLength(128) and notUsername(undefined) and notEmail(undefined)
+  and lockhead-not-name(undefined) and lockhead-breached-password(undefined)
   and passwordHistory(5) and hashAlgorithm(argon2)
 
 # OTP policy (FR-SSO-10.02).
