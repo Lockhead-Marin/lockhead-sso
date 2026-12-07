@@ -1,0 +1,6 @@
+{
+    "themes": [{
+        "name": "lockhead",
+        "types": [ "login", "email" ]
+    }]
+}
