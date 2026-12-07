@@ -36,7 +36,13 @@
 <#macro select>
   <#local currentTag = (locale.currentLanguageTag)!(lang!'vi')>
   <#local baseRequestUrl = (requestUri)!(url.loginRestartFlowUrl)!''>
-  <div class="${properties.kcLoginMainHeaderUtilities!} lockhead-language-switcher" role="navigation" aria-label="${msg("languages")}">
+  <div class="lockhead-language-switcher" role="navigation" aria-label="${msg("languages")}">
+    <span class="lockhead-language-switcher__globe" aria-hidden="true">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="10" cy="10" r="7.5"/>
+        <path d="M2.8 10h14.4M10 2.5c2.2 2.1 3.4 4.7 3.4 7.5s-1.2 5.4-3.4 7.5c-2.2-2.1-3.4-4.7-3.4-7.5S7.8 4.6 10 2.5z"/>
+      </svg>
+    </span>
     <#if (locale.supported)?? && (locale.supported?size gt 0)>
       <ul class="lockhead-locale-links">
         <#list locale.supported as l>
@@ -50,24 +56,6 @@
           </li>
         </#list>
       </ul>
-      <div class="${properties.kcInputClass!}">
-        <label class="${properties.kcSrOnlyClass!'pf-v6-screen-reader'}" for="login-select-toggle">${msg("languages")}</label>
-        <select
-          aria-label="${msg("languages")}"
-          id="login-select-toggle"
-          onchange="if (this.value) window.location.href=this.value"
-        >
-          <#list locale.supported as l>
-            <#local optionHref = baseRequestUrl?has_content?then(localeUrl(baseRequestUrl, l.languageTag), localeUrl(l.url, l.languageTag))>
-            <option
-              value="${optionHref}"
-              ${(l.languageTag == currentTag)?then('selected','')}
-            >
-              ${l.label}
-            </option>
-          </#list>
-        </select>
-      </div>
     <#else>
       <ul class="lockhead-locale-links">
         <#list ["vi", "en", "km"] as tag>
@@ -83,7 +71,6 @@
       </ul>
     </#if>
     <script type="module">
-      // Preserve any initial OIDC query parameters present in window.location.search when switching locale
       const currentParams = new URLSearchParams(window.location.search);
       const preservedKeys = ["client_id", "redirect_uri", "state", "code_challenge", "code_challenge_method", "response_type", "scope", "nonce", "tab_id", "client_data", "execution"];
       function mergePreservedParams(rawHref, forcedLocale) {
@@ -105,14 +92,6 @@
       document.querySelectorAll(".lockhead-locale-link[data-locale]").forEach((link) => {
         link.setAttribute("href", mergePreservedParams(link.getAttribute("href"), link.dataset.locale));
       });
-      const selectEl = document.getElementById("login-select-toggle");
-      if (selectEl) {
-        Array.from(selectEl.options).forEach((opt) => {
-          if (opt.value) {
-            opt.value = mergePreservedParams(opt.value, null);
-          }
-        });
-      }
     </script>
   </div>
 </#macro>
