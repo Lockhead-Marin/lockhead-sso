@@ -19,4 +19,6 @@ Newest entry last.
 
 ## [2026-12-06] update | LH-003: recorded how the admin console detects Lockhead access (admin signed in to the managed realm, `lockhead`-prefixed provider id), the `lockhead.` message key prefix, and that `km` is not yet an admin theme locale
 
+## [2026-12-07] update | Added progress.md (per-card checklist ticked by the implementing session in its own PR) and the project Stop hook `.claude/hooks/progress-reminder.sh` that reminds code branches to tick it
+
 ## [2026-12-07] update | LH-005 as built: browser and post-broker flows in `realm-design.md` (minimum `lockhead-mfa`, group raises to `lockhead-phr`, step-up), new OI-23 (`hwk` vs `swk`), email OTP placement for LH-015, AMR client scope hand-over to LH-013, post-broker flow alias for LH-036, `lockhead/tests` holds module integration tests
