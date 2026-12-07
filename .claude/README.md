@@ -22,6 +22,7 @@ Review tiếp theo: trước 2027-06-06 (chu kỳ 3–6 tháng).
 | 4 | Test/lint theo thư mục | Lệnh scoped trong từng `CLAUDE.md` module; skill `module-check` chỉ chạy module đã đổi. |
 | 5 | Chặn file tự sinh và thư mục build | `permissions.deny` trong `.claude/settings.json` (được commit): `target/`, `node_modules/`, `js/**/dist/`, output của admin-client, ví dụ HA được sinh, `pnpm-lock.yaml`, `*.class`. |
 | 6 | Stop hook nhắc cập nhật `CLAUDE.md` | `lockhead-plugin/hooks/remind-claude-md.sh`: mỗi phiên một lần, khi có thay đổi chưa commit, Claude được nhắc ghi bài học vào `CLAUDE.md` gần nhất. |
+| 6b | Task xong thì cập nhật tiến độ | `.claude/hooks/progress-reminder.sh`, đăng ký trong `hooks` của `.claude/settings.json` (cấp dự án, chạy cả khi chưa cài plugin): nhánh có sửa code mà chưa sửa `lockhead/wiki/progress.md` thì Claude được nhắc tick dòng của thẻ, mỗi phiên một lần. |
 | 7 | Skill theo đường dẫn | `skills/kc-database-changelog` có `paths:` nên chỉ nạp khi chạm vào changelog Liquibase trong `model/jpa`. |
 | 8 | Đóng gói thành plugin | Plugin `lockhead-dev` trong `.claude/lockhead-plugin/`, công bố qua `.claude-plugin/marketplace.json`, bật sẵn trong `.claude/settings.json`. |
 | 9 | Bật LSP | `jdtls-lsp` và `typescript-lsp` (marketplace chính thức) bật trong `.claude/settings.json`. |

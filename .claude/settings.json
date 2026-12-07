@@ -19,6 +19,19 @@
       "Read(**/*.class)"
     ]
   },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/progress-reminder.sh",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
   "extraKnownMarketplaces": {
     "lockhead-sso": {
       "source": {
