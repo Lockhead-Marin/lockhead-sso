@@ -23,7 +23,7 @@ How to update:
 | Done | Card | Title | Status | PR |
 |---|---|---|---|---|
 | [ ] | [LH-004](tasks/LH-004.md) | Login and email theme skeleton | Not started | |
-| [ ] | [LH-005](tasks/LH-005.md) | Group- and ACR-conditional MFA flow | Not started | |
+| [x] | [LH-005](tasks/LH-005.md) | Group- and ACR-conditional MFA flow | Done | [#9](https://github.com/Lockhead-Marin/lockhead-sso/pull/9) |
 | [ ] | [LH-006](tasks/LH-006.md) | Password policy extensions | Not started | |
 | [ ] | [LH-007](tasks/LH-007.md) | `lockhead-events` storage and query API | Not started | |
 | [ ] | [LH-008](tasks/LH-008.md) | Account lifecycle model, manual accounts, expiry | Not started | |
