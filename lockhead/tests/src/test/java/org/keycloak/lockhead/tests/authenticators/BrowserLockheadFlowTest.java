@@ -54,6 +54,7 @@ import org.openqa.selenium.WebElement;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
@@ -76,7 +77,9 @@ public class BrowserLockheadFlowTest {
     static final String ENROL_CLIENT = "enrol-app";
     static final String ENROL_FLOW_ID = "0a1b2c3d-0000-4000-8000-000000000005";
 
-    static final Map<String, String> ENV = Map.of("LOCKHEAD_REALM", "lockhead", "LOCKHEAD_WEBAUTHN_RP_ID", "localhost");
+    /** Deployment variables of lockhead/realm-config with development values (dev/compose.yaml). */
+    static final Map<String, String> ENV = Map.of("LOCKHEAD_REALM", "lockhead", "LOCKHEAD_WEBAUTHN_RP_ID", "localhost",
+            "LOCKHEAD_SMTP_HOST", "localhost", "LOCKHEAD_SMTP_FROM", "no-reply@example.test");
 
     @InjectRealm(config = LockheadRealm.class)
     ManagedRealm realm;
@@ -114,6 +117,7 @@ public class BrowserLockheadFlowTest {
     void virtualAuthenticator() {
         authenticators = new VirtualAuthenticatorManager(driver.driver());
         authenticators.useAuthenticator(DefaultVirtualAuthOptions.PASSKEYS.getOptions());
+        clearBrowserSession();
         events.clear();
     }
 
@@ -173,7 +177,7 @@ public class BrowserLockheadFlowTest {
         loginPage.fillLogin("staff.three", PASSWORD);
         loginPage.submit();
         totpPage.assertCurrent();
-        assertThat(oauth.parseLoginResponse().getCode(), nullValue());
+        assertNoCode();
     }
 
     /** TC-SSO-05: an accountant is never offered TOTP, and a crafted POST of a valid TOTP code is refused. */
@@ -203,7 +207,7 @@ public class BrowserLockheadFlowTest {
                         + "document.body.appendChild(f); f.submit();",
                 otpExecution, code);
 
-        assertThat(oauth.parseLoginResponse().getCode(), nullValue());
+        assertNoCode();
         assertThat(loginEvents("acct.two"), empty());
     }
 
@@ -215,7 +219,7 @@ public class BrowserLockheadFlowTest {
         loginPage.submit();
 
         assertThat(pageId(), not(is(totpPage.getExpectedPageId())));
-        assertThat(oauth.parseLoginResponse().getCode(), nullValue());
+        assertNoCode();
         assertThat(loginEvents("acct.three"), empty());
     }
 
@@ -270,9 +274,25 @@ public class BrowserLockheadFlowTest {
         } finally {
             oauth.client(SampleApp.CLIENT_ID, SampleApp.SECRET);
         }
-        driver.cookies().deleteAll();
         realm.admin().users().get(userId).logout();
+        clearBrowserSession();
         events.clear();
+    }
+
+    /**
+     * Ends every session of the realm and drops the browser's cookies, so the next login cannot reuse the previous user's
+     * session (Keycloak reuses the root authentication session id from the cookie).
+     */
+    private void clearBrowserSession() {
+        realm.admin().logoutAll();
+        driver.open(realm.getBaseUrl() + "/.well-known/openid-configuration");
+        driver.cookies().deleteAll();
+    }
+
+    /** The browser did not reach the client with an authorization code. */
+    private void assertNoCode() {
+        assertThat(driver.getCurrentUrl(), not(containsString("code=")));
+        assertThat(driver.getCurrentUrl(), containsString("/realms/"));
     }
 
     private void clickTryAnotherWay() {
