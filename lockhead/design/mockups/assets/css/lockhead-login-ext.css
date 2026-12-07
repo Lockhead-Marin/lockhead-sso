@@ -1,0 +1,152 @@
+/*
+ * Lockhead login theme: Liquid Glass extensions for MFA pages (PatternFly v6).
+ * Loaded after lockhead-login.css (copied verbatim from branch lh-liquid-glass,
+ * lockhead/themes/.../lockhead/login/resources/css/lockhead.css). Meant to be
+ * appended to that file: it styles Keycloak login DOM (kc-* ids, pf-v6-c-*
+ * classes) plus lockhead-* helpers for the Lockhead-only MFA widgets.
+ */
+[hidden] { display: none !important; }
+
+/* Icons inside <i class="fas fa-..."> (font awesome is not shipped with PF v6 core) */
+.lockhead-icon, i.fas svg { width: 1em; height: 1em; vertical-align: -0.125em; fill: currentColor; }
+
+/* Form controls: PF v6 class names, glass look from lockhead.css */
+.pf-v6-c-form { display: block; }
+.pf-v6-c-form__group { display: grid; gap: 0.4rem; }
+.pf-v6-c-form__group-label { padding: 0; }
+.pf-v6-c-form__helper-text:empty, .pf-v6-c-form__helper-text:has(> .pf-v6-c-helper-text:empty) { display: none; }
+.lockhead-client { margin: 0 0 1.1rem; }
+.lockhead-form-options { display: flex !important; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.lockhead-form-options .pf-v6-c-check { width: auto; display: inline-flex; }
+.lockhead-form-options a { font-size: 0.875rem; font-weight: 600; color: var(--lockhead-brand-primary); }
+.pf-v6-c-form__label { display: inline-flex; gap: 0.25rem; font-size: 0.875rem; }
+.pf-v6-c-form__label-required { color: var(--lockhead-danger); }
+.pf-v6-c-input-group { display: flex; align-items: stretch; gap: 0 !important; }
+.pf-v6-c-input-group__item.pf-m-fill { flex: 1 1 auto; min-width: 0; }
+.pf-v6-c-input-group__item.pf-m-fill .pf-v6-c-form-control input { border-start-end-radius: 0 !important; border-end-end-radius: 0 !important; }
+.lockhead-form-options .pf-v6-c-check { justify-content: flex-start; text-align: start; }
+.pf-v6-c-form-control { position: relative; display: block; }
+.pf-v6-c-form-control input, .pf-v6-c-form-control select, .pf-v6-c-form-control textarea { width: 100%; box-sizing: border-box; }
+.pf-v6-c-input-group .pf-v6-c-button.pf-m-control {
+  min-width: 2.875rem; height: 100%; display: inline-grid; place-items: center;
+  border: 1px solid var(--lockhead-input-border); border-inline-start: 0; color: var(--lockhead-text-muted);
+  background: var(--lockhead-input-bg); border-start-end-radius: 12px; border-end-end-radius: 12px; cursor: pointer;
+}
+.pf-v6-c-input-group .pf-v6-c-button.pf-m-control:hover { color: var(--lockhead-text); }
+.pf-v6-c-form-control.pf-m-error input { border-color: var(--lockhead-danger) !important; box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12); }
+.pf-v6-c-form-control.pf-m-readonly input { background: rgba(241, 245, 249, 0.9); color: var(--lockhead-text); }
+.pf-v6-c-helper-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; font-size: 0.8125rem; }
+.pf-v6-c-helper-text__item { display: inline-flex; gap: 0.35rem; align-items: center; color: var(--lockhead-text-muted); }
+.pf-v6-c-helper-text__item.pf-m-error, .kc-feedback-text.pf-m-error { color: var(--lockhead-danger); font-weight: 600; }
+.pf-v6-c-helper-text__item.pf-m-warning { color: var(--lockhead-warning); font-weight: 600; }
+.pf-v6-c-check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.875rem; color: var(--lockhead-text-muted); }
+.pf-v6-c-check__input { width: 1.05rem; height: 1.05rem; accent-color: var(--lockhead-brand-primary); }
+.pf-v6-c-form__actions { display: grid; gap: 0.6rem; }
+.pf-v6-c-button { font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.25rem; text-decoration: none; }
+.pf-v6-c-button.pf-m-block { width: 100%; }
+.pf-v6-c-button.pf-m-secondary { border: 1px solid rgba(185, 28, 28, 0.45); color: var(--lockhead-brand-primary); }
+.pf-v6-c-button.pf-m-tertiary { border: 1px solid #cbd5e1; color: var(--lockhead-text); }
+.pf-v6-c-button.pf-m-link { background: none; border: 0; padding: 0.25rem 0; font-weight: 600; }
+.pf-v6-c-button:disabled, .pf-v6-c-button[aria-disabled="true"] {
+  cursor: not-allowed; background: #e2e8f0 !important; color: #64748b !important; box-shadow: none !important; transform: none !important; border-color: transparent;
+}
+.pf-v6-c-button.pf-m-primary.pf-m-progress::before {
+  content: ""; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.45); border-top-color: #fff;
+  animation: lh-spin 0.8s linear infinite;
+}
+@keyframes lh-spin { to { transform: rotate(360deg); } }
+
+/* Alerts (loginAlert.alert) */
+.pf-v6-c-alert { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.6rem; padding: 0.75rem 0.9rem; border: 1px solid transparent; font-size: 0.875rem; }
+.pf-v6-c-alert__icon { display: inline-flex; padding-top: 0.1rem; }
+.pf-v6-c-alert__title { margin: 0; font-weight: 600; }
+.pf-v6-c-alert__description { grid-column: 2; margin: 0; color: var(--lockhead-text-muted); }
+.pf-v6-c-alert.pf-m-danger { background: rgba(254, 242, 242, 0.92); border-color: #fecaca; color: #7f1d1d; }
+.pf-v6-c-alert.pf-m-danger .pf-v6-c-alert__icon { color: var(--lockhead-danger); }
+.pf-v6-c-alert.pf-m-warning { background: var(--lockhead-notice-bg); border-color: var(--lockhead-notice-border); color: var(--lockhead-notice-text); }
+.pf-v6-c-alert.pf-m-info { background: rgba(239, 246, 255, 0.92); border-color: #bfdbfe; color: #1e3a8a; }
+.pf-v6-c-alert.pf-m-success { background: rgba(240, 253, 244, 0.92); border-color: #bbf7d0; color: #14532d; }
+
+/* Requesting app chip under the title */
+.lockhead-client { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; font-size: 0.875rem; color: var(--lockhead-text-muted); }
+.lockhead-client strong { color: var(--lockhead-text); }
+.lockhead-client__logo { width: 1.5rem; height: 1.5rem; border-radius: 0.45rem; display: inline-grid; place-items: center; font-size: 0.7rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #0e7490, #155e75); }
+
+/* Attempted username card (<@layout.username/>) */
+#kc-username-card .pf-v6-c-input-group { border: 1px solid var(--lockhead-mini-card-border); border-radius: 14px; background: var(--lockhead-mini-card-bg); padding: 0.35rem 0.35rem 0.35rem 0.6rem; align-items: center; gap: 0.5rem; }
+#kc-username-card .lockhead-avatar { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: inline-grid; place-items: center; background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; font-weight: 800; font-size: 0.8rem; flex: 0 0 auto; }
+#kc-username-card .pf-v6-c-form-control input { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0.25rem; font-weight: 600; }
+#kc-username-card #reset-login { border: 0; border-radius: 9999px; background: rgba(15, 23, 42, 0.05); height: 2.25rem; min-width: auto; padding: 0 0.8rem; font-size: 0.8rem; font-weight: 600; color: var(--lockhead-brand-primary); }
+.kc-tooltip-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Social providers (identity providers) */
+#kc-social-providers { margin-top: 0.25rem; }
+#kc-social-providers h2 { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8125rem; font-weight: 600; color: var(--lockhead-text-muted); margin: 0 0 0.75rem; }
+#kc-social-providers h2::before, #kc-social-providers h2::after { content: ""; flex: 1; height: 1px; background: var(--lockhead-divider); }
+#kc-social-providers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+#kc-social-providers .pf-v6-c-button { justify-content: flex-start; font-size: 0.875rem; }
+.lockhead-idp-mark { width: 1.25rem; height: 1.25rem; border-radius: 0.3rem; display: inline-grid; place-items: center; font-size: 0.7rem; font-weight: 800; color: #fff; }
+
+/* Caps Lock warning */
+.lockhead-capslock { margin-top: 0.15rem; }
+
+/* MH-03 lock panel */
+.lockhead-lock { display: grid; gap: 0.9rem; text-align: center; padding: 0.25rem 0; }
+.lockhead-lock__icon { width: 3.5rem; height: 3.5rem; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: rgba(254, 226, 226, 0.9); color: var(--lockhead-danger); box-shadow: 0 0 0 8px rgba(254, 226, 226, 0.45); }
+.lockhead-lock__icon svg { width: 1.6rem; height: 1.6rem; }
+.lockhead-lock__timer { font-size: 2rem; font-weight: 800; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--lockhead-text); }
+.lockhead-lock__meta { font-size: 0.8125rem; color: var(--lockhead-text-muted); margin: 0; }
+.lockhead-ref { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 0.4rem; background: rgba(15, 23, 42, 0.06); color: var(--lockhead-text); }
+.lockhead-contact { text-align: start; border: 1px solid var(--lockhead-mini-card-border); background: var(--lockhead-mini-card-bg); border-radius: 14px; padding: 0.75rem 0.9rem; font-size: 0.8125rem; color: var(--lockhead-text-muted); }
+.lockhead-contact strong { color: var(--lockhead-text); }
+
+/* MH-04 passkey */
+.lockhead-passkey { display: grid; gap: 1rem; }
+.lockhead-passkey__hero { display: grid; justify-items: center; gap: 0.6rem; text-align: center; padding: 1rem 0.75rem; border-radius: 18px; background: linear-gradient(160deg, rgba(254, 242, 242, 0.85), rgba(255, 255, 255, 0.7)); border: 1px solid rgba(254, 202, 202, 0.8); }
+.lockhead-passkey__glyph { width: 4rem; height: 4rem; border-radius: 1.2rem; display: grid; place-items: center; color: #fff; background: linear-gradient(140deg, var(--lockhead-brand-accent), var(--lockhead-brand-primary-hover)); box-shadow: 0 12px 24px -8px rgba(185, 28, 28, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.lockhead-passkey__glyph svg { width: 2rem; height: 2rem; }
+.lockhead-passkey__glyph.is-waiting { animation: lh-pulse 1.4s ease-in-out infinite; }
+@keyframes lh-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.35); } 50% { box-shadow: 0 0 0 14px rgba(185, 28, 28, 0); } }
+.lockhead-passkey__hero p { margin: 0; font-size: 0.875rem; color: var(--lockhead-text-muted); }
+.lockhead-passkey__hero strong { color: var(--lockhead-text); }
+.lockhead-group-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.65rem; border-radius: 9999px; background: rgba(185, 28, 28, 0.08); color: var(--lockhead-brand-primary); font-size: 0.78rem; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+/* MH-05 TOTP six boxes */
+.lockhead-otp { display: grid; gap: 0.75rem; }
+.lockhead-otp__device { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8125rem; color: var(--lockhead-text-muted); }
+.lockhead-otp__device strong { color: var(--lockhead-text); }
+.lockhead-otp__boxes { display: grid; grid-template-columns: repeat(3, 1fr) 0.5rem repeat(3, 1fr); gap: clamp(0.3rem, 1.5vw, 0.5rem); align-items: center; }
+.lockhead-otp__sep { height: 2px; background: #cbd5e1; border-radius: 2px; }
+.lockhead-otp__boxes .pf-v6-c-form-control input {
+  text-align: center; font-size: clamp(1.25rem, 5vw, 1.6rem); font-weight: 800; font-variant-numeric: tabular-nums;
+  height: clamp(2.9rem, 12vw, 3.5rem); padding: 0; caret-color: var(--lockhead-brand-primary);
+}
+.lockhead-otp__boxes .pf-v6-c-form-control input.is-filled { border-color: rgba(185, 28, 28, 0.45); background: rgba(255, 255, 255, 0.98); }
+.lockhead-otp__timer { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8125rem; color: var(--lockhead-text-muted); }
+.lockhead-otp__ring { width: 2rem; height: 2rem; flex: 0 0 auto; }
+.lockhead-otp__ring circle { fill: none; stroke-width: 3.5; }
+.lockhead-otp__ring .track { stroke: #e2e8f0; }
+.lockhead-otp__ring .bar { stroke: var(--lockhead-success); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1s linear, stroke 0.2s; }
+.lockhead-otp__ring.is-low .bar { stroke: var(--lockhead-warning); }
+.lockhead-otp__secs { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--lockhead-text); }
+
+/* Anti-phishing note */
+.lockhead-note { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.8125rem; line-height: 1.45; padding: 0.7rem 0.85rem; border-radius: 14px; background: var(--lockhead-notice-bg); border: 1px solid var(--lockhead-notice-border); color: var(--lockhead-notice-text); }
+.lockhead-note svg { width: 1rem; height: 1rem; flex: 0 0 auto; margin-top: 0.1rem; }
+
+/* Toasts reused from the shared mockup script */
+.lh-toast-group { position: fixed; top: 1rem; right: 1rem; z-index: 50; list-style: none; margin: 0; padding: 0; width: min(24rem, calc(100vw - 2rem)); display: grid; gap: 0.5rem; }
+.lh-toast-group .pf-v6-c-alert { box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16); background: rgba(255, 255, 255, 0.96); }
+.pf-v6-screen-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Prototype-only helper chip (not part of the theme) */
+.lh-proto-hint { position: fixed; left: 0.75rem; bottom: 0.75rem; z-index: 40; max-width: min(22rem, calc(100vw - 1.5rem)); font-size: 0.75rem; line-height: 1.45; color: #334155; background: rgba(255, 255, 255, 0.94); border: 1px dashed #94a3b8; border-radius: 12px; padding: 0.4rem 0.75rem; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); }
+.lh-proto-hint summary { cursor: pointer; font-weight: 700; }
+.lh-proto-hint p { margin: 0.4rem 0 0.2rem; }
+.lockhead-form-options a { margin-inline-start: auto; }
+.lh-proto-hint code { font-weight: 700; color: #0f172a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lockhead-passkey__glyph.is-waiting, .pf-v6-c-button.pf-m-primary.pf-m-progress::before { animation: none; }
+  .lockhead-otp__ring .bar { transition: none; }
+}

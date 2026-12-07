@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi" data-pf="v5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phê duyệt và cảnh báo · Lockhead SSO</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@patternfly/patternfly@5.4.2/patternfly.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@patternfly/patternfly@5.4.2/patternfly-addons.css">
+  <link rel="stylesheet" href="assets/css/lockhead-liquid-glass.css">
+  <link rel="stylesheet" href="assets/css/lockhead-liquid-glass-ext.css">
+</head>
+<body>
+<!-- Approval inbox (LOCKHEAD_APPROVAL_REQUEST: client_create, policy_change, mfa_reset_privileged) and login alerts.
+     React: src/lockhead/approvals/ApprovalsPage.tsx, ReviewModal.tsx (JSON diff + ReasonDialog) -->
+<div class="pf-v5-c-page" data-lh-admin="policy">
+  <main class="pf-v5-c-page__main" tabindex="-1" id="kc-main-content-page-container">
+    <section class="pf-v5-c-page__main-breadcrumb">
+      <nav class="pf-v5-c-breadcrumb" aria-label="Đường dẫn">
+        <ol class="pf-v5-c-breadcrumb__list" role="list">
+          <li class="pf-v5-c-breadcrumb__item"><a class="pf-v5-c-breadcrumb__link" href="#">Bảo mật</a></li>
+          <li class="pf-v5-c-breadcrumb__item"><span class="pf-v5-c-breadcrumb__item-divider" data-icon="angle" style="transform:rotate(-90deg)"></span><span aria-current="page">Chính sách và phê duyệt</span></li>
+        </ol>
+      </nav>
+    </section>
+
+    <section class="pf-v5-c-page__main-section pf-m-light lh-view-header">
+      <div class="pf-v5-l-level">
+        <div class="pf-v5-l-level__item">
+          <div class="pf-v5-c-content">
+            <h1 class="pf-v5-c-title pf-m-2xl">Phê duyệt và cảnh báo</h1>
+            <p>Thay đổi nhạy cảm chỉ có hiệu lực khi một quản trị viên khác người yêu cầu phê duyệt. Mọi quyết định cần lý do và được ghi nhật ký kiểm toán.</p>
+          </div>
+        </div>
+        <div class="pf-v5-l-level__item">
+          <div class="pf-v5-c-toolbar"><div class="pf-v5-c-toolbar__content"><div class="pf-v5-c-toolbar__group">
+            <button class="pf-v5-c-button pf-m-secondary" type="button" id="export-approvals"><span class="lh-btn-icon" data-icon="download"></span>Xuất CSV</button>
+          </div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section">
+      <div class="pf-v5-l-gallery pf-m-gutter lh-stat-row" id="apr-stats"></div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section">
+      <div class="pf-v5-c-alert pf-m-warning pf-m-inline">
+        <div class="pf-v5-c-alert__icon" data-icon="warn"></div>
+        <p class="pf-v5-c-alert__title"><strong>2 yêu cầu quá hạn xử lý 24 giờ.</strong> Yêu cầu quá 72 giờ tự hết hạn và người yêu cầu phải gửi lại. <a href="#" id="filter-overdue">Xem yêu cầu quá hạn</a></p>
+      </div>
+      <div class="pf-v5-c-alert pf-m-info pf-m-inline pf-v5-u-mt-sm">
+        <div class="pf-v5-c-alert__icon" data-icon="info"></div>
+        <p class="pf-v5-c-alert__title">Bạn không thể phê duyệt yêu cầu do chính mình tạo. Yêu cầu có nhãn <strong>Bạn yêu cầu</strong> chỉ xem được, chờ người phê duyệt khác.</p>
+      </div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section">
+      <div class="pf-v5-c-card lh-table-card">
+        <div class="pf-v5-c-tabs pf-v5-u-px-md pf-v5-u-pt-sm" role="region">
+          <ul class="pf-v5-c-tabs__list" role="tablist" aria-label="Phê duyệt và cảnh báo">
+            <li class="pf-v5-c-tabs__item pf-m-current" role="presentation"><button class="pf-v5-c-tabs__link" role="tab" aria-selected="true" aria-controls="panel-requests" id="tab-requests"><span class="pf-v5-c-tabs__item-text">Yêu cầu chờ duyệt<span class="lh-count" id="count-requests">7</span></span></button></li>
+            <li class="pf-v5-c-tabs__item" role="presentation"><button class="pf-v5-c-tabs__link" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-alerts" id="tab-alerts"><span class="pf-v5-c-tabs__item-text">Cảnh báo đăng nhập<span class="lh-count lh-count--danger" id="count-alerts">4</span></span></button></li>
+            <li class="pf-v5-c-tabs__item" role="presentation"><button class="pf-v5-c-tabs__link" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-history" id="tab-history"><span class="pf-v5-c-tabs__item-text">Đã xử lý</span></button></li>
+          </ul>
+        </div>
+
+        <!-- Tab 1: approval requests -->
+        <section class="pf-v5-c-tab-content lh-card-scope" id="panel-requests" role="tabpanel" aria-labelledby="tab-requests">
+          <div class="pf-v5-c-toolbar" data-filter-table="req-table" data-filter-empty="req-empty">
+            <div class="pf-v5-c-toolbar__content"><div class="pf-v5-c-toolbar__content-section">
+              <div class="pf-v5-c-toolbar__item lh-grow">
+                <div class="pf-v5-c-text-input-group"><div class="pf-v5-c-text-input-group__main pf-m-icon"><span class="pf-v5-c-text-input-group__text">
+                  <span class="pf-v5-c-text-input-group__icon" data-icon="search"></span>
+                  <input class="pf-v5-c-text-input-group__text-input" type="search" data-filter="q" placeholder="Mã yêu cầu, đối tượng hoặc người yêu cầu" aria-label="Tìm yêu cầu">
+                </span></div></div>
+              </div>
+              <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="type" aria-label="Lọc theo loại">
+                <option value="">Mọi loại yêu cầu</option><option value="client_create">Đăng ký ứng dụng</option><option value="policy_change">Thay đổi chính sách</option><option value="mfa_reset_privileged">Đặt lại MFA tài khoản đặc quyền</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+              <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="flag" aria-label="Lọc theo tình trạng">
+                <option value="">Mọi tình trạng</option><option value="mine">Chờ tôi duyệt</option><option value="self">Bạn yêu cầu</option><option value="overdue">Quá hạn 24 giờ</option><option value="high">Rủi ro cao</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+              <div class="pf-v5-c-toolbar__item pf-m-pagination"><div class="pf-v5-c-pagination pf-m-compact"><div class="pf-v5-c-pagination__total-items"><b><span data-filter-count>0</span></b> yêu cầu</div></div></div>
+            </div>
+            <div class="pf-v5-c-toolbar__content-section"><div class="lh-filter-chips" data-filter-chips></div></div>
+            </div>
+          </div>
+          <table class="pf-v5-c-table pf-m-grid-md" role="grid" id="req-table" aria-label="Yêu cầu chờ duyệt">
+            <thead class="pf-v5-c-table__thead">
+              <tr class="pf-v5-c-table__tr">
+                <th class="pf-v5-c-table__th" scope="col">Yêu cầu</th>
+                <th class="pf-v5-c-table__th" scope="col">Đối tượng</th>
+                <th class="pf-v5-c-table__th" scope="col">Người yêu cầu</th>
+                <th class="pf-v5-c-table__th" scope="col">Thời hạn</th>
+                <th class="pf-v5-c-table__th" scope="col">Rủi ro</th>
+                <td class="pf-v5-c-table__td"></td>
+              </tr>
+            </thead>
+            <tbody class="pf-v5-c-table__tbody" id="req-body"></tbody>
+          </table>
+          <div class="lh-empty-state" id="req-empty" hidden><strong>Không còn yêu cầu nào</strong>Hộp phê duyệt đã trống hoặc bộ lọc quá hẹp.</div>
+        </section>
+
+        <!-- Tab 2: login alerts -->
+        <section class="pf-v5-c-tab-content lh-card-scope" id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+          <div class="pf-v5-c-toolbar" data-filter-table="alert-table" data-filter-empty="alert-empty">
+            <div class="pf-v5-c-toolbar__content"><div class="pf-v5-c-toolbar__content-section">
+              <div class="pf-v5-c-toolbar__item lh-grow">
+                <div class="pf-v5-c-text-input-group"><div class="pf-v5-c-text-input-group__main pf-m-icon"><span class="pf-v5-c-text-input-group__text">
+                  <span class="pf-v5-c-text-input-group__icon" data-icon="search"></span>
+                  <input class="pf-v5-c-text-input-group__text-input" type="search" data-filter="q" placeholder="Người dùng, mã cảnh báo hoặc địa chỉ IP" aria-label="Tìm cảnh báo">
+                </span></div></div>
+              </div>
+              <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="sev" aria-label="Lọc theo mức độ">
+                <option value="">Mọi mức độ</option><option value="high">Cao</option><option value="medium">Trung bình</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+              <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="state" aria-label="Lọc theo trạng thái">
+                <option value="">Mọi trạng thái</option><option value="open">Đang mở</option><option value="done">Đã xử lý</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+              <div class="pf-v5-c-toolbar__item pf-m-pagination"><div class="pf-v5-c-pagination pf-m-compact"><div class="pf-v5-c-pagination__total-items"><b><span data-filter-count>0</span></b> cảnh báo</div></div></div>
+            </div>
+            <div class="pf-v5-c-toolbar__content-section"><div class="lh-filter-chips" data-filter-chips></div></div>
+            </div>
+          </div>
+          <table class="pf-v5-c-table pf-m-grid-md" role="grid" id="alert-table" aria-label="Cảnh báo đăng nhập">
+            <thead class="pf-v5-c-table__thead">
+              <tr class="pf-v5-c-table__tr">
+                <th class="pf-v5-c-table__th" scope="col">Cảnh báo</th>
+                <th class="pf-v5-c-table__th" scope="col">Người dùng</th>
+                <th class="pf-v5-c-table__th" scope="col">Chi tiết</th>
+                <th class="pf-v5-c-table__th" scope="col">Mức độ</th>
+                <th class="pf-v5-c-table__th" scope="col">Trạng thái</th>
+                <td class="pf-v5-c-table__td"></td>
+              </tr>
+            </thead>
+            <tbody class="pf-v5-c-table__tbody" id="alert-body"></tbody>
+          </table>
+          <div class="lh-empty-state" id="alert-empty" hidden><strong>Không có cảnh báo phù hợp</strong>Thử bỏ bớt bộ lọc.</div>
+        </section>
+
+        <!-- Tab 3: history -->
+        <section class="pf-v5-c-tab-content" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+          <table class="pf-v5-c-table pf-m-grid-md" aria-label="Yêu cầu đã xử lý">
+            <thead class="pf-v5-c-table__thead">
+              <tr class="pf-v5-c-table__tr">
+                <th class="pf-v5-c-table__th" scope="col">Yêu cầu</th>
+                <th class="pf-v5-c-table__th" scope="col">Quyết định</th>
+                <th class="pf-v5-c-table__th" scope="col">Người duyệt · lý do</th>
+                <th class="pf-v5-c-table__th" scope="col">Thời điểm</th>
+              </tr>
+            </thead>
+            <tbody class="pf-v5-c-table__tbody" id="hist-body"></tbody>
+          </table>
+        </section>
+      </div>
+    </section>
+    <footer class="lh-page-footer"><span>Lockhead SSO · Bản quyền thuộc đơn vị vận hành</span><span>Hỗ trợ CNTT: máy lẻ 7</span></footer>
+  </main>
+</div>
+
+<!-- Review dialog: JSON diff + approve / reject with mandatory reason -->
+<div class="pf-v5-c-backdrop lh-modal-backdrop" id="modal-review" hidden>
+  <div class="pf-v5-l-bullseye">
+    <div class="pf-v5-c-modal-box pf-m-lg" role="dialog" aria-modal="true" aria-labelledby="rv-title" aria-describedby="rv-desc" tabindex="-1">
+      <div class="pf-v5-c-modal-box__close"><button class="pf-v5-c-button pf-m-plain" type="button" aria-label="Đóng" data-modal-close><span data-icon="times"></span></button></div>
+      <header class="pf-v5-c-modal-box__header">
+        <h1 class="pf-v5-c-modal-box__title" id="rv-title">Xem xét yêu cầu</h1>
+        <div class="pf-v5-c-modal-box__description" id="rv-desc"></div>
+      </header>
+      <div class="pf-v5-c-modal-box__body">
+        <div class="pf-v5-c-alert pf-m-warning pf-m-inline pf-v5-u-mb-md" id="rv-self" hidden>
+          <div class="pf-v5-c-alert__icon" data-icon="lock"></div>
+          <p class="pf-v5-c-alert__title">Bạn là người tạo yêu cầu này nên không thể phê duyệt hoặc từ chối. Có thể rút lại yêu cầu.</p>
+        </div>
+        <dl class="lh-summary-box" id="rv-summary"></dl>
+        <h2 class="pf-v5-c-title pf-m-md pf-v5-u-mt-lg pf-v5-u-mb-sm">Lý do của người yêu cầu</h2>
+        <blockquote class="lh-quote" id="rv-req-reason"></blockquote>
+        <div class="pf-v5-u-mt-lg pf-v5-u-mb-sm" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <h2 class="pf-v5-c-title pf-m-md">Thay đổi đề xuất</h2>
+          <span class="lh-diff-legend"><span class="lh-diff-key del">− bỏ</span> <span class="lh-diff-key add">+ thêm</span> <span id="rv-diff-count"></span></span>
+        </div>
+        <div class="lh-diff" id="rv-diff" role="group" aria-label="So sánh cấu hình trước và sau"></div>
+        <form class="pf-v5-c-form pf-v5-u-mt-lg" id="rv-form" novalidate onsubmit="return false">
+          <div class="pf-v5-c-form__group">
+            <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="rv-reason"><span class="pf-v5-c-form__label-text">Lý do quyết định</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+            <div class="pf-v5-c-form__group-control">
+              <span class="pf-v5-c-form-control"><textarea id="rv-reason" data-testid="lockhead-reason" maxlength="1000" placeholder="Ví dụ: đã đối chiếu phiếu CR-2291, redirect URI đúng tên miền của đơn vị"></textarea></span>
+              <div class="pf-v5-c-form__helper-text"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item" id="rv-reason-help"><span class="pf-v5-c-helper-text__item-text" id="rv-counter" aria-live="polite"></span></div></div></div>
+            </div>
+          </div>
+          <div class="pf-v5-c-check">
+            <input class="pf-v5-c-check__input" type="checkbox" id="rv-checked">
+            <label class="pf-v5-c-check__label" for="rv-checked">Tôi đã xem toàn bộ thay đổi ở trên</label>
+          </div>
+        </form>
+      </div>
+      <footer class="pf-v5-c-modal-box__footer">
+        <button class="pf-v5-c-button pf-m-primary" type="button" id="rv-approve" disabled>Phê duyệt</button>
+        <button class="pf-v5-c-button pf-m-danger" type="button" id="rv-reject" disabled>Từ chối</button>
+        <button class="pf-v5-c-button pf-m-secondary" type="button" id="rv-withdraw" hidden>Rút lại yêu cầu</button>
+        <button class="pf-v5-c-button pf-m-link" type="button" data-modal-close>Đóng</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin-kit.js"></script>
+<script src="assets/js/admin-shell.js"></script>
+<script src="assets/js/approvals-page.js"></script>
+<script src="assets/js/lockhead-mockup.js"></script>
+</body>
+</html>

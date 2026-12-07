@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi" data-pf="v5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Người dùng · Lockhead SSO</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@patternfly/patternfly@5.4.2/patternfly.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@patternfly/patternfly@5.4.2/patternfly-addons.css">
+  <link rel="stylesheet" href="assets/css/lockhead-liquid-glass.css">
+  <link rel="stylesheet" href="assets/css/lockhead-liquid-glass-ext.css">
+</head>
+<body>
+<!-- SSO-MH-20 user list, MH-21 manual creation, MH-23 lock dialog. React: src/lockhead/users/UsersPage.tsx -->
+<div class="pf-v5-c-page" data-lh-admin="users">
+  <main class="pf-v5-c-page__main" tabindex="-1" id="kc-main-content-page-container">
+    <section class="pf-v5-c-page__main-breadcrumb">
+      <nav class="pf-v5-c-breadcrumb" aria-label="Đường dẫn">
+        <ol class="pf-v5-c-breadcrumb__list" role="list">
+          <li class="pf-v5-c-breadcrumb__item"><a class="pf-v5-c-breadcrumb__link" href="#">Định danh</a></li>
+          <li class="pf-v5-c-breadcrumb__item"><span class="pf-v5-c-breadcrumb__item-divider" data-icon="angle" style="transform:rotate(-90deg)"></span><span aria-current="page">Người dùng</span></li>
+        </ol>
+      </nav>
+    </section>
+
+    <section class="pf-v5-c-page__main-section pf-m-light lh-view-header">
+      <div class="pf-v5-l-level">
+        <div class="pf-v5-l-level__item">
+          <div class="pf-v5-c-content">
+            <h1 class="pf-v5-c-title pf-m-2xl">Người dùng và vòng đời tài khoản</h1>
+            <p>Tài khoản do quản trị viên tạo và quản lý; không đồng bộ từ hệ thống nhân sự. Tài khoản dịch vụ nằm ở mục Tài khoản dịch vụ.</p>
+          </div>
+        </div>
+        <div class="pf-v5-l-level__item">
+          <div class="pf-v5-c-toolbar"><div class="pf-v5-c-toolbar__content"><div class="pf-v5-c-toolbar__group">
+            <button class="pf-v5-c-button pf-m-primary" type="button" data-modal-open="modal-create-user" data-testid="lockhead-create-user"><span class="lh-btn-icon" data-icon="plus"></span>Tạo người dùng</button>
+            <button class="pf-v5-c-button pf-m-secondary" type="button" id="export-users"><span class="lh-btn-icon" data-icon="download"></span>Xuất CSV</button>
+          </div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section">
+      <div class="pf-v5-l-gallery pf-m-gutter lh-stat-row" id="user-stats"></div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section">
+      <div class="pf-v5-c-alert pf-m-warning pf-m-inline">
+        <div class="pf-v5-c-alert__icon" data-icon="warn"></div>
+        <p class="pf-v5-c-alert__title"><strong>12 cộng tác viên hết hạn trong 14 ngày</strong>, 2 tài khoản không còn người bảo lãnh đang hoạt động sẽ bị khóa sau 7 ngày. <a href="#" id="filter-expiring">Xem danh sách</a></p>
+      </div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section lh-card-scope">
+      <div class="pf-v5-c-card lh-table-card">
+        <div class="pf-v5-c-card__header"><div class="pf-v5-c-card__title"><h2 class="pf-v5-c-card__title-text">Danh sách người dùng<span class="lh-card-sub">50 dòng mỗi trang · bấm thẻ số liệu để lọc nhanh</span></h2></div></div>
+        <div class="pf-v5-c-toolbar" data-filter-table="users-table" data-filter-empty="users-empty">
+          <div class="pf-v5-c-toolbar__content"><div class="pf-v5-c-toolbar__content-section">
+            <div class="pf-v5-c-toolbar__item lh-grow">
+              <div class="pf-v5-c-text-input-group"><div class="pf-v5-c-text-input-group__main pf-m-icon"><span class="pf-v5-c-text-input-group__text">
+                <span class="pf-v5-c-text-input-group__icon" data-icon="search"></span>
+                <input class="pf-v5-c-text-input-group__text-input" type="search" data-filter="q" placeholder="Tên, email hoặc employee_id (≥ 2 ký tự)" aria-label="Tìm người dùng">
+              </span></div></div>
+            </div>
+            <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="unit" aria-label="Lọc theo đơn vị">
+              <option value="">Mọi đơn vị /org</option><option value="tech">Khối Công nghệ</option><option value="fin">Khối Tài chính - Kế toán</option><option value="ops">Khối Vận hành</option><option value="hr">Khối Nhân sự</option>
+            </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+            <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="state" aria-label="Lọc theo trạng thái">
+              <option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="pending">Chờ kích hoạt</option><option value="templock">Khóa tạm thời</option><option value="locked">Đã khóa</option><option value="offboard">Chờ ngừng kích hoạt</option><option value="disabled">Vô hiệu hóa</option><option value="expiring">Sắp hết hạn</option>
+            </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+            <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="mfa" aria-label="Lọc theo MFA">
+              <option value="">Mọi phương thức MFA</option><option value="passkey">Passkey</option><option value="totp">TOTP</option><option value="none">Chưa có</option>
+            </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+            <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="source" aria-label="Lọc theo nguồn">
+              <option value="">Mọi nguồn</option><option value="manual">Thủ công</option><option value="scim">SCIM</option>
+            </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+            <div class="pf-v5-c-toolbar__item pf-m-pagination">
+              <div class="pf-v5-c-pagination pf-m-compact">
+                <div class="pf-v5-c-pagination__total-items"><b>1 - <span data-filter-count>0</span></b> trên <b>1.842</b></div>
+                <nav class="pf-v5-c-pagination__nav" aria-label="Phân trang">
+                  <div class="pf-v5-c-pagination__nav-control pf-m-prev"><button class="pf-v5-c-button pf-m-plain" type="button" disabled aria-label="Trang trước"><span data-icon="angle" style="display:inline-flex;transform:rotate(90deg)"></span></button></div>
+                  <div class="pf-v5-c-pagination__nav-control pf-m-next"><button class="pf-v5-c-button pf-m-plain" type="button" aria-label="Trang sau" id="next-page"><span data-icon="angle" style="display:inline-flex;transform:rotate(-90deg)"></span></button></div>
+                </nav>
+              </div>
+            </div>
+          </div>
+          <div class="pf-v5-c-toolbar__content-section"><div class="lh-filter-chips" data-filter-chips></div><span class="lh-selected-count" data-selected-count="users-table" aria-live="polite"></span></div>
+          </div>
+        </div>
+        <table class="pf-v5-c-table pf-m-grid-md" role="grid" id="users-table" aria-label="Danh sách người dùng">
+          <thead class="pf-v5-c-table__thead">
+            <tr class="pf-v5-c-table__tr">
+              <td class="pf-v5-c-table__td pf-v5-c-table__check"><input type="checkbox" data-select-all="users-table" aria-label="Chọn tất cả"></td>
+              <th class="pf-v5-c-table__th" scope="col">Người dùng</th>
+              <th class="pf-v5-c-table__th" scope="col">employee_id</th>
+              <th class="pf-v5-c-table__th" scope="col">Đơn vị và chức danh</th>
+              <th class="pf-v5-c-table__th" scope="col">Loại · nguồn</th>
+              <th class="pf-v5-c-table__th" scope="col">MFA</th>
+              <th class="pf-v5-c-table__th" scope="col">Trạng thái</th>
+              <th class="pf-v5-c-table__th lh-col-xl" scope="col">Đăng nhập gần nhất</th>
+              <td class="pf-v5-c-table__td"></td>
+            </tr>
+          </thead>
+          <tbody class="pf-v5-c-table__tbody" id="users-body"></tbody>
+        </table>
+        <div class="lh-empty-state" id="users-empty" hidden><strong>Không có người dùng phù hợp</strong>Thử bỏ bớt bộ lọc.</div>
+      </div>
+    </section>
+    <footer class="lh-page-footer"><span>Lockhead SSO · Bản quyền thuộc đơn vị vận hành</span><span>Hỗ trợ CNTT: máy lẻ 7</span></footer>
+  </main>
+</div>
+
+<!-- MH-21 Create user manually -->
+<div class="pf-v5-c-backdrop lh-modal-backdrop" id="modal-create-user" hidden data-confirm-close-text="Hủy tạo tài khoản? Dữ liệu đã nhập sẽ mất.">
+  <div class="pf-v5-l-bullseye">
+    <div class="pf-v5-c-modal-box pf-m-md" role="dialog" aria-modal="true" aria-labelledby="mcu-title" aria-describedby="mcu-desc" tabindex="-1">
+      <div class="pf-v5-c-modal-box__close"><button class="pf-v5-c-button pf-m-plain" type="button" aria-label="Đóng" data-modal-close><span data-icon="times"></span></button></div>
+      <header class="pf-v5-c-modal-box__header">
+        <h1 class="pf-v5-c-modal-box__title" id="mcu-title">Tạo tài khoản thủ công</h1>
+        <div class="pf-v5-c-modal-box__description" id="mcu-desc">Tài khoản mới ở trạng thái <strong>Chờ kích hoạt</strong>, chưa có quyền ứng dụng; liên kết kích hoạt có hiệu lực 72 giờ.</div>
+      </header>
+      <div class="pf-v5-c-modal-box__body">
+        <form class="pf-v5-c-form" id="mcu-form" novalidate>
+          <div class="pf-v5-c-form__group" role="radiogroup" aria-labelledby="mcu-type-label">
+            <div class="pf-v5-c-form__group-label"><span class="pf-v5-c-form__label" id="mcu-type-label"><span class="pf-v5-c-form__label-text">Loại tài khoản</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></span></div>
+            <div class="pf-v5-c-form__group-control lh-radio-cards">
+              <label class="lh-radio-card"><input type="radio" name="type" value="employee" checked><span><strong>Nhân viên</strong><small>Không giới hạn thời hạn</small></span></label>
+              <label class="lh-radio-card"><input type="radio" name="type" value="contractor"><span><strong>Cộng tác viên</strong><small>Tối đa 180 ngày · TOTP trở lên</small></span></label>
+              <label class="lh-radio-card"><input type="radio" name="type" value="partner"><span><strong>Đối tác / nhà cung cấp</strong><small>Tối đa 180 ngày</small></span></label>
+              <label class="lh-radio-card"><input type="radio" name="type" value="consultant"><span><strong>Tư vấn / kiểm toán</strong><small>Tối đa 90 ngày</small></span></label>
+              <label class="lh-radio-card"><input type="radio" name="type" value="privileged"><span><strong>Đặc quyền adm-</strong><small>Gắn với employee_id chủ sở hữu</small></span></label>
+            </div>
+          </div>
+
+          <div class="lh-grid-2">
+            <div class="pf-v5-c-form__group">
+              <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="mcu-name"><span class="pf-v5-c-form__label-text">Họ và tên</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+              <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="mcu-name" type="text" required maxlength="80" autocomplete="off" autofocus></span>
+                <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">2–80 ký tự.</span></div></div></div></div>
+            </div>
+            <div class="pf-v5-c-form__group">
+              <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="mcu-username"><span class="pf-v5-c-form__label-text">Tên đăng nhập</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+              <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="mcu-username" type="text" required maxlength="40" autocomplete="off" spellcheck="false"></span>
+                <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Tự sinh theo mẫu ten.ho; chữ thường, số, dấu chấm; không đổi sau khi tạo.</span></div></div></div></div>
+            </div>
+            <div class="pf-v5-c-form__group">
+              <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="mcu-email"><span class="pf-v5-c-form__label-text">Email liên hệ</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+              <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="mcu-email" type="email" required autocomplete="off"></span>
+                <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Nhận liên kết kích hoạt.</span></div></div></div></div>
+            </div>
+            <div class="pf-v5-c-form__group">
+              <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="mcu-employee"><span class="pf-v5-c-form__label-text">employee_id</span></label></div>
+              <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="mcu-employee" type="text" maxlength="20" autocomplete="off" placeholder="vd. NV-10592"></span>
+                <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Bắt buộc với nhân viên và tài khoản adm-.</span></div></div></div></div>
+            </div>
+            <div class="pf-v5-c-form__group">
+              <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="mcu-unit"><span class="pf-v5-c-form__label-text">Đơn vị bảo lãnh</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+              <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><select id="mcu-unit" required>
+                <option value="">Chọn trong cây /org</option>
+                <option>/org/cong-nghe/ha-tang</option><option>/org/cong-nghe/phat-trien</option><option>/org/cong-nghe/an-ninh</option><option>/org/tai-chinh/ke-toan</option><option>/org/van-hanh/cskh</option><option>/org/nhan-su</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+              <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"></div></div>
+            </div>
+            <div class="pf-v5-c-form__group">
+              <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="mcu-sponsor"><span class="pf-v5-c-form__label-text">Người bảo lãnh</span><span class="pf-v5-c-form__label-required lh-nonemp-req" aria-hidden="true">&#42;</span></label></div>
+              <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><select id="mcu-sponsor">
+                <option value="">Nhân viên đang hoạt động trong đơn vị</option>
+                <option>Nguyễn Văn An · Trưởng phòng</option><option>Phạm Thu Hà · Phó phòng</option><option>Đỗ Quang Huy · Trưởng nhóm</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+              <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"></div></div>
+            </div>
+            <div class="pf-v5-c-form__group">
+              <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="mcu-start"><span class="pf-v5-c-form__label-text">Ngày bắt đầu</span></label></div>
+              <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="mcu-start" type="date" value="2026-12-08"></span><div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"></div></div>
+            </div>
+            <div class="pf-v5-c-form__group">
+              <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="mcu-end"><span class="pf-v5-c-form__label-text">Ngày hết hạn</span><span class="pf-v5-c-form__label-required lh-nonemp-req" aria-hidden="true">&#42;</span></label></div>
+              <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="mcu-end" type="date"></span>
+                <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text" id="mcu-end-hint">Không bắt buộc với nhân viên.</span></div></div></div></div>
+            </div>
+          </div>
+
+          <fieldset class="pf-v5-c-form__group" aria-labelledby="mcu-groups-label">
+            <div class="pf-v5-c-form__group-label"><span class="pf-v5-c-form__label" id="mcu-groups-label"><span class="pf-v5-c-form__label-text">Nhóm chức năng ban đầu</span></span></div>
+            <div class="pf-v5-c-form__group-control pf-m-inline">
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="g1"><label class="pf-v5-c-check__label" for="g1">/func/contractor-ext</label></div>
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="g2"><label class="pf-v5-c-check__label" for="g2">/func/finance-approver</label></div>
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="g3"><label class="pf-v5-c-check__label" for="g3">/func/passkey-required</label></div>
+            </div>
+          </fieldset>
+
+          <div class="pf-v5-c-form__group">
+            <div class="pf-v5-c-form__group-label"><span class="pf-v5-c-form__label"><span class="pf-v5-c-form__label-text">Yêu cầu MFA (theo chính sách, chỉ đọc)</span></span></div>
+            <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control pf-m-readonly"><input id="mcu-mfa" type="text" readonly value="lockhead-mfa · Passkey hoặc TOTP" aria-label="Yêu cầu MFA"></span></div>
+          </div>
+
+          <div class="pf-v5-c-form__group">
+            <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="mcu-why"><span class="pf-v5-c-form__label-text">Căn cứ tạo tài khoản</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+            <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><textarea id="mcu-why" maxlength="500" placeholder="Số hợp đồng, số phiếu yêu cầu..."></textarea></span>
+              <div class="pf-v5-c-form__helper-text" aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item" id="mcu-why-item"><span class="pf-v5-c-helper-text__item-text" id="mcu-why-count">0/500 ký tự, tối thiểu 20.</span></div></div></div></div>
+          </div>
+        </form>
+      </div>
+      <footer class="pf-v5-c-modal-box__footer">
+        <button class="pf-v5-c-button pf-m-primary" type="submit" form="mcu-form">Tạo và gửi liên kết kích hoạt</button>
+        <button class="pf-v5-c-button pf-m-link" type="button" data-modal-close>Hủy</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- MH-23 Lock account / force logout (ReasonDialog with extra actions) -->
+<div class="pf-v5-c-backdrop lh-modal-backdrop" id="modal-lock-user" hidden>
+  <div class="pf-v5-l-bullseye">
+    <div class="pf-v5-c-modal-box pf-m-sm" role="dialog" aria-modal="true" aria-labelledby="lock-title" tabindex="-1">
+      <div class="pf-v5-c-modal-box__close"><button class="pf-v5-c-button pf-m-plain" type="button" aria-label="Đóng" data-modal-close><span data-icon="times"></span></button></div>
+      <header class="pf-v5-c-modal-box__header pf-m-icon">
+        <h1 class="pf-v5-c-modal-box__title pf-m-icon" id="lock-title"><span class="pf-v5-c-modal-box__title-icon" data-icon="warn"></span><span class="pf-v5-c-modal-box__title-text">Khóa tài khoản và đăng xuất</span></h1>
+      </header>
+      <div class="pf-v5-c-modal-box__body">
+        <dl class="lh-summary-box" id="lock-summary"></dl>
+        <form class="pf-v5-c-form pf-v5-u-mt-md" novalidate onsubmit="return false">
+          <fieldset class="pf-v5-c-form__group">
+            <legend class="pf-v5-c-form__label"><span class="pf-v5-c-form__label-text">Hành động</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></legend>
+            <div class="pf-v5-c-form__group-control">
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input lh-lock-action" type="checkbox" id="act-lock" checked><label class="pf-v5-c-check__label" for="act-lock">Khóa tài khoản</label><span class="pf-v5-c-check__description">Chặn mọi đăng nhập, kể cả qua IdP ngoài, đến khi mở khóa.</span></div>
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input lh-lock-action" type="checkbox" id="act-logout" checked><label class="pf-v5-c-check__label" for="act-logout">Buộc đăng xuất mọi phiên</label><span class="pf-v5-c-check__description">Thu hồi refresh token và gửi back-channel logout.</span></div>
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="act-reset"><label class="pf-v5-c-check__label" for="act-reset">Khi mở khóa: bắt buộc đổi mật khẩu và đăng ký lại MFA</label><span class="pf-v5-c-check__description">Chỉ dùng cùng hành động khóa; vô hiệu TOTP và mã khôi phục.</span></div>
+            </div>
+          </fieldset>
+          <div class="pf-v5-c-form__group">
+            <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="lockhead-reason"><span class="pf-v5-c-form__label-text">Lý do</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+            <div class="pf-v5-c-form__group-control">
+              <span class="pf-v5-c-form-control"><textarea id="lockhead-reason" data-testid="lockhead-reason" data-reason-min="20" data-reason-require-one=".lh-lock-action" maxlength="1000" placeholder="Mô tả lý do, mã sự cố hoặc cảnh báo liên quan"></textarea></span>
+              <div class="pf-v5-c-form__helper-text"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text" data-reason-counter aria-live="polite"></span></div></div></div>
+            </div>
+          </div>
+          <div class="pf-v5-c-form__group">
+            <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="lock-alert"><span class="pf-v5-c-form__label-text">Cảnh báo liên quan</span></label></div>
+            <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><select id="lock-alert"><option value="">Không có</option><option>AL-20261207-0042 · Di chuyển bất khả thi</option><option>AL-20261207-0039 · 6 lần sai MFA</option></select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+          </div>
+          <fieldset class="pf-v5-c-form__group">
+            <legend class="pf-v5-c-form__label"><span class="pf-v5-c-form__label-text">Thông báo cho</span></legend>
+            <div class="pf-v5-c-form__group-control pf-m-inline">
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="n1" checked><label class="pf-v5-c-check__label" for="n1">Người dùng</label></div>
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="n2" checked><label class="pf-v5-c-check__label" for="n2">Quản lý trực tiếp</label></div>
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="n3" checked><label class="pf-v5-c-check__label" for="n3">Hộp thư CNTT</label></div>
+            </div>
+          </fieldset>
+        </form>
+        <div class="pf-v5-c-alert pf-m-danger pf-m-inline pf-v5-u-mt-md">
+          <div class="pf-v5-c-alert__icon" data-icon="warn"></div>
+          <p class="pf-v5-c-alert__title">Người dùng mất truy cập ngay; access token còn hiệu lực tối đa 5 phút. Tài khoản bị quản trị viên khóa không tự đặt lại mật khẩu được.</p>
+        </div>
+      </div>
+      <footer class="pf-v5-c-modal-box__footer">
+        <button class="pf-v5-c-button pf-m-danger" type="button" id="modal-confirm" data-testid="confirm" data-reason-submit disabled>Xác nhận khóa</button>
+        <button class="pf-v5-c-button pf-m-link" type="button" data-modal-close id="modal-cancel">Hủy</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin-kit.js"></script>
+<script src="assets/js/admin-shell.js"></script>
+<script src="assets/js/users-page.js"></script>
+<script src="assets/js/lockhead-mockup.js"></script>
+</body>
+</html>

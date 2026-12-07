@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi" data-pf="v6">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản của tôi · Lockhead SSO</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@patternfly/patternfly@6.2.3/patternfly.min.css">
+  <link rel="stylesheet" href="assets/css/lockhead-account.css">
+</head>
+<body>
+<!-- SSO-MH-18 account info and sign-in methods, SSO-MH-19 devices and active sessions.
+     Keycloak account console (js/apps/account-ui, PatternFly v6): Page > Masthead + PageSidebar(Nav) + PageSection.
+     Sections switch by hash: #personal, #signin, #devices (like the account-ui router). -->
+<a class="pf-v6-c-skip-to-content pf-v6-c-button pf-m-primary" href="#main" style="position:absolute;left:-9999px" onfocus="this.style.left='8px';this.style.top='8px';this.style.zIndex=99" onblur="this.style.left='-9999px'">Bỏ qua tới nội dung</a>
+<div class="pf-v6-c-page lockhead-page">
+  <header class="pf-v6-c-masthead lockhead-masthead">
+    <button class="lockhead-burger" type="button" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="account-nav" id="nav-toggle"><svg viewBox="0 0 448 512" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M0 96c0-18 14-32 32-32h384a32 32 0 1 1 0 64H32C14 128 0 114 0 96zm0 160c0-18 14-32 32-32h384a32 32 0 1 1 0 64H32c-18 0-32-14-32-32zm448 160c0 18-14 32-32 32H32a32 32 0 1 1 0-64h384c18 0 32 14 32 32z"/></svg></button>
+    <a class="lockhead-brand" href="#personal">
+      <span class="lockhead-brand__mark" aria-hidden="true"><svg viewBox="0 0 448 512" fill="currentColor"><path d="M144 144v48h160v-48a80 80 0 0 0-160 0zm-64 48v-48a144 144 0 0 1 288 0v48h16a64 64 0 0 1 64 64v192a64 64 0 0 1-64 64H64a64 64 0 0 1-64-64V256a64 64 0 0 1 64-64z"/></svg></span>
+      <span><span class="lockhead-brand__name">Lockhead SSO</span><span class="lockhead-brand__sub">Tài khoản của tôi</span></span>
+    </a>
+    <span class="lockhead-masthead__spacer"></span>
+    <div style="position:relative" data-menu>
+      <button class="pf-v6-c-menu-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu" data-menu-toggle aria-label="Tài khoản: Nguyễn Văn An">
+        <span class="lockhead-avatar" aria-hidden="true">NA</span><span class="lockhead-user-name">Nguyễn Văn An</span>
+        <svg viewBox="0 0 320 512" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M143 352 7 216c-9-9-9-25 0-34l23-22c9-10 24-10 34 0l96 96 96-96c9-10 25-10 34 0l23 22c9 9 9 25 0 34L177 352c-9 9-25 9-34 0z"/></svg>
+      </button>
+      <div class="pf-v6-c-menu lockhead-card" id="user-menu" hidden style="position:absolute;right:0;top:calc(100% + 6px);min-width:220px;padding:6px;z-index:50;background:rgba(255,255,255,.97);border-radius:14px;border:1px solid var(--lh-line);box-shadow:var(--lh-shadow)">
+        <ul class="pf-v6-c-menu__list" role="menu" style="list-style:none;margin:0;padding:0">
+          <li role="none"><a class="pf-v6-c-menu__item" role="menuitem" href="#devices" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;color:inherit">Thiết bị và phiên</a></li>
+          <li role="none"><a class="pf-v6-c-menu__item" role="menuitem" href="01-login.html" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;color:#b91c1c;font-weight:600">Đăng xuất</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <div class="lockhead-layout">
+    <div class="pf-v6-c-page__sidebar lockhead-sidebar" id="account-sidebar">
+      <div class="pf-v6-c-page__sidebar-body">
+        <nav class="pf-v6-c-nav" id="account-nav" aria-label="Điều hướng tài khoản">
+          <ul class="pf-v6-c-nav__list" role="list">
+            <li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#personal" data-nav="personal"><svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M224 256a128 128 0 1 0 0-256 128 128 0 0 0 0 256zm-46 48C80 304 0 384 0 482c0 17 13 30 30 30h388c17 0 30-13 30-30 0-98-80-178-178-178z"/></svg>Thông tin cá nhân</a></li>
+          </ul>
+          <section class="pf-v6-c-nav__section" aria-labelledby="nav-sec-security">
+            <h2 class="pf-v6-c-nav__section-title" id="nav-sec-security">Bảo mật tài khoản</h2>
+            <ul class="pf-v6-c-nav__list" role="list">
+              <li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#signin" data-nav="signin"><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M336 352a176 176 0 1 0-168-124L7 389c-4 5-7 11-7 17v82c0 13 11 24 24 24h80c13 0 24-11 24-24v-40h40c13 0 24-11 24-24v-40h40c6 0 12-3 17-7l33-33c17 5 35 8 54 8zm40-256a40 40 0 1 1 0 80 40 40 0 1 1 0-80z"/></svg>Phương thức đăng nhập</a></li>
+              <li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#devices" data-nav="devices"><svg viewBox="0 0 640 512" fill="currentColor" aria-hidden="true"><path d="M128 32C93 32 64 61 64 96v256h64V96h384v256h64V96c0-35-29-64-64-64zM19 384c-11 0-19 8-19 19 0 42 34 77 77 77h486c43 0 77-35 77-77 0-11-8-19-19-19z"/></svg>Thiết bị và phiên</a></li>
+            </ul>
+          </section>
+          <section class="pf-v6-c-nav__section" aria-labelledby="nav-sec-apps">
+            <h2 class="pf-v6-c-nav__section-title" id="nav-sec-apps">Ứng dụng</h2>
+            <ul class="pf-v6-c-nav__list" role="list">
+              <li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#apps" data-nav="apps"><svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M128 136c0-22-18-40-40-40H40C18 96 0 114 0 136v48c0 22 18 40 40 40h48c22 0 40-18 40-40zm0 192c0-22-18-40-40-40H40c-22 0-40 18-40 40v48c0 22 18 40 40 40h48c22 0 40-18 40-40zm32-192v48c0 22 18 40 40 40h48c22 0 40-18 40-40v-48c0-22-18-40-40-40h-48c-22 0-40 18-40 40zm128 192c0-22-18-40-40-40h-48c-22 0-40 18-40 40v48c0 22 18 40 40 40h48c22 0 40-18 40-40zm32-192v48c0 22 18 40 40 40h48c22 0 40-18 40-40v-48c0-22-18-40-40-40h-48c-22 0-40 18-40 40zm128 192c0-22-18-40-40-40h-48c-22 0-40 18-40 40v48c0 22 18 40 40 40h48c22 0 40-18 40-40z"/></svg>Ứng dụng đã dùng</a></li>
+            </ul>
+          </section>
+        </nav>
+      </div>
+    </div>
+
+    <main class="pf-v6-c-page__main-container lockhead-main" id="main" tabindex="-1">
+
+      <!-- ===== MH-18 personal info ===== -->
+      <section data-state="personal" aria-labelledby="h-personal">
+        <div class="lockhead-pagehead"><div><h1 id="h-personal" tabindex="-1">Thông tin cá nhân</h1><p>Thông tin định danh do phòng Nhân sự quản lý và chỉ đọc. Bạn chỉ chỉnh được ngôn ngữ và múi giờ.</p></div></div>
+        <div class="pf-v6-c-card lockhead-card">
+          <div class="lockhead-card__head"><div><h2>Hồ sơ</h2><p>Biểu tượng khóa nghĩa là bạn không tự sửa được trường này.</p></div><button class="pf-v6-c-button pf-m-secondary" type="button" id="request-change">Yêu cầu sửa thông tin</button></div>
+          <dl class="lockhead-ro-list" id="ro-list"></dl>
+        </div>
+        <div class="pf-v6-c-card lockhead-card">
+          <div class="lockhead-card__head"><div><h2>Ngôn ngữ và múi giờ</h2><p>Áp dụng cho trang đăng nhập và email gửi bạn.</p></div></div>
+          <form class="lockhead-inline" id="pref-form" onsubmit="return false">
+            <div class="lockhead-field"><label for="pref-lang">Ngôn ngữ</label><select id="pref-lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="km">ភាសាខ្មែរ</option></select></div>
+            <div class="lockhead-field"><label for="pref-tz">Múi giờ</label><select id="pref-tz"><option>(UTC+07:00) Hà Nội, Bangkok</option><option>(UTC+08:00) Singapore</option></select></div>
+            <button class="pf-v6-c-button pf-m-primary" type="submit" id="pref-save" disabled>Lưu</button>
+            <button class="pf-v6-c-button pf-m-link" type="button" id="pref-reset" disabled>Hoàn tác</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== MH-18 sign-in methods ===== -->
+      <section data-state="signin" aria-labelledby="h-signin" hidden>
+        <div class="lockhead-pagehead"><div><h1 id="h-signin" tabindex="-1">Phương thức đăng nhập</h1><p>Thêm, xóa phương thức hoặc tạo mã khôi phục mới cần xác thực lại nếu lần đăng nhập gần nhất đã quá 5 phút.</p></div></div>
+        <div class="lockhead-kpis" id="mfa-kpis"></div>
+        <div class="lockhead-strip lockhead-strip--warning" id="recovery-warn"><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M256 32c14 0 27 8 34 20l216 368c7 12 7 27 0 39-7 12-20 21-34 21H40c-14 0-27-9-34-21-7-12-7-27 0-39L222 52c7-12 20-20 34-20zm0 128c-13 0-24 11-24 24v112c0 13 11 24 24 24s24-11 24-24V184c0-13-11-24-24-24zm32 224a32 32 0 1 0-64 0 32 32 0 0 0 64 0z"/></svg><span>Bạn còn <strong id="codes-left-inline">3</strong> mã khôi phục. Nên tạo bộ mã mới trước khi dùng hết. <a href="#" data-modal-open="modal-recovery">Tạo bộ mã mới</a></span></div>
+
+        <div class="pf-v6-c-card lockhead-card">
+          <div class="lockhead-card__head"><div><h2>Passkey và khóa bảo mật</h2><p>Chống giả mạo trang đăng nhập; khuyến nghị đăng ký ít nhất hai thiết bị.</p></div><button class="pf-v6-c-button pf-m-primary" type="button" id="add-passkey">Thêm Passkey</button></div>
+          <div class="lockhead-methods" id="passkey-list"></div>
+        </div>
+
+        <div class="pf-v6-c-card lockhead-card">
+          <div class="lockhead-card__head"><div><h2>Các phương thức khác</h2></div></div>
+          <div class="lockhead-methods">
+            <div class="lockhead-method">
+              <span class="lockhead-method__icon is-neutral" aria-hidden="true"><svg viewBox="0 0 384 512" fill="currentColor"><path d="M80 0C44 0 16 28 16 64v384c0 36 28 64 64 64h224c36 0 64-28 64-64V64c0-36-28-64-64-64zm112 432a32 32 0 1 1 0-64 32 32 0 0 1 0 64z"/></svg></span>
+              <div><div class="lockhead-method__title">Ứng dụng xác thực (TOTP) <span class="lockhead-label lockhead-label--success">Đã bật</span></div><div class="lockhead-method__meta">iPhone của An · thêm 02/03/2026 · dùng gần nhất hôm qua 17:42</div></div>
+              <div class="lockhead-method__actions"><button class="pf-v6-c-button pf-m-link pf-m-danger" type="button" data-remove="totp">Gỡ bỏ</button></div>
+            </div>
+            <div class="lockhead-method">
+              <span class="lockhead-method__icon is-neutral" aria-hidden="true"><svg viewBox="0 0 512 512" fill="currentColor"><path d="M336 352a176 176 0 1 0-168-124L7 389c-4 5-7 11-7 17v82c0 13 11 24 24 24h80c13 0 24-11 24-24v-40h40c13 0 24-11 24-24v-40h40c6 0 12-3 17-7l33-33c17 5 35 8 54 8zm40-256a40 40 0 1 1 0 80 40 40 0 1 1 0-80z"/></svg></span>
+              <div><div class="lockhead-method__title">Mã khôi phục <span class="lockhead-label lockhead-label--warning" id="codes-label">Còn 3/10</span></div><div class="lockhead-method__meta" id="codes-meta">Tạo ngày 14/01/2026 · mỗi mã dùng một lần</div></div>
+              <div class="lockhead-method__actions"><button class="pf-v6-c-button pf-m-secondary" type="button" data-modal-open="modal-recovery">Tạo bộ mã mới</button></div>
+            </div>
+            <div class="lockhead-method">
+              <span class="lockhead-method__icon is-neutral" aria-hidden="true"><svg viewBox="0 0 448 512" fill="currentColor"><path d="M144 144v48h160v-48a80 80 0 0 0-160 0zm-64 48v-48a144 144 0 0 1 288 0v48h16a64 64 0 0 1 64 64v192a64 64 0 0 1-64 64H64a64 64 0 0 1-64-64V256a64 64 0 0 1 64-64z"/></svg></span>
+              <div><div class="lockhead-method__title">Mật khẩu</div><div class="lockhead-method__meta">Đổi lần cuối 12/10/2026 · hết hạn sau 34 ngày</div></div>
+              <div class="lockhead-method__actions"><button class="pf-v6-c-button pf-m-secondary" type="button" id="change-password">Đổi mật khẩu</button></div>
+            </div>
+            <div class="lockhead-method">
+              <span class="lockhead-method__icon is-neutral" aria-hidden="true"><svg viewBox="0 0 640 512" fill="currentColor"><path d="M579 267c57-57 57-149 0-205-50-50-129-57-187-15l-2 1c-14 10-18 31-7 45s31 18 45 7l2-1c32-23 76-19 104 9 31 32 31 83 0 115L422 330c-32 32-83 32-115 0-28-28-32-72-9-104l1-2c11-14 7-34-7-45s-35-7-45 8l-1 1c-42 58-35 137 15 187 57 57 148 57 205 0zM61 245c-57 57-57 148 0 205 50 50 129 57 187 15l2-1c14-10 18-31 7-45s-31-18-45-7l-2 1c-32 23-76 19-104-9-31-32-31-83 0-115l112-113c32-31 83-31 115 0 28 28 32 72 9 104l-1 2c-11 14-7 34 7 45s35 7 45-8l1-1c42-58 35-137-15-187-56-57-148-57-205 0z"/></svg></span>
+              <div><div class="lockhead-method__title">Tài khoản liên kết <span class="lockhead-label lockhead-label--neutral lockhead-label--plain">Tài khoản miền nội bộ</span></div><div class="lockhead-method__meta">an.nguyen@noibo.congty.vn · liên kết 05/01/2026</div></div>
+              <div class="lockhead-method__actions"><button class="pf-v6-c-button pf-m-link pf-m-danger" type="button" id="unlink-idp">Hủy liên kết</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pf-v6-c-card lockhead-card">
+          <div class="lockhead-card__head"><div><h2>Hoạt động bảo mật gần đây</h2><p>30 ngày gần nhất. Mỗi thay đổi phương thức đều gửi email thông báo cho bạn.</p></div></div>
+          <table class="lockhead-table" aria-label="Hoạt động bảo mật">
+            <thead><tr><th scope="col">Thời điểm</th><th scope="col">Sự kiện</th><th scope="col">Thiết bị và vị trí</th><th scope="col">Kết quả</th></tr></thead>
+            <tbody id="activity-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== MH-19 devices and sessions ===== -->
+      <section data-state="devices" aria-labelledby="h-devices" hidden>
+        <div class="lockhead-pagehead">
+          <div><h1 id="h-devices" tabindex="-1">Thiết bị và phiên đăng nhập</h1><p>Đăng xuất một thiết bị sẽ kết thúc phiên SSO và đăng xuất khỏi các ứng dụng đang dùng phiên đó.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="pf-v6-c-button pf-m-secondary" type="button" data-revoke="others">Đăng xuất thiết bị khác</button>
+            <button class="pf-v6-c-button pf-m-danger" type="button" data-revoke="all">Đăng xuất khỏi mọi thiết bị</button>
+          </div>
+        </div>
+        <div class="lockhead-strip lockhead-strip--warning" id="suspicious-strip"><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M256 32c14 0 27 8 34 20l216 368c7 12 7 27 0 39-7 12-20 21-34 21H40c-14 0-27-9-34-21-7-12-7-27 0-39L222 52c7-12 20-20 34-20zm0 128c-13 0-24 11-24 24v112c0 13 11 24 24 24s24-11 24-24V184c0-13-11-24-24-24zm32 224a32 32 0 1 0-64 0 32 32 0 0 0 64 0z"/></svg><span>Có một phiên mới từ <strong>Singapore</strong> lúc 08:41 hôm nay. Nếu không phải bạn, bấm <strong>Không phải tôi</strong> trên thẻ phiên đó.</span></div>
+        <div class="pf-v6-c-card lockhead-card">
+          <div class="lockhead-card__head"><div><h2>Phiên đang hoạt động <span class="lockhead-label lockhead-label--neutral lockhead-label--plain" id="session-count">4</span></h2></div></div>
+          <div class="lockhead-sessions" id="session-list"></div>
+        </div>
+        <div class="pf-v6-c-card lockhead-card">
+          <div class="lockhead-card__head"><div><h2>Thiết bị đã ghi nhớ</h2><p>Thiết bị đã ghi nhớ không bị coi là thiết bị mới khi đăng nhập.</p></div></div>
+          <ul class="lockhead-sub-list" id="remembered-list"></ul>
+        </div>
+        <div class="pf-v6-c-card lockhead-card">
+          <div class="lockhead-card__head"><div><h2>Lịch sử đăng nhập 7 ngày</h2></div></div>
+          <table class="lockhead-table" aria-label="Lịch sử đăng nhập">
+            <thead><tr><th scope="col">Thời điểm</th><th scope="col">Ứng dụng</th><th scope="col">Phương thức</th><th scope="col">Vị trí</th><th scope="col">Kết quả</th></tr></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Applications ===== -->
+      <section data-state="apps" aria-labelledby="h-apps" hidden>
+        <div class="lockhead-pagehead"><div><h1 id="h-apps" tabindex="-1">Ứng dụng đã dùng</h1><p>Ứng dụng bạn đã đăng nhập qua Lockhead và thông tin mỗi ứng dụng nhận được.</p></div></div>
+        <div class="pf-v6-c-card lockhead-card">
+          <table class="lockhead-table" aria-label="Ứng dụng đã dùng">
+            <thead><tr><th scope="col">Ứng dụng</th><th scope="col">Thông tin được chia sẻ</th><th scope="col">Lần dùng gần nhất</th></tr></thead>
+            <tbody id="apps-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="lockhead-footer"><span>Lockhead SSO · Không chia sẻ mật khẩu, mã xác thực hay mã khôi phục cho bất kỳ ai.</span><span>Hỗ trợ CNTT: máy lẻ 7</span></footer>
+    </main>
+  </div>
+</div>
+
+<!-- MH-19 revoke dialog (one / others / all / not me) -->
+<div class="pf-v6-c-backdrop lh-modal-backdrop" id="modal-revoke" hidden>
+  <div class="pf-v6-l-bullseye">
+    <div class="pf-v6-c-modal-box pf-m-sm" role="dialog" aria-modal="true" aria-labelledby="rk-title" aria-describedby="rk-desc" tabindex="-1">
+      <div class="pf-v6-c-modal-box__close"><button type="button" aria-label="Đóng" data-modal-close><svg viewBox="0 0 352 512" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="m243 256 100-100c12-12 12-32 0-44l-22-23c-13-12-33-12-45 0L176 189 76 89C64 77 44 77 31 89L9 112c-12 12-12 32 0 44l100 100L9 356c-12 12-12 32 0 45l22 22c13 12 33 12 45 0l100-100 100 100c12 12 32 12 45 0l22-22c12-13 12-33 0-45z"/></svg></button></div>
+      <header>
+        <h1 class="pf-v6-c-modal-box__title" id="rk-title"><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M256 32c14 0 27 8 34 20l216 368c7 12 7 27 0 39-7 12-20 21-34 21H40c-14 0-27-9-34-21-7-12-7-27 0-39L222 52c7-12 20-20 34-20zm0 128c-13 0-24 11-24 24v112c0 13 11 24 24 24s24-11 24-24V184c0-13-11-24-24-24zm32 224a32 32 0 1 0-64 0 32 32 0 0 0 64 0z"/></svg><span id="rk-title-text">Đăng xuất thiết bị</span></h1>
+        <div class="pf-v6-c-modal-box__description" id="rk-desc"></div>
+      </header>
+      <div class="pf-v6-c-modal-box__body">
+        <dl class="lockhead-summary" id="rk-summary"></dl>
+        <label class="lockhead-check" id="rk-forget-row"><input type="checkbox" id="rk-forget" checked><span>Quên luôn thiết bị này<small>Lần sau đăng nhập từ thiết bị này sẽ được coi là thiết bị mới.</small></span></label>
+        <div id="rk-notme" hidden>
+          <label class="lockhead-check"><input type="checkbox" id="rk-password" checked><span>Đổi mật khẩu ngay sau khi đăng xuất<small>Bắt buộc nếu bạn nghi mật khẩu đã lộ.</small></span></label>
+          <label class="lockhead-check"><input type="checkbox" id="rk-report" checked><span>Báo cho bộ phận CNTT<small>Gửi kèm thời điểm, vị trí và địa chỉ IP của phiên.</small></span></label>
+        </div>
+        <div class="lockhead-strip lockhead-strip--info"><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M256 512a256 256 0 1 0 0-512 256 256 0 0 0 0 512zm-40-176h24v-64h-24a24 24 0 0 1 0-48h48c13 0 24 11 24 24v88h8a24 24 0 0 1 0 48h-80a24 24 0 0 1 0-48zm40-208a32 32 0 1 1 0 64 32 32 0 0 1 0 64z"/></svg><span>Phiên SSO kết thúc ngay; ứng dụng nhận lệnh đăng xuất qua back-channel. Token truy cập đã cấp hết hạn trong tối đa 5 phút.</span></div>
+      </div>
+      <footer class="pf-v6-c-modal-box__footer">
+        <button class="pf-v6-c-button pf-m-danger" type="button" id="rk-confirm">Đăng xuất</button>
+        <button class="pf-v6-c-button pf-m-link" type="button" data-modal-close>Hủy</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- MH-18 new recovery codes: re-authenticate, then show once -->
+<div class="pf-v6-c-backdrop lh-modal-backdrop" id="modal-recovery" hidden data-confirm-close-text="Bạn chưa xác nhận đã lưu mã khôi phục. Đóng lại thì không xem lại được. Vẫn đóng?">
+  <div class="pf-v6-l-bullseye">
+    <div class="pf-v6-c-modal-box pf-m-sm" role="dialog" aria-modal="true" aria-labelledby="rc-title" tabindex="-1">
+      <div class="pf-v6-c-modal-box__close"><button type="button" aria-label="Đóng" data-modal-close><svg viewBox="0 0 352 512" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="m243 256 100-100c12-12 12-32 0-44l-22-23c-13-12-33-12-45 0L176 189 76 89C64 77 44 77 31 89L9 112c-12 12-12 32 0 44l100 100L9 356c-12 12-12 32 0 45l22 22c13 12 33 12 45 0l100-100 100 100c12 12 32 12 45 0l22-22c12-13 12-33 0-45z"/></svg></button></div>
+      <header><h1 class="pf-v6-c-modal-box__title" id="rc-title">Tạo bộ mã khôi phục mới</h1><div class="pf-v6-c-modal-box__description">Bộ mã cũ sẽ hết hiệu lực ngay khi tạo bộ mới.</div></header>
+      <div class="pf-v6-c-modal-box__body">
+        <div id="rc-step-auth" class="lockhead-reauth">
+          <span class="lockhead-reauth__glyph" id="rc-glyph" aria-hidden="true"><svg viewBox="0 0 640 512" fill="currentColor"><path d="M224 256a128 128 0 1 0 0-256 128 128 0 0 0 0 256zm-45 48C80 304 0 384 0 482c0 17 13 30 30 30h388c17 0 30-13 30-30 0-98-80-178-178-178zm427-38a80 80 0 1 0-126 66v130l40 40 40-40-24-24 24-24-20-20a80 80 0 0 0 66-128zm-62-24a20 20 0 1 1 0 40 20 20 0 0 1 0-40z"/></svg></span>
+          <p style="margin:0"><strong>Xác thực lại để tiếp tục</strong><br><span style="color:var(--lh-ink-soft)">Lần đăng nhập gần nhất cách đây 38 phút (quá 5 phút).</span></p>
+          <button class="pf-v6-c-button pf-m-primary" type="button" id="rc-reauth" autofocus>Xác thực bằng Passkey</button>
+        </div>
+        <div id="rc-step-codes" hidden>
+          <div class="lockhead-strip lockhead-strip--warning" style="margin-bottom:12px"><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M256 32c14 0 27 8 34 20l216 368c7 12 7 27 0 39-7 12-20 21-34 21H40c-14 0-27-9-34-21-7-12-7-27 0-39L222 52c7-12 20-20 34-20zm0 128c-13 0-24 11-24 24v112c0 13 11 24 24 24s24-11 24-24V184c0-13-11-24-24-24zm32 224a32 32 0 1 0-64 0 32 32 0 0 0 64 0z"/></svg><span>Hãy lưu 10 mã này ngay. Mã chỉ hiển thị một lần và không thể xem lại.</span></div>
+          <ol class="lockhead-codes" id="rc-codes" aria-label="Mã khôi phục"></ol>
+          <textarea id="rc-codes-text" hidden aria-hidden="true"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+            <button class="pf-v6-c-button pf-m-secondary" type="button" data-copy-target="rc-codes-text" aria-label="Sao chép mã khôi phục">Sao chép</button>
+            <button class="pf-v6-c-button pf-m-secondary" type="button" id="rc-download">Tải tệp .txt</button>
+          </div>
+          <label class="lockhead-check"><input type="checkbox" id="rc-saved"><span>Tôi đã lưu các mã ở nơi an toàn<small>Không lưu chung với mật khẩu.</small></span></label>
+        </div>
+      </div>
+      <footer class="pf-v6-c-modal-box__footer">
+        <button class="pf-v6-c-button pf-m-primary" type="button" id="rc-done" disabled>Hoàn tất</button>
+        <button class="pf-v6-c-button pf-m-link" type="button" data-modal-close id="rc-cancel">Hủy</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm delete of a sign-in method -->
+<div class="pf-v6-c-backdrop lh-modal-backdrop" id="modal-remove" hidden>
+  <div class="pf-v6-l-bullseye">
+    <div class="pf-v6-c-modal-box pf-m-sm" role="dialog" aria-modal="true" aria-labelledby="rm-title" tabindex="-1">
+      <div class="pf-v6-c-modal-box__close"><button type="button" aria-label="Đóng" data-modal-close><svg viewBox="0 0 352 512" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="m243 256 100-100c12-12 12-32 0-44l-22-23c-13-12-33-12-45 0L176 189 76 89C64 77 44 77 31 89L9 112c-12 12-12 32 0 44l100 100L9 356c-12 12-12 32 0 45l22 22c13 12 33 12 45 0l100-100 100 100c12 12 32 12 45 0l22-22c12-13 12-33 0-45z"/></svg></button></div>
+      <header><h1 class="pf-v6-c-modal-box__title" id="rm-title">Gỡ phương thức đăng nhập?</h1></header>
+      <div class="pf-v6-c-modal-box__body"><p style="margin:0" id="rm-text"></p><div class="lockhead-strip lockhead-strip--danger" id="rm-blocked" hidden><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M256 512a256 256 0 1 0 0-512 256 256 0 0 0 0 512zm0-384c13 0 24 11 24 24v112c0 13-11 24-24 24s-24-11-24-24V152c0-13 11-24 24-24zm-32 224a32 32 0 1 1 64 0 32 32 0 0 1-64 0z"/></svg><span id="rm-blocked-text"></span></div></div>
+      <footer class="pf-v6-c-modal-box__footer">
+        <button class="pf-v6-c-button pf-m-danger" type="button" id="rm-confirm">Gỡ bỏ</button>
+        <button class="pf-v6-c-button pf-m-link" type="button" data-modal-close>Hủy</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/account-page.js"></script>
+<script src="assets/js/lockhead-mockup.js"></script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi" data-pf="v5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhóm và cây tổ chức · Lockhead SSO</title>
+  <!-- Admin console: PatternFly v5 (js/apps/admin-ui uses @patternfly/patternfly ^5.4.2) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@patternfly/patternfly@5.4.2/patternfly.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@patternfly/patternfly@5.4.2/patternfly-addons.css">
+  <link rel="stylesheet" href="assets/css/lockhead-liquid-glass.css">
+  <link rel="stylesheet" href="assets/css/lockhead-liquid-glass-ext.css">
+</head>
+<body>
+<!-- SSO-MH-26 Groups and org tree. React: src/lockhead/groups/GroupsPage.tsx -->
+<div class="pf-v5-c-page" data-lh-admin="groups">
+  <main class="pf-v5-c-page__main" tabindex="-1" id="kc-main-content-page-container">
+
+    <!-- PageBreadCrumbs -->
+    <section class="pf-v5-c-page__main-breadcrumb">
+      <nav class="pf-v5-c-breadcrumb" aria-label="Đường dẫn">
+        <ol class="pf-v5-c-breadcrumb__list" role="list">
+          <li class="pf-v5-c-breadcrumb__item"><a class="pf-v5-c-breadcrumb__link" href="#">Định danh</a></li>
+          <li class="pf-v5-c-breadcrumb__item"><span class="pf-v5-c-breadcrumb__item-divider"><svg fill="currentColor" height="1em" width="1em" viewBox="0 0 256 512" aria-hidden="true"><path d="M224.3 273l-136 136c-9.4 9.4-24.6 9.4-33.9 0l-22.6-22.6c-9.4-9.4-9.4-24.6 0-33.9l96.4-96.4-96.4-96.4c-9.4-9.4-9.4-24.6 0-33.9L54.3 103c9.4-9.4 24.6-9.4 33.9 0l136 136c9.5 9.4 9.5 24.6.1 34z"/></svg></span><span aria-current="page">Nhóm và cây tổ chức</span></li>
+        </ol>
+      </nav>
+    </section>
+
+    <!-- ViewHeader -->
+    <section class="pf-v5-c-page__main-section pf-m-light lh-view-header">
+      <div class="pf-v5-l-level">
+        <div class="pf-v5-l-level__item">
+          <div class="pf-v5-c-content">
+            <h1 class="pf-v5-c-title pf-m-2xl" data-testid="view-header">Quản lý cây tổ chức và nhóm chức năng</h1>
+            <p>Đơn vị <code class="lh-code">/org</code> do quản trị viên duy trì; nhóm <code class="lh-code">/func</code> gán theo quy tắc hoặc thủ công, có hạn hiệu lực.</p>
+          </div>
+        </div>
+        <div class="pf-v5-l-level__item">
+          <div class="pf-v5-c-toolbar"><div class="pf-v5-c-toolbar__content"><div class="pf-v5-c-toolbar__group">
+            <span class="lh-cycle-chip">Đồng bộ quy tắc: <strong>07/12/2026 13:25</strong></span>
+            <button class="pf-v5-c-button pf-m-primary" type="button" data-modal-open="modal-create-unit"><span class="lh-btn-icon" data-icon="plus"></span>Tạo đơn vị / nhóm</button>
+            <button class="pf-v5-c-button pf-m-secondary" type="button" id="export-csv"><span class="lh-btn-icon" data-icon="download"></span>Xuất CSV</button>
+          </div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section">
+      <div class="pf-v5-c-alert pf-m-warning pf-m-inline" aria-label="Lưu ý về đơn vị chính">
+        <div class="pf-v5-c-alert__icon" data-icon="warn"></div>
+        <p class="pf-v5-c-alert__title">Mỗi người có <strong>một đơn vị /org chính</strong> và có thể có đơn vị phụ; claim <code class="lh-code">org_unit_code</code> luôn lấy theo đơn vị chính. Nhóm <strong>/func</strong> theo quy tắc được tính lại khi đơn vị hoặc chức danh thay đổi; không xóa được nhóm đang được chính sách hoặc ứng dụng tham chiếu.</p>
+      </div>
+    </section>
+
+    <!-- StatCardRow -->
+    <section class="pf-v5-c-page__main-section lh-section">
+      <div class="pf-v5-l-gallery pf-m-gutter lh-stat-row">
+        <div class="pf-v5-c-card pf-m-compact lh-stat-card lh-stat-card--default" data-testid="lockhead-stat-units" data-filter-set="kind=org" data-filter-set-table="org-tree" tabindex="0" role="button" aria-label="Lọc chỉ đơn vị /org">
+          <div class="pf-v5-c-card__title"><h2 class="pf-v5-c-card__title-text">Tổng số đơn vị /org</h2></div>
+          <div class="pf-v5-c-card__body"><span class="lh-stat-card__value lh-stat-card__value--default">14</span><div class="lh-stat-card__caption">4 khối, 9 phòng ban, 1 pháp nhân</div></div>
+        </div>
+        <div class="pf-v5-c-card pf-m-compact lh-stat-card" data-testid="lockhead-stat-assigned">
+          <div class="pf-v5-c-card__title"><h2 class="pf-v5-c-card__title-text">Nhân sự đã gán đơn vị</h2></div>
+          <div class="pf-v5-c-card__body"><span class="lh-stat-card__value lh-stat-card__value--default">1.836 <small>/ 1.842</small></span><div class="lh-stat-card__caption">6 tài khoản chưa có đơn vị chính</div></div>
+        </div>
+        <div class="pf-v5-c-card pf-m-compact lh-stat-card" data-testid="lockhead-stat-mfa">
+          <div class="pf-v5-c-card__title"><h2 class="pf-v5-c-card__title-text">Đạt chuẩn MFA theo nhóm</h2></div>
+          <div class="pf-v5-c-card__body"><span class="lh-stat-card__value lh-stat-card__value--success">98,6%</span><div class="lh-stat-card__caption">100% với /func/passkey-required</div></div>
+        </div>
+        <div class="pf-v5-c-card pf-m-compact lh-stat-card" data-testid="lockhead-stat-errors" data-filter-set="status=error" data-filter-set-table="org-tree" tabindex="0" role="button" aria-label="Lọc đơn vị lỗi hoặc chờ giải thể">
+          <div class="pf-v5-c-card__title"><h2 class="pf-v5-c-card__title-text">Đơn vị chờ giải thể / lỗi</h2></div>
+          <div class="pf-v5-c-card__body"><span class="lh-stat-card__value lh-stat-card__value--danger">1 <small>/ 1</small></span><div class="lh-stat-card__caption">Còn thành viên hoặc quy tắc lỗi</div></div>
+        </div>
+        <div class="pf-v5-c-card pf-m-compact lh-stat-card" data-testid="lockhead-stat-expiring" data-filter-set="status=expiring" data-filter-set-table="org-tree" tabindex="0" role="button" aria-label="Lọc nhóm có thành viên sắp hết hạn">
+          <div class="pf-v5-c-card__title"><h2 class="pf-v5-c-card__title-text">Thành viên /func sắp hết hạn</h2></div>
+          <div class="pf-v5-c-card__body"><span class="lh-stat-card__value lh-stat-card__value--warning">12</span><div class="lh-stat-card__caption">Trong 14 ngày tới</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section">
+      <div class="pf-v5-c-alert pf-m-info pf-m-inline pf-m-plain-strip" aria-label="Đồng bộ quy tắc tự động">
+        <div class="pf-v5-c-alert__icon" data-icon="info"></div>
+        <p class="pf-v5-c-alert__title"><strong>Quy tắc tự động:</strong> <code class="lh-code">/func/passkey-required</code> đang áp dụng cho Khối Tài chính - Kế toán và Phòng An ninh thông tin · 128 thành viên · lần chạy cuối 13:25, 07/12/2026 · 0 lỗi.</p>
+      </div>
+    </section>
+
+    <!-- KeycloakDataTable (tree) -->
+    <section class="pf-v5-c-page__main-section lh-section lh-card-scope">
+      <div class="pf-v5-c-card lh-table-card">
+        <div class="pf-v5-c-card__header">
+          <div class="pf-v5-c-card__title">
+            <h2 class="pf-v5-c-card__title-text">Cây đơn vị và nhóm chức năng<span class="lh-card-sub">Bấm mũi tên hoặc tên đơn vị để mở, thu gọn các nhánh. Phím → mở, ← thu gọn.</span></h2>
+          </div>
+        </div>
+        <div class="pf-v5-c-toolbar" id="org-toolbar" data-filter-table="org-tree" data-filter-empty="org-empty">
+          <div class="pf-v5-c-toolbar__content"><div class="pf-v5-c-toolbar__content-section">
+            <div class="pf-v5-c-toolbar__item lh-grow">
+              <div class="pf-v5-c-text-input-group">
+                <div class="pf-v5-c-text-input-group__main pf-m-icon">
+                  <span class="pf-v5-c-text-input-group__text">
+                    <span class="pf-v5-c-text-input-group__icon" data-icon="search"></span>
+                    <input class="pf-v5-c-text-input-group__text-input" type="search" data-filter="q" placeholder="Tìm theo tên hoặc mã đơn vị" aria-label="Tìm theo tên hoặc mã đơn vị">
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="pf-v5-c-toolbar__item">
+              <span class="pf-v5-c-form-control lh-pill"><select data-filter="block" aria-label="Lọc theo khối">
+                <option value="">Tất cả khối</option><option value="tech">Khối Công nghệ</option><option value="fin">Khối Tài chính - Kế toán</option><option value="ops">Khối Vận hành</option><option value="hr">Khối Nhân sự</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+            </div>
+            <div class="pf-v5-c-toolbar__item">
+              <span class="pf-v5-c-form-control lh-pill"><select data-filter="status" aria-label="Lọc theo trạng thái">
+                <option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="expiring">Sắp hết hạn</option><option value="error">Cần xử lý</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+            </div>
+            <div class="pf-v5-c-toolbar__item">
+              <span class="pf-v5-c-form-control lh-pill"><select data-filter="kind" aria-label="Lọc theo loại">
+                <option value="">Đơn vị và nhóm</option><option value="org">Chỉ đơn vị /org</option><option value="func">Chỉ nhóm /func</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+            </div>
+            <div class="pf-v5-c-toolbar__item lh-tree-actions">
+              <button class="pf-v5-c-button pf-m-link pf-m-inline" type="button" data-tree-all="expand" data-tree-target="org-tree">+ Mở rộng tất cả</button>
+              <button class="pf-v5-c-button pf-m-link pf-m-inline" type="button" data-tree-all="collapse" data-tree-target="org-tree">− Thu gọn tất cả</button>
+            </div>
+            <div class="pf-v5-c-toolbar__item pf-m-pagination"><span class="lh-selected-count" data-selected-count="org-tree" aria-live="polite"></span></div>
+          </div>
+          <div class="pf-v5-c-toolbar__content-section"><div class="lh-filter-chips" data-filter-chips></div></div>
+          </div>
+        </div>
+        <p class="lh-table-hint"><strong>Quy tắc tổng hợp:</strong> số thành viên ở mỗi nút gồm thành viên trực tiếp và mọi đơn vị cấp dưới; một người chỉ được đếm một lần theo đơn vị chính. <span data-filter-count>0</span> dòng khớp bộ lọc.</p>
+        <div class="lh-scroll">
+          <table class="pf-v5-c-table pf-m-tree-view lh-tree-table" role="treegrid" id="org-tree" aria-label="Cây đơn vị và nhóm chức năng">
+            <thead class="pf-v5-c-table__thead">
+              <tr class="pf-v5-c-table__tr">
+                <th class="pf-v5-c-table__th" scope="col"><span class="pf-v5-c-table__check" style="margin-inline-start:42px"><input type="checkbox" data-select-all="org-tree" aria-label="Chọn tất cả dòng đang hiện"></span> Đơn vị / nhóm</th>
+                <th class="pf-v5-c-table__th" scope="col">Trạng thái</th>
+                <th class="pf-v5-c-table__th lh-num" scope="col">Thành viên</th>
+                <th class="pf-v5-c-table__th" scope="col">Chính sách MFA</th>
+                <th class="pf-v5-c-table__th" scope="col">Đạt chuẩn MFA</th>
+                <th class="pf-v5-c-table__th lh-col-xl" scope="col">Cập nhật gần nhất</th>
+                <th class="pf-v5-c-table__th" scope="col"><span class="pf-v5-screen-reader">Thao tác</span></th>
+              </tr>
+            </thead>
+            <tbody class="pf-v5-c-table__tbody" id="org-tree-body"></tbody>
+          </table>
+        </div>
+        <div class="lh-empty-state" id="org-empty" hidden><strong>Không tìm thấy kết quả</strong>Thử từ khóa khác hoặc xóa bộ lọc. <button class="pf-v5-c-button pf-m-link pf-m-inline" type="button" data-filter-clear form="" onclick="document.querySelectorAll('#org-toolbar [data-filter]').forEach(c=>{c.value='';c.dispatchEvent(new Event(c.tagName==='SELECT'?'change':'input'))})">Xóa bộ lọc</button></div>
+      </div>
+    </section>
+
+    <footer class="lh-page-footer"><span>Lockhead SSO · Bản quyền thuộc đơn vị vận hành</span><span>Hỗ trợ CNTT: máy lẻ 7</span></footer>
+  </main>
+</div>
+
+<!-- Detail of a unit (opened from "Xem chi tiết"); real page: a drawer panel on GroupsPage -->
+<div class="pf-v5-c-backdrop lh-modal-backdrop" id="modal-unit-detail" hidden>
+  <div class="pf-v5-l-bullseye">
+    <div class="pf-v5-c-modal-box pf-m-md" role="dialog" aria-modal="true" aria-labelledby="unit-detail-title" tabindex="-1">
+      <div class="pf-v5-c-modal-box__close"><button class="pf-v5-c-button pf-m-plain" type="button" aria-label="Đóng" data-modal-close><span data-icon="times"></span></button></div>
+      <header class="pf-v5-c-modal-box__header">
+        <h1 class="pf-v5-c-modal-box__title" id="unit-detail-title">Chi tiết đơn vị</h1>
+        <div class="pf-v5-c-modal-box__description" id="unit-detail-path"></div>
+      </header>
+      <div class="pf-v5-c-modal-box__body">
+        <div class="pf-v5-c-tabs" role="region">
+          <ul class="pf-v5-c-tabs__list" role="tablist" aria-label="Chi tiết đơn vị">
+            <li class="pf-v5-c-tabs__item pf-m-current" role="presentation"><button class="pf-v5-c-tabs__link" role="tab" aria-selected="true" aria-controls="ud-info" id="ud-tab-info"><span class="pf-v5-c-tabs__item-text">Thông tin</span></button></li>
+            <li class="pf-v5-c-tabs__item" role="presentation"><button class="pf-v5-c-tabs__link" role="tab" aria-selected="false" tabindex="-1" aria-controls="ud-members" id="ud-tab-members"><span class="pf-v5-c-tabs__item-text">Thành viên</span></button></li>
+            <li class="pf-v5-c-tabs__item" role="presentation"><button class="pf-v5-c-tabs__link" role="tab" aria-selected="false" tabindex="-1" aria-controls="ud-token" id="ud-tab-token"><span class="pf-v5-c-tabs__item-text">Thuộc tính token</span></button></li>
+          </ul>
+        </div>
+        <section class="pf-v5-c-tab-content pf-v5-u-pt-md" id="ud-info" role="tabpanel" aria-labelledby="ud-tab-info">
+          <dl class="pf-v5-c-description-list pf-m-2-col-on-md" id="ud-dl"></dl>
+        </section>
+        <section class="pf-v5-c-tab-content pf-v5-u-pt-md" id="ud-members" role="tabpanel" aria-labelledby="ud-tab-members" hidden>
+          <table class="pf-v5-c-table pf-m-compact pf-m-grid-md" aria-label="Thành viên mẫu">
+            <thead class="pf-v5-c-table__thead"><tr class="pf-v5-c-table__tr"><th class="pf-v5-c-table__th">Thành viên</th><th class="pf-v5-c-table__th">Chức danh</th><th class="pf-v5-c-table__th">Nguồn</th><th class="pf-v5-c-table__th">MFA</th></tr></thead>
+            <tbody class="pf-v5-c-table__tbody">
+              <tr class="pf-v5-c-table__tr"><td class="pf-v5-c-table__td" data-label="Thành viên">Nguyễn Văn An<span class="lh-sub">NV-10234</span></td><td class="pf-v5-c-table__td" data-label="Chức danh">Trưởng phòng</td><td class="pf-v5-c-table__td" data-label="Nguồn"><span class="lh-tag-slot" data-tag="org (chính)"></span></td><td class="pf-v5-c-table__td" data-label="MFA" data-status="success|Passkey"></td></tr>
+              <tr class="pf-v5-c-table__tr"><td class="pf-v5-c-table__td" data-label="Thành viên">Trần Thị Bình<span class="lh-sub">NV-10411</span></td><td class="pf-v5-c-table__td" data-label="Chức danh">Chuyên viên</td><td class="pf-v5-c-table__td" data-label="Nguồn"><span class="lh-tag-slot" data-tag="quy tắc"></span></td><td class="pf-v5-c-table__td" data-label="MFA" data-status="success|TOTP"></td></tr>
+              <tr class="pf-v5-c-table__tr"><td class="pf-v5-c-table__td" data-label="Thành viên">Lê Minh Châu<span class="lh-sub">CTV-0087</span></td><td class="pf-v5-c-table__td" data-label="Chức danh">Cộng tác viên</td><td class="pf-v5-c-table__td" data-label="Nguồn"><span class="lh-tag-slot" data-tag="thủ công · hết hạn 18/12"></span></td><td class="pf-v5-c-table__td" data-label="MFA" data-status="warning|Chờ kích hoạt"></td></tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="pf-v5-c-tab-content pf-v5-u-pt-md" id="ud-token" role="tabpanel" aria-labelledby="ud-tab-token" hidden>
+          <p class="pf-v5-u-mb-sm">Claim do scope <code class="lh-code">lockhead.org</code> thêm vào ID token của thành viên có đơn vị chính là nút này:</p>
+          <div class="lh-diff" style="grid-template-columns:1fr"><div class="lh-diff__col"><div class="lh-diff__head">Xem trước token</div><pre id="ud-token-pre"></pre></div></div>
+        </section>
+      </div>
+      <footer class="pf-v5-c-modal-box__footer">
+        <button class="pf-v5-c-button pf-m-primary" type="button" data-modal-close>Đóng</button>
+        <button class="pf-v5-c-button pf-m-secondary" type="button" id="ud-move">Di chuyển đơn vị</button>
+        <button class="pf-v5-c-button pf-m-link" type="button" id="ud-history">Lịch sử thay đổi</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- Create unit / functional group -->
+<div class="pf-v5-c-backdrop lh-modal-backdrop" id="modal-create-unit" hidden data-confirm-close-text="Đóng biểu mẫu và bỏ các thay đổi chưa lưu?">
+  <div class="pf-v5-l-bullseye">
+    <div class="pf-v5-c-modal-box pf-m-md" role="dialog" aria-modal="true" aria-labelledby="cu-title" tabindex="-1">
+      <div class="pf-v5-c-modal-box__close"><button class="pf-v5-c-button pf-m-plain" type="button" aria-label="Đóng" data-modal-close><span data-icon="times"></span></button></div>
+      <header class="pf-v5-c-modal-box__header"><h1 class="pf-v5-c-modal-box__title" id="cu-title">Tạo đơn vị hoặc nhóm chức năng</h1></header>
+      <div class="pf-v5-c-modal-box__body" style="overflow-y:auto">
+        <form class="pf-v5-c-form" id="cu-form" novalidate>
+          <div class="pf-v5-c-form__group" role="radiogroup" aria-labelledby="cu-kind-label">
+            <div class="pf-v5-c-form__group-label"><span class="pf-v5-c-form__label" id="cu-kind-label"><span class="pf-v5-c-form__label-text">Loại</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></span></div>
+            <div class="pf-v5-c-form__group-control lh-radio-cards">
+              <label class="lh-radio-card"><input type="radio" name="kind" value="org" checked><span><strong>Đơn vị /org</strong><small>Pháp nhân, khối, phòng, tổ</small></span></label>
+              <label class="lh-radio-card"><input type="radio" name="kind" value="func"><span><strong>Nhóm chức năng /func</strong><small>Theo quy tắc hoặc thủ công</small></span></label>
+            </div>
+          </div>
+          <div class="lh-grid-2">
+            <div class="pf-v5-c-form__group">
+              <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="cu-name"><span class="pf-v5-c-form__label-text">Tên hiển thị</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+              <div class="pf-v5-c-form__group-control">
+                <span class="pf-v5-c-form-control"><input id="cu-name" type="text" required maxlength="80" autocomplete="off"></span>
+                <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">2–80 ký tự.</span></div></div></div>
+              </div>
+            </div>
+            <div class="pf-v5-c-form__group">
+              <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="cu-code"><span class="pf-v5-c-form__label-text">Mã (đường dẫn)</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+              <div class="pf-v5-c-form__group-control">
+                <span class="pf-v5-c-form-control"><input id="cu-code" type="text" required maxlength="40" autocomplete="off" placeholder="vd. phong-kiem-toan"></span>
+                <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Chữ thường, số và gạch nối; không đổi sau khi tạo.</span></div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="pf-v5-c-form__group" id="cu-parent-group">
+            <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="cu-parent"><span class="pf-v5-c-form__label-text">Đơn vị cha</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+            <div class="pf-v5-c-form__group-control">
+              <span class="pf-v5-c-form-control"><select id="cu-parent" required>
+                <option value="">Chọn đơn vị cha</option>
+                <option value="/org">/org · Tập đoàn</option>
+                <option value="/org/cong-nghe">/org/cong-nghe · Khối Công nghệ</option>
+                <option value="/org/tai-chinh">/org/tai-chinh · Khối Tài chính - Kế toán</option>
+                <option value="/org/van-hanh">/org/van-hanh · Khối Vận hành</option>
+                <option value="/org/nhan-su">/org/nhan-su · Khối Nhân sự</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+              <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="pf-v5-c-form__group" id="cu-rule-group" hidden>
+            <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="cu-rule"><span class="pf-v5-c-form__label-text">Quy tắc thành viên</span></label></div>
+            <div class="pf-v5-c-form__group-control">
+              <span class="pf-v5-c-form-control"><select id="cu-rule">
+                <option value="manual">Thủ công, có ngày hết hạn</option>
+                <option value="unit">Theo đơn vị (gồm cấp dưới)</option>
+                <option value="title">Theo chức danh</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+            </div>
+          </div>
+          <div class="pf-v5-c-form__group">
+            <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="cu-mfa"><span class="pf-v5-c-form__label-text">Chính sách MFA áp dụng</span></label></div>
+            <div class="pf-v5-c-form__group-control">
+              <span class="pf-v5-c-form-control"><select id="cu-mfa">
+                <option value="inherit">Kế thừa từ đơn vị cha</option>
+                <option value="lockhead-mfa">lockhead-mfa · Passkey hoặc TOTP</option>
+                <option value="lockhead-phr">lockhead-phr · Bắt buộc passkey</option>
+              </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+              <div class="pf-v5-c-form__helper-text"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Không thể tắt MFA cho bất kỳ nhóm nào.</span></div></div></div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <footer class="pf-v5-c-modal-box__footer">
+        <button class="pf-v5-c-button pf-m-primary" type="submit" form="cu-form">Tạo</button>
+        <button class="pf-v5-c-button pf-m-link" type="button" data-modal-close>Hủy</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin-kit.js"></script>
+<script src="assets/js/admin-shell.js"></script>
+<script>
+(() => {
+  const { status, tag, progress, icons, esc, fmt, setError, downloadCsv } = window.LHKit;
+  document.querySelectorAll("[data-icon]").forEach((el) => (el.innerHTML = icons[el.dataset.icon] || ""));
+  document.querySelectorAll("[data-tag]").forEach((el) => (el.outerHTML = tag(el.dataset.tag)));
+  document.querySelectorAll("[data-status]").forEach((el) => { const [t, x] = el.dataset.status.split("|"); el.innerHTML = status(t, x); });
+
+  // level, name, path, kind, block, statusTone, statusText, statusKey, members, policy, mfa%, updated
+  const S = { ok: ["success", "Hoạt động", "active"], exp: ["warning", "Sắp hết hạn", "expiring"], err: ["danger", "Cần xử lý", "error"], dis: ["danger", "Chờ giải thể", "error"] };
+  const rows = [
+    [1, "Tập đoàn", "/org", "Pháp nhân", "org", "", S.ok, "1.836 / 1.842", "lockhead-mfa", 98.6, "13:25, 07/12/2026"],
+    [2, "Khối Công nghệ", "/org/cong-nghe", "Khối", "org", "tech", S.ok, "412", "lockhead-mfa", 99.5, "13:25, 07/12/2026"],
+    [3, "Phòng Hạ tầng và Vận hành CNTT", "/org/cong-nghe/ha-tang", "Phòng", "org", "tech", S.ok, "96", "lockhead-mfa", 100, "13:20, 07/12/2026"],
+    [3, "Phòng Phát triển phần mềm", "/org/cong-nghe/phat-trien", "Phòng", "org", "tech", S.ok, "238", "lockhead-mfa", 99.2, "13:20, 07/12/2026"],
+    [3, "Phòng An ninh thông tin", "/org/cong-nghe/an-ninh", "Phòng", "org", "tech", S.ok, "34", "lockhead-phr", 100, "13:20, 07/12/2026"],
+    [2, "Khối Tài chính - Kế toán", "/org/tai-chinh", "Khối", "org", "fin", S.ok, "186", "lockhead-phr", 100, "13:25, 07/12/2026"],
+    [3, "Phòng Kế toán tổng hợp", "/org/tai-chinh/ke-toan", "Phòng", "org", "fin", S.ok, "84", "lockhead-phr", 100, "13:22, 07/12/2026"],
+    [3, "Phòng Kho quỹ", "/org/tai-chinh/kho-quy", "Phòng", "org", "fin", S.dis, "42", "lockhead-phr", 100, "09:10, 06/12/2026"],
+    [2, "Khối Vận hành", "/org/van-hanh", "Khối", "org", "ops", S.ok, "980", "lockhead-mfa", 97.8, "13:25, 07/12/2026"],
+    [3, "Trung tâm Chăm sóc khách hàng", "/org/van-hanh/cskh", "Trung tâm", "org", "ops", S.ok, "520", "lockhead-mfa", 98.1, "13:18, 07/12/2026"],
+    [3, "Chi nhánh miền Bắc", "/org/van-hanh/mien-bac", "Chi nhánh", "org", "ops", S.ok, "230", "lockhead-mfa", 99, "13:18, 07/12/2026"],
+    [3, "Chi nhánh miền Nam", "/org/van-hanh/mien-nam", "Chi nhánh", "org", "ops", S.err, "230", "lockhead-mfa", 92.4, "11:02, 07/12/2026"],
+    [2, "Khối Nhân sự", "/org/nhan-su", "Khối", "org", "hr", S.ok, "74", "lockhead-mfa", 100, "13:25, 07/12/2026"],
+    [1, "Nhóm chức năng", "/func", "Gốc nhóm", "func", "", S.ok, "216", "—", 100, "13:25, 07/12/2026"],
+    [2, "Bắt buộc passkey", "/func/passkey-required", "Theo quy tắc đơn vị", "func", "fin tech", S.ok, "128", "lockhead-phr", 100, "13:25, 07/12/2026"],
+    [2, "Người phê duyệt tài chính", "/func/finance-approver", "Thủ công", "func", "fin", S.ok, "18", "lockhead-phr", 100, "08:40, 05/12/2026"],
+    [2, "Cộng tác viên bên ngoài", "/func/contractor-ext", "Thủ công, có hạn", "func", "ops tech", S.exp, "64", "lockhead-mfa", 93.8, "10:15, 07/12/2026"],
+    [2, "Quản trị định danh", "/func/iam-admin", "Thủ công", "func", "tech", S.ok, "6", "lockhead-phr", 100, "16:05, 01/12/2026"],
+  ];
+  // aria-setsize / posinset per parent
+  const body = document.getElementById("org-tree-body");
+  const html = rows.map((r, i) => {
+    const [level, name, path, type, kind, block, st, members, policy, mfa, updated] = r;
+    const hasChildren = rows[i + 1] && rows[i + 1][0] > level;
+    const toggle = hasChildren
+      ? `<span class="pf-v5-c-table__toggle"><button class="pf-v5-c-button pf-m-plain lh-tree-toggle${level < 2 ? " pf-m-expanded" : ""}" type="button" aria-expanded="${level < 2}" aria-label="Mở rộng hoặc thu gọn ${esc(name)}"><div class="pf-v5-c-table__toggle-icon">${icons.angle}</div></button></span>`
+      : `<span class="lh-tree-leaf" aria-hidden="true"></span>`;
+    // children of a collapsed level-2 node start hidden; syncTree handles it
+    return `<tr class="pf-v5-c-table__tr${kind === "func" ? " lh-row-func" : ""}${hasChildren && level < 2 ? " pf-m-expanded" : ""}" aria-level="${level}" ${hasChildren ? `aria-expanded="${level < 2}"` : ""}
+        data-kind="${kind}" data-block="${block}" data-status="${st[2]}" data-index="${i}">
+      <th class="pf-v5-c-table__th pf-v5-c-table__tree-view-title-cell" scope="row">
+        <div class="pf-v5-c-table__tree-view-main">
+          ${toggle}
+          <span class="pf-v5-c-table__check"><input type="checkbox" data-row-select aria-label="Chọn ${esc(name)}"></span>
+          <div class="pf-v5-c-table__tree-view-text"><span class="pf-v5-c-table__text lh-node-title">${esc(name)}<small>${esc(path)} · <span class="lh-node-type">${esc(type)}</span></small></span></div>
+        </div>
+      </th>
+      <td class="pf-v5-c-table__td" data-label="Trạng thái">${status(st[0], st[1])}</td>
+      <td class="pf-v5-c-table__td lh-num" data-label="Thành viên"><strong>${esc(members)}</strong></td>
+      <td class="pf-v5-c-table__td" data-label="Chính sách MFA">${policy === "—" ? "—" : tag(policy)}</td>
+      <td class="pf-v5-c-table__td" data-label="Đạt chuẩn MFA">${progress(mfa, "Đạt chuẩn MFA " + name)}</td>
+      <td class="pf-v5-c-table__td lh-nowrap lh-col-xl" data-label="Cập nhật">${esc(updated)}</td>
+      <td class="pf-v5-c-table__td pf-v5-c-table__action" data-label="Thao tác"><button class="pf-v5-c-button pf-m-tertiary pf-m-small" type="button" data-detail="${i}">Xem chi tiết</button></td>
+    </tr>`;
+  }).join("");
+  body.innerHTML = html;
+
+  // detail modal
+  body.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-detail]");
+    if (!b) return;
+    const [level, name, path, type, kind, block, st, members, policy, mfa, updated] = rows[Number(b.dataset.detail)];
+    document.getElementById("unit-detail-title").textContent = name;
+    document.getElementById("unit-detail-path").innerHTML = `<code class="lh-code">${esc(path)}</code> · ${esc(type)}`;
+    const dd = (t, v) => `<div class="pf-v5-c-description-list__group"><dt class="pf-v5-c-description-list__term"><span class="pf-v5-c-description-list__text">${t}</span></dt><dd class="pf-v5-c-description-list__description"><div class="pf-v5-c-description-list__text">${v}</div></dd></div>`;
+    document.getElementById("ud-dl").innerHTML =
+      dd("Mã đơn vị", `<code class="lh-code">${esc(path.split("/").pop() || "org")}</code>`) +
+      dd("Đường dẫn đầy đủ", `<code class="lh-code">${esc(path)}</code>`) +
+      dd("Trạng thái", status(st[0], st[1])) +
+      dd("Thành viên", esc(members)) +
+      dd("Trưởng đơn vị", kind === "org" ? "Nguyễn Văn An" : "—") +
+      dd("Chính sách MFA", policy === "—" ? "—" : tag(policy) + ' <span class="lh-sub">Kế thừa xuống cấp dưới</span>') +
+      dd("Đạt chuẩn MFA", progress(mfa)) +
+      dd("Cập nhật gần nhất", esc(updated));
+    document.getElementById("ud-token-pre").innerHTML =
+      `<span class="l ctx">{</span><span class="l add">  "org_unit_code": "${esc(path.split("/").pop() || "org")}",</span><span class="l add">  "org_unit_path": "${esc(path)}",</span><span class="l ctx">  "acr": "${policy === "lockhead-phr" ? "lockhead-phr" : "lockhead-mfa"}",</span><span class="l ctx">  "groups": ["${esc(path)}"]</span><span class="l ctx">}</span>`;
+    window.LH.openModal("modal-unit-detail", b);
+  });
+  ["ud-move", "ud-history"].forEach((id) => document.getElementById(id).addEventListener("click", () => window.LH.toast("Chức năng mô phỏng: mở trong bản triển khai thật", "info")));
+
+  // CSV export of visible rows
+  document.getElementById("export-csv").addEventListener("click", () => {
+    const out = [["Đơn vị", "Đường dẫn", "Loại", "Trạng thái", "Thành viên", "Chính sách MFA", "Đạt chuẩn MFA %", "Cập nhật"]];
+    body.querySelectorAll("tr").forEach((tr) => {
+      if (tr.dataset.filteredOut) return;
+      const r = rows[Number(tr.dataset.index)];
+      out.push([r[1], r[2], r[3], r[6][1], r[7], r[8], r[9], r[10]]);
+    });
+    downloadCsv("lockhead-cay-to-chuc.csv", out);
+    window.LH.toast(`Đã xuất ${out.length - 1} dòng (sự kiện xuất được ghi nhật ký)`);
+  });
+
+  // create form: dynamic fields + validation
+  const form = document.getElementById("cu-form");
+  const backdrop = document.getElementById("modal-create-unit");
+  const name = document.getElementById("cu-name");
+  const code = document.getElementById("cu-code");
+  const parent = document.getElementById("cu-parent");
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "kind") {
+      const func = e.target.value === "func";
+      document.getElementById("cu-rule-group").hidden = !func;
+      document.getElementById("cu-parent-group").hidden = func;
+    }
+  });
+  form.addEventListener("input", () => (backdrop.dataset.confirmClose = "true"));
+  name.addEventListener("blur", () => name.value && setError(name, name.value.trim().length < 2 ? "Tên cần ít nhất 2 ký tự." : ""));
+  code.addEventListener("blur", () => code.value && checkCode());
+  function checkCode() {
+    const v = code.value.trim();
+    if (!v) return setError(code, "Bắt buộc nhập mã.");
+    if (!/^[a-z0-9-]{3,40}$/.test(v)) return setError(code, "Chỉ dùng chữ thường không dấu, số và gạch nối (3–40 ký tự).");
+    if (["cong-nghe", "tai-chinh", "van-hanh", "nhan-su", "ke-toan"].includes(v)) return setError(code, "Mã đã tồn tại trong cây.");
+    return setError(code, "");
+  }
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const isFunc = form.kind.value === "func";
+    const okName = setError(name, name.value.trim().length >= 2 ? "" : "Bắt buộc nhập tên (2–80 ký tự).");
+    const okCode = checkCode();
+    const okParent = isFunc || setError(parent, parent.value ? "" : "Chọn đơn vị cha.");
+    if (!(okName && okCode && okParent)) {
+      form.querySelector('[aria-invalid="true"]').focus();
+      return;
+    }
+    window.LH.closeModal(backdrop, { force: true });
+    window.LH.toast(`Đã tạo ${isFunc ? "nhóm /func/" : "đơn vị " + parent.value + "/"}${code.value.trim()}`);
+    form.reset();
+    [name, code, parent].forEach((i) => setError(i, null));
+    document.getElementById("cu-rule-group").hidden = true;
+    document.getElementById("cu-parent-group").hidden = false;
+    delete backdrop.dataset.confirmClose;
+  });
+  document.querySelectorAll(".lh-stat-card[role=button]").forEach((c) => c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.click(); } }));
+})();
+</script>
+<script src="assets/js/lockhead-mockup.js"></script>
+</body>
+</html>
