@@ -20,3 +20,5 @@ Newest entry last.
 ## [2026-12-06] update | LH-003: recorded how the admin console detects Lockhead access (admin signed in to the managed realm, `lockhead`-prefixed provider id), the `lockhead.` message key prefix, and that `km` is not yet an admin theme locale
 
 ## [2026-12-07] update | Added progress.md (per-card checklist ticked by the implementing session in its own PR) and the project Stop hook `.claude/hooks/progress-reminder.sh` that reminds code branches to tick it
+
+## [2026-12-07] update | LH-010 as built: `lockhead/clients` governance rules (strict URI validation, PKCE S256 defaults, one-time secrets, suspend with session revocation, 15-minute back-channel probes) documented in the module README; TC-SSO-16 covered by plain-JUnit Proxy-fake tests
