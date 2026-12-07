@@ -287,16 +287,18 @@ body#keycloak-bg {
 }
 
 /* Feature list: elevated liquid-glass mini-cards */
-.lockhead-aside__list {
+.kc-login-aside .lockhead-aside__list {
     list-style: none;
     padding: 0;
+    padding-inline-start: 0;
     margin: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     min-width: 0;
 }
 
-.lockhead-aside__item {
+.kc-login-aside .lockhead-aside__item {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
@@ -307,17 +309,19 @@ body#keycloak-bg {
     border: 1px solid var(--lockhead-mini-card-border);
     border-radius: 14px;
     box-shadow: var(--lockhead-mini-card-shadow);
+    list-style: none;
+    margin: 0;
     padding: 0.75rem 0.875rem;
     min-width: 0;
     overflow-wrap: anywhere;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.pf-v6-theme-dark .lockhead-aside__item {
+.pf-v6-theme-dark .kc-login-aside .lockhead-aside__item {
     color: #cbd5e1 !important;
 }
 
-.lockhead-aside__item:hover {
+.kc-login-aside .lockhead-aside__item:hover {
     transform: translateY(-1px);
     box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
 }
@@ -508,8 +512,13 @@ body#keycloak-bg {
 }
 
 /* Glass form controls */
+.pf-v6-c-form {
+    --pf-v6-c-form--GridGap: 1.125rem;
+    gap: 1.125rem;
+}
+
 .pf-v6-c-form__group {
-    margin-bottom: 1.125rem;
+    margin-bottom: 0;
 }
 
 .pf-v6-c-form__label-text {
@@ -520,6 +529,22 @@ body#keycloak-bg {
 
 .pf-v6-c-form-control {
     border-radius: 12px;
+}
+
+.pf-v6-c-form-control::before,
+.pf-v6-c-form-control::after {
+    border-radius: inherit;
+    border-color: transparent !important;
+}
+
+.pf-v6-c-input-group {
+    align-items: stretch;
+}
+
+.pf-v6-c-input-group .pf-v6-c-button {
+    border-radius: 12px !important;
+    min-height: 2.75rem;
+    align-self: stretch;
 }
 
 .pf-v6-c-form-control input,
@@ -685,12 +710,12 @@ a:hover,
         min-width: 0;
     }
 
-    .lockhead-aside__list {
+    .kc-login-aside .lockhead-aside__list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0.625rem;
     }
 
-    .lockhead-aside__item {
+    .kc-login-aside .lockhead-aside__item {
         flex-direction: column;
         gap: 0.5rem;
         padding: 0.875rem;
@@ -745,11 +770,11 @@ a:hover,
         display: inline-flex;
     }
 
-    .lockhead-aside__list {
+    .kc-login-aside .lockhead-aside__list {
         gap: 0.75rem;
     }
 
-    .lockhead-aside__item {
+    .kc-login-aside .lockhead-aside__item {
         flex-direction: row;
         font-size: 0.9rem;
     }
@@ -794,7 +819,7 @@ a:hover,
         padding: 1.25rem 2.75rem 1.5rem 2.75rem;
     }
 
-    .lockhead-aside__list {
+    .kc-login-aside .lockhead-aside__list {
         gap: 0.875rem;
     }
 }
@@ -822,7 +847,7 @@ a:hover,
         padding: 1.35rem 1.25rem 1.5rem;
     }
 
-    .lockhead-aside__item {
+    .kc-login-aside .lockhead-aside__item {
         padding: 0.7rem 0.8rem;
         font-size: 0.875rem;
     }
@@ -847,8 +872,8 @@ textarea:focus-visible,
 @media (prefers-reduced-motion: reduce) {
     .pf-v6-c-button.pf-m-primary,
     .pf-v6-c-button.pf-m-primary:hover,
-    .lockhead-aside__item,
-    .lockhead-aside__item:hover {
+    .kc-login-aside .lockhead-aside__item,
+    .kc-login-aside .lockhead-aside__item:hover {
         transition: none;
         transform: none;
     }
