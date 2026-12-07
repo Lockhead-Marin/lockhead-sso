@@ -62,11 +62,12 @@ browserSecurityHeaders:
   xRobotsTag: none
   referrerPolicy: no-referrer
 
-# Events (SRS §3.3); the Lockhead listener and retention come with LH-007.
+# Events (SRS §3.3). `lockhead-events` (LH-007) stores user and admin events in LOCKHEAD_AUTH_EVENT;
+# it only sees realms that list it here. Retention comes with LH-023.
 eventsEnabled: true
 adminEventsEnabled: true
 adminEventsDetailsEnabled: true
-eventsListeners: [jboss-logging]
+eventsListeners: [jboss-logging, lockhead-events]
 
 # Outgoing mail; every value is deployment data.
 smtpServer:

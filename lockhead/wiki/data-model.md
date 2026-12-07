@@ -34,7 +34,7 @@ Dropped by LH-D03: `crm_user_id`, `migration_state`, `source = crm_hr`.
 
 | Table | Purpose | Owner module |
 |---|---|---|
-| `LOCKHEAD_AUTH_EVENT` | User and admin events: time, kind, user, client, session, IP, geo country and city, user agent, device fingerprint, result, error, filtered details, risk (`none`…`high`). Partitioned or pruned by month. | `lockhead/events` |
+| `LOCKHEAD_AUTH_EVENT` | User and admin events: realm, time, category (`USER`, `ADMIN`), type, user, client, session, IP, geo country and city, user agent, device fingerprint, result, error, filtered details, risk (`none`…`high`). Pruned by month (LH-023). Columns as built: `F12` implementation notes. | `lockhead/events` |
 | `LOCKHEAD_LOGIN_ALERT` | `rule_code`, user, severity, status (`open`, `safe`, `actioned`), evidence, created, handled by and at, action. | `lockhead/login-alerts` |
 | `LOCKHEAD_TRUSTED_DEVICE` | Remembered devices per user: fingerprint, first and last seen, location. | `lockhead/device-trust` |
 | `LOCKHEAD_DEPROVISION` | Scheduled deactivation: user, effective time, reason (`contract_end`, `admin`, `offboarding`), requested by, status (`scheduled`, `executing`, `done`, `cancelled`, `failed`), per-step result, confirmed by and at. | `lockhead/offboarding` |

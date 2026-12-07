@@ -16,5 +16,6 @@ Build and test one module, from the repository root (`-am` also builds the Keycl
 * A module joins the server through `server-bundle/pom.xml` (LH-001 has listed every module already); do not edit `quarkus/` for that.
 * Admin REST: subclass `LockheadAdminResourceProviderFactory` in `common`, id `lockhead-<module>` (`lockhead` itself is the smoke endpoint `GET /admin/realms/{realm}/lockhead/ping`), register it in `META-INF/services`, add an empty `META-INF/beans.xml`, and check roles in every endpoint.
 * Admin actions with a reason: `AdminAction`; emails by template id: `LockheadEmails`; role names: `LockheadRoles`.
+* Own tables: a `JpaEntityProviderFactory` with id `lh-<module>` (not `lockhead-<module>`: Keycloak names the changelog table after the first 10 characters of the id), entities in a `beans.xml` jar, changelog under `META-INF/`; see `events`.
 * Java packages are `org.keycloak.lockhead.<module>`, so the server does not warn about internal SPIs.
 * After changing a provider, rebuild `quarkus/dist` (or re-run `kc.sh build`) before testing: providers and themes are discovered at build time.
