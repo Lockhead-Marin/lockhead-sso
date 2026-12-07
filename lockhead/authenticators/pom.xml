@@ -11,4 +11,26 @@
     <artifactId>lockhead-authenticators</artifactId>
     <name>Lockhead Authenticators</name>
     <packaging>jar</packaging>
+    <description>
+        Conditions and authenticators of the Lockhead browser flow (LH-005).
+        Integration tests are in lockhead/tests: the server bundles this module, so it cannot depend on the test framework.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.keycloak</groupId>
+            <artifactId>keycloak-server-spi</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.keycloak</groupId>
+            <artifactId>keycloak-server-spi-private</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.keycloak</groupId>
+            <artifactId>keycloak-services</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
 </project>

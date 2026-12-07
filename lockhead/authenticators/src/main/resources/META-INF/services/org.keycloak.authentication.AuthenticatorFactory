@@ -1,0 +1,3 @@
+org.keycloak.lockhead.authenticators.UserInGroupConditionFactory
+org.keycloak.lockhead.authenticators.RequestedAcrConditionFactory
+org.keycloak.lockhead.authenticators.RequireAcrAuthenticatorFactory

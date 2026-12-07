@@ -1,0 +1,363 @@
+# LH-005 authentication levels and flows (realm-design.md, features/F02-multi-factor-authentication.md).
+# Owns: authenticationFlows, authenticatorConfig, browserFlow, requiredActions; adds the realm attribute acr.loa.map.
+#
+# browser-lockhead
+#   auth-cookie                            ALTERNATIVE  SSO session; step-up continues below when the session level is too low
+#   identity-provider-redirector           ALTERNATIVE  kc_idp_hint; the IdP login then runs lockhead-post-broker
+#   lockhead forms                         ALTERNATIVE
+#     lockhead password                    CONDITIONAL  level 1: username and password (amr pwd)
+#     lockhead minimum level               REQUIRED     raises the requested level to lockhead-mfa: never password only
+#     lockhead passkey group               CONDITIONAL  /func/passkey-required: raises the requested level to lockhead-phr
+#     lockhead mfa                         CONDITIONAL  level 2, only if lockhead-phr is not requested: TOTP, security key or passkey
+#     lockhead phishing-resistant          CONDITIONAL  level 3: passkey or security key only (amr hwk)
+#
+# The lockhead mfa branch is skipped (its condition is false) whenever lockhead-phr is requested or required by group,
+# so TOTP is neither offered nor accepted there: "Try another way" and a crafted authenticationExecution POST
+# only reach executions of the branch being run (DefaultAuthenticationFlow.processAction).
+# AMR values come from default.reference.value; default.reference.maxAge must be set, its default 0 drops the value.
+# Email OTP is not in the flow yet: the server has no email OTP authenticator; LH-015 adds one to both mfa branches.
+realm: $(env:LOCKHEAD_REALM:-lockhead)
+
+attributes:
+  acr.loa.map: '{"lockhead-pwd":1,"lockhead-mfa":2,"lockhead-phr":3}'
+
+browserFlow: browser-lockhead
+
+authenticationFlows:
+  - alias: browser-lockhead
+    description: Lockhead browser login; second factor by group and requested ACR (LH-005)
+    providerId: basic-flow
+    topLevel: true
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: auth-cookie
+        requirement: ALTERNATIVE
+        priority: 10
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: identity-provider-redirector
+        requirement: ALTERNATIVE
+        priority: 20
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - flowAlias: lockhead forms
+        requirement: ALTERNATIVE
+        priority: 30
+        authenticatorFlow: true
+        userSetupAllowed: false
+
+  - alias: lockhead forms
+    description: Password, then a second factor at the required level
+    providerId: basic-flow
+    topLevel: false
+    builtIn: false
+    authenticationExecutions:
+      - flowAlias: lockhead password
+        requirement: CONDITIONAL
+        priority: 10
+        authenticatorFlow: true
+        userSetupAllowed: false
+      - authenticator: lockhead-require-acr
+        authenticatorConfig: lockhead minimum level
+        requirement: REQUIRED
+        priority: 20
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - flowAlias: lockhead passkey group
+        requirement: CONDITIONAL
+        priority: 30
+        authenticatorFlow: true
+        userSetupAllowed: false
+      - flowAlias: lockhead mfa
+        requirement: CONDITIONAL
+        priority: 40
+        authenticatorFlow: true
+        userSetupAllowed: false
+      - flowAlias: lockhead phishing-resistant
+        requirement: CONDITIONAL
+        priority: 50
+        authenticatorFlow: true
+        userSetupAllowed: false
+
+  - alias: lockhead password
+    description: Level 1 (lockhead-pwd), never enough on its own
+    providerId: basic-flow
+    topLevel: false
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: conditional-level-of-authentication
+        authenticatorConfig: lockhead level 1
+        requirement: REQUIRED
+        priority: 10
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: auth-username-password-form
+        authenticatorConfig: lockhead amr pwd
+        requirement: REQUIRED
+        priority: 20
+        authenticatorFlow: false
+        userSetupAllowed: false
+
+  - alias: lockhead passkey group
+    description: Members of /func/passkey-required always need lockhead-phr (FR-SSO-02.02)
+    providerId: basic-flow
+    topLevel: false
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: lockhead-condition-user-in-group
+        authenticatorConfig: lockhead in passkey group
+        requirement: REQUIRED
+        priority: 10
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: lockhead-require-acr
+        authenticatorConfig: lockhead passkey group level
+        requirement: REQUIRED
+        priority: 20
+        authenticatorFlow: false
+        userSetupAllowed: false
+
+  - alias: lockhead mfa
+    description: Level 2 (lockhead-mfa); skipped when lockhead-phr is requested or required
+    providerId: basic-flow
+    topLevel: false
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: conditional-level-of-authentication
+        authenticatorConfig: lockhead level 2
+        requirement: REQUIRED
+        priority: 10
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: lockhead-condition-requested-acr
+        authenticatorConfig: lockhead phr not requested
+        requirement: REQUIRED
+        priority: 20
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: auth-otp-form
+        authenticatorConfig: lockhead amr otp
+        requirement: ALTERNATIVE
+        priority: 30
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: webauthn-authenticator
+        authenticatorConfig: lockhead amr hwk security key
+        requirement: ALTERNATIVE
+        priority: 40
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: webauthn-authenticator-passwordless
+        authenticatorConfig: lockhead amr hwk passkey
+        requirement: ALTERNATIVE
+        priority: 50
+        authenticatorFlow: false
+        userSetupAllowed: false
+
+  - alias: lockhead phishing-resistant
+    description: Level 3 (lockhead-phr); passkey or FIDO2 security key only
+    providerId: basic-flow
+    topLevel: false
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: conditional-level-of-authentication
+        authenticatorConfig: lockhead level 3
+        requirement: REQUIRED
+        priority: 10
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: webauthn-authenticator-passwordless
+        authenticatorConfig: lockhead amr hwk phr passkey
+        requirement: ALTERNATIVE
+        priority: 20
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: webauthn-authenticator
+        authenticatorConfig: lockhead amr hwk phr security key
+        requirement: ALTERNATIVE
+        priority: 30
+        authenticatorFlow: false
+        userSetupAllowed: false
+
+  # Post-broker login flow (FR-SSO-03.03): every identity provider sets postBrokerLoginFlowAlias to this flow (LH-036),
+  # so an external IdP login still needs the Lockhead second factor. The user is already known here.
+  - alias: lockhead-post-broker
+    description: Lockhead second factor after an external IdP login (LH-005, FR-SSO-03.03)
+    providerId: basic-flow
+    topLevel: true
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: lockhead-require-acr
+        authenticatorConfig: lockhead broker minimum level
+        requirement: REQUIRED
+        priority: 10
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - flowAlias: lockhead broker passkey group
+        requirement: CONDITIONAL
+        priority: 20
+        authenticatorFlow: true
+        userSetupAllowed: false
+      - flowAlias: lockhead broker mfa
+        requirement: CONDITIONAL
+        priority: 30
+        authenticatorFlow: true
+        userSetupAllowed: false
+      - flowAlias: lockhead broker phishing-resistant
+        requirement: CONDITIONAL
+        priority: 40
+        authenticatorFlow: true
+        userSetupAllowed: false
+
+  - alias: lockhead broker passkey group
+    description: Members of /func/passkey-required always need lockhead-phr
+    providerId: basic-flow
+    topLevel: false
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: lockhead-condition-user-in-group
+        authenticatorConfig: lockhead broker in passkey group
+        requirement: REQUIRED
+        priority: 10
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: lockhead-require-acr
+        authenticatorConfig: lockhead broker passkey group level
+        requirement: REQUIRED
+        priority: 20
+        authenticatorFlow: false
+        userSetupAllowed: false
+
+  - alias: lockhead broker mfa
+    description: Level 2 after IdP login; skipped when lockhead-phr is requested or required
+    providerId: basic-flow
+    topLevel: false
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: conditional-level-of-authentication
+        authenticatorConfig: lockhead broker level 2
+        requirement: REQUIRED
+        priority: 10
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: lockhead-condition-requested-acr
+        authenticatorConfig: lockhead broker phr not requested
+        requirement: REQUIRED
+        priority: 20
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: auth-otp-form
+        authenticatorConfig: lockhead broker amr otp
+        requirement: ALTERNATIVE
+        priority: 30
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: webauthn-authenticator
+        authenticatorConfig: lockhead broker amr hwk security key
+        requirement: ALTERNATIVE
+        priority: 40
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: webauthn-authenticator-passwordless
+        authenticatorConfig: lockhead broker amr hwk passkey
+        requirement: ALTERNATIVE
+        priority: 50
+        authenticatorFlow: false
+        userSetupAllowed: false
+
+  - alias: lockhead broker phishing-resistant
+    description: Level 3 after IdP login; passkey or FIDO2 security key only
+    providerId: basic-flow
+    topLevel: false
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: conditional-level-of-authentication
+        authenticatorConfig: lockhead broker level 3
+        requirement: REQUIRED
+        priority: 10
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: webauthn-authenticator-passwordless
+        authenticatorConfig: lockhead broker amr hwk phr passkey
+        requirement: ALTERNATIVE
+        priority: 20
+        authenticatorFlow: false
+        userSetupAllowed: false
+      - authenticator: webauthn-authenticator
+        authenticatorConfig: lockhead broker amr hwk phr security key
+        requirement: ALTERNATIVE
+        priority: 30
+        authenticatorFlow: false
+        userSetupAllowed: false
+
+# Levels keep for the SSO session maximum (10 h); apps that need a fresh lockhead-phr send max_age=1800 (realm-design.md).
+authenticatorConfig:
+  - alias: lockhead level 1
+    config: {loa-condition-level: "1", loa-max-age: "36000"}
+  - alias: lockhead level 2
+    config: {loa-condition-level: "2", loa-max-age: "36000"}
+  - alias: lockhead level 3
+    config: {loa-condition-level: "3", loa-max-age: "36000"}
+  - alias: lockhead minimum level
+    config: {acr: lockhead-mfa}
+  - alias: lockhead in passkey group
+    config: {group: /func/passkey-required, not: "false"}
+  - alias: lockhead passkey group level
+    config: {acr: lockhead-phr}
+  - alias: lockhead phr not requested
+    config: {acr: lockhead-phr, not: "true"}
+  - alias: lockhead amr pwd
+    config: {default.reference.value: pwd, default.reference.maxAge: "36000"}
+  - alias: lockhead amr otp
+    config: {default.reference.value: otp, default.reference.maxAge: "36000"}
+  - alias: lockhead amr hwk security key
+    config: {default.reference.value: hwk, default.reference.maxAge: "36000"}
+  - alias: lockhead amr hwk passkey
+    config: {default.reference.value: hwk, default.reference.maxAge: "36000"}
+  - alias: lockhead amr hwk phr passkey
+    config: {default.reference.value: hwk, default.reference.maxAge: "36000"}
+  - alias: lockhead amr hwk phr security key
+    config: {default.reference.value: hwk, default.reference.maxAge: "36000"}
+  - alias: lockhead broker level 2
+    config: {loa-condition-level: "2", loa-max-age: "36000"}
+  - alias: lockhead broker level 3
+    config: {loa-condition-level: "3", loa-max-age: "36000"}
+  - alias: lockhead broker minimum level
+    config: {acr: lockhead-mfa}
+  - alias: lockhead broker in passkey group
+    config: {group: /func/passkey-required, not: "false"}
+  - alias: lockhead broker passkey group level
+    config: {acr: lockhead-phr}
+  - alias: lockhead broker phr not requested
+    config: {acr: lockhead-phr, not: "true"}
+  - alias: lockhead broker amr otp
+    config: {default.reference.value: otp, default.reference.maxAge: "36000"}
+  - alias: lockhead broker amr hwk security key
+    config: {default.reference.value: hwk, default.reference.maxAge: "36000"}
+  - alias: lockhead broker amr hwk passkey
+    config: {default.reference.value: hwk, default.reference.maxAge: "36000"}
+  - alias: lockhead broker amr hwk phr passkey
+    config: {default.reference.value: hwk, default.reference.maxAge: "36000"}
+  - alias: lockhead broker amr hwk phr security key
+    config: {default.reference.value: hwk, default.reference.maxAge: "36000"}
+
+# Required actions the flow relies on for enrolment; LH-015 adds lockhead-select-mfa and recovery codes here.
+requiredActions:
+  - alias: CONFIGURE_TOTP
+    name: Configure OTP
+    providerId: CONFIGURE_TOTP
+    enabled: true
+    defaultAction: false
+    priority: 10
+  - alias: webauthn-register
+    name: Webauthn Register
+    providerId: webauthn-register
+    enabled: true
+    defaultAction: false
+    priority: 70
+  - alias: webauthn-register-passwordless
+    name: Webauthn Register Passwordless
+    providerId: webauthn-register-passwordless
+    enabled: true
+    defaultAction: false
+    priority: 80

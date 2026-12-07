@@ -18,3 +18,5 @@ Newest entry last.
 ## [2026-12-06] update | OI-22 closed as LH-D08 (keep Keycloak's OAuth error redirect to the exact registered URI, no core change); README index line for LH-044
 
 ## [2026-12-06] update | LH-003: recorded how the admin console detects Lockhead access (admin signed in to the managed realm, `lockhead`-prefixed provider id), the `lockhead.` message key prefix, and that `km` is not yet an admin theme locale
+
+## [2026-12-07] update | LH-005 as built: browser and post-broker flows in `realm-design.md` (minimum `lockhead-mfa`, group raises to `lockhead-phr`, step-up), new OI-23 (`hwk` vs `swk`), email OTP placement for LH-015, AMR client scope hand-over to LH-013, post-broker flow alias for LH-036, `lockhead/tests` holds module integration tests
