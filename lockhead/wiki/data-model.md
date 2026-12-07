@@ -22,13 +22,21 @@ No other application connects to the database (§7.1).
 | `org_unit_code` | string | Yes | admin | Primary org unit (FR-SSO-07.05). |
 | `job_title` | string | No | admin | |
 | `phone` | string | No | admin | Never in tokens; visible to the user and admins. |
-| `account_type` | enum | Yes | admin | `employee`, `contractor`, `privileged`, `service`. |
-| `expires_at` | date | Yes for `contractor` | admin | Account disabled when reached. |
-| `sponsor_employee_id` | string | Yes for manual contractors | admin | Sponsor. |
+| `account_type` | enum | Yes | admin | `employee`, `contractor` (also partners and suppliers), `consultant` (also auditors), `privileged`, `service`. |
+| `expires_at` | date | Yes for `contractor`, `consultant` | admin | Account disabled at 23:59 of that date in the realm time zone. |
+| `sponsor_employee_id` | string | Yes for `contractor`, `consultant` | admin | Sponsor. |
 | `source` | enum | Yes | system | `manual`; `scim` reserved for FR-SSO-06.13. |
 | `locale` | enum | No | user | `vi`, `en`, `km`. |
 
 Dropped by LH-D03: `crm_user_id`, `migration_state`, `source = crm_hr`.
+
+`employee_id` is unique among non-privileged accounts; an `adm-` account carries its owner's `employee_id` (FR-SSO-06.11), at most one per owner.
+
+## Lifecycle state attributes (LH-008)
+
+System state kept as unmanaged user attributes (realm policy `ADMIN_VIEW`: admins see them, users neither see nor edit them), ISO-8601 instants:
+`lockhead.disabled_at` and `lockhead.disabled_reason` (`expired`, `admin` or Keycloak's own reason), `lockhead.archived_at`, `lockhead.locked_at` and `lockhead.locked_reason` (admin lock, shared with LH-018), `lockhead.sponsor_missing_since`, `lockhead.sponsor_reminded_for`, `lockhead.deactivation_at` (set by LH-019), `lockhead.justification`.
+Realm attributes: `lockhead.timeZone` (IANA id, server zone if unset; Keycloak realms have none) and `lockhead.usernamePattern` (default `{first}.{last}`).
 
 ## Lockhead tables (from SRS §7.3)
 

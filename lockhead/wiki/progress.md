@@ -26,7 +26,7 @@ How to update:
 | [ ] | [LH-005](tasks/LH-005.md) | Group- and ACR-conditional MFA flow | Not started | |
 | [x] | [LH-006](tasks/LH-006.md) | Password policy extensions | Done | |
 | [ ] | [LH-007](tasks/LH-007.md) | `lockhead-events` storage and query API | Not started | |
-| [ ] | [LH-008](tasks/LH-008.md) | Account lifecycle model, manual accounts, expiry | Not started | |
+| [x] | [LH-008](tasks/LH-008.md) | Account lifecycle model, manual accounts, expiry | Done | [#10](https://github.com/Lockhead-Marin/lockhead-sso/pull/10) |
 | [ ] | [LH-009](tasks/LH-009.md) | Two-person approval framework | Not started | |
 | [ ] | [LH-010](tasks/LH-010.md) | Client governance and validation | Not started | |
 | [ ] | [LH-011](tasks/LH-011.md) | Session revocation and back-channel logout (core) | Not started | |

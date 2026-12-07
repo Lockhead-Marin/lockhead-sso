@@ -2,7 +2,7 @@
 # Owns: userProfile. Lockhead attributes are viewable by the user and editable by admins only.
 # `locale` is not declared: Keycloak manages it when internationalisation is on.
 # Not expressible here and enforced later by lifecycle modules: unique employee_id,
-# expires_at required only for contractors, sponsor_employee_id required only for manual contractors.
+# expires_at and sponsor_employee_id required only for contractors and consultants (lockhead/lifecycle, LH-008).
 realm: $(env:LOCKHEAD_REALM:-lockhead)
 # keycloak-config-cli imports userProfile only when this legacy attribute is set.
 attributes:
@@ -71,7 +71,7 @@ userProfile:
       required: {roles: [admin]}
       permissions: {view: [admin, user], edit: [admin]}
       validations:
-        options: {options: [employee, contractor, privileged, service]}
+        options: {options: [employee, contractor, consultant, privileged, service]}
       annotations: {inputType: select}
     - name: expires_at
       displayName: Expires at
