@@ -19,4 +19,6 @@ Newest entry last.
 
 ## [2026-12-06] update | LH-003: recorded how the admin console detects Lockhead access (admin signed in to the managed realm, `lockhead`-prefixed provider id), the `lockhead.` message key prefix, and that `km` is not yet an admin theme locale
 
+## [2026-12-07] update | Added progress.md (per-card checklist ticked by the implementing session in its own PR) and the project Stop hook `.claude/hooks/progress-reminder.sh` that reminds code branches to tick it
+
 ## [2026-12-07] update | LH-007 as built: F12 implementation notes (columns, secret filter, async write, GeoIP option, device cookie `LOCKHEAD_DEVICE`, admin API paths, auditors may export per the role matrix, only admins see failure reasons), `data-model.md` event columns, `ops.md` GeoIP option, JPA entity provider ids must differ in their first 10 characters
