@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+    Changelog of lockhead/governance, tracked in DATABASECHANGELOG_LH_GOVERNA.
+    Never edit a changeset once released; add a new one.
+-->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet author="lockhead" id="LH-009-approval-request-1">
+        <createTable tableName="LOCKHEAD_APPROVAL_REQUEST">
+            <column name="ID" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REALM_ID" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="KIND" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TARGET" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DIFF_JSON" type="NCLOB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REQUESTED_BY" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REQUESTED_BY_USERNAME" type="VARCHAR(255)"/>
+            <column name="REQUESTED_AT" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REQUEST_REASON" type="VARCHAR(1024)"/>
+            <column name="STATUS" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DECIDED_BY" type="VARCHAR(255)"/>
+            <column name="DECIDED_BY_USERNAME" type="VARCHAR(255)"/>
+            <column name="DECIDED_AT" type="BIGINT"/>
+            <column name="DECISION_NOTE" type="VARCHAR(1024)"/>
+            <column name="APPLIED_AT" type="BIGINT"/>
+            <column name="EXPIRES_AT" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey constraintName="PK_LOCKHEAD_APPROVAL_REQUEST" tableName="LOCKHEAD_APPROVAL_REQUEST" columnNames="ID"/>
+        <createIndex indexName="IDX_LH_APPROVAL_STATUS" tableName="LOCKHEAD_APPROVAL_REQUEST">
+            <column name="REALM_ID"/>
+            <column name="STATUS"/>
+            <column name="REQUESTED_AT"/>
+        </createIndex>
+        <createIndex indexName="IDX_LH_APPROVAL_TARGET" tableName="LOCKHEAD_APPROVAL_REQUEST">
+            <column name="REALM_ID"/>
+            <column name="KIND"/>
+            <column name="TARGET"/>
+        </createIndex>
+        <createIndex indexName="IDX_LH_APPROVAL_EXPIRES" tableName="LOCKHEAD_APPROVAL_REQUEST">
+            <column name="REALM_ID"/>
+            <column name="STATUS"/>
+            <column name="EXPIRES_AT"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
