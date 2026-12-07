@@ -24,3 +24,21 @@ Newest entry last.
 ## [2026-12-07] update | Added progress.md (per-card checklist ticked by the implementing session in its own PR) and the project Stop hook `.claude/hooks/progress-reminder.sh` that reminds code branches to tick it
 
 ## [2026-12-07] update | LH-004: `lockhead` login theme (`keycloak.v3` parent, two-column layout, env brand tokens, `vi`/`en`/`km` bundles, parameter-preserving language switcher) and email theme with all 13 templates in `lockhead/themes`; ticked LH-004 in progress.md
+
+## [2026-12-07] update | LH-005 as built: browser and post-broker flows in `realm-design.md` (minimum `lockhead-mfa`, group raises to `lockhead-phr`, step-up), new OI-23 (`hwk` vs `swk`), email OTP placement for LH-015, AMR client scope hand-over to LH-013, post-broker flow alias for LH-036, `lockhead/tests` holds module integration tests
+
+## [2026-12-07] update | LH-006: password-policy module built (not-name and breached-password providers, session-gated live check endpoint), list sources and licences documented in its README, LH-006 row ticked
+
+## [2026-12-07] update | LH-007 as built: F12 implementation notes (columns, secret filter, async write, GeoIP option, device cookie `LOCKHEAD_DEVICE`, admin API paths, auditors may export per the role matrix, only admins see failure reasons), `data-model.md` event columns, `ops.md` GeoIP option, JPA entity provider ids must differ in their first 10 characters
+
+## [2026-12-07] update | LH-008: `consultant` account type in `data-model.md` and the realm user profile, lifecycle state and realm attributes, F06 implementation notes (workflows evaluated and not used, activation email fallback until LH-004), new OI-24 (admin-events search rejects Lockhead resource types)
+
+## [2026-12-07] update | LH-009 implemented in lockhead/governance: approval lifecycle, kinds SPI, environment gate, admin API, native admin guard; README documents the module
+
+## [2026-12-07] update | LH-010 as built: `lockhead/clients` governance rules (strict URI validation, PKCE S256 defaults, one-time secrets, suspend with session revocation, 15-minute back-channel probes) documented in the module README; TC-SSO-16 covered by plain-JUnit Proxy-fake tests
+
+## [2026-12-07] update | LH-012 as built: `lockhead/tests` harness (realm from realm-config, synthetic directory, sample BFF apps with PKCE S256 and back-channel logout, JWKS cache, event and mail helpers), TC naming `TC_SSO_NN_*` in its README, TC-SSO-04 automated
+
+## [2026-12-07] update | LH-013: defined Lockhead client scopes (`lockhead.profile`, `lockhead.org`, `lockhead.groups`), sanitised default OIDC scopes without `phone` or `birthdate`, and configured `ES256`/`RS256` signing keys with rotation metadata in `lockhead/realm-config/tokens/`
+
+## [2026-12-07] update | LH-014: unit tests for TC-SSO-13 (org move rule membership), membership expiry job, referenced functional group delete refusal, org unit dissolve/delete rules and lifecycle hooks; module README describes the group service, rules and testing approach

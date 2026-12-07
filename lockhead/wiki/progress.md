@@ -23,15 +23,15 @@ How to update:
 | Done | Card | Title | Status | PR |
 |---|---|---|---|---|
 | [x] | [LH-004](tasks/LH-004.md) | Login and email theme skeleton | Done | |
-| [ ] | [LH-005](tasks/LH-005.md) | Group- and ACR-conditional MFA flow | Not started | |
+| [x] | [LH-005](tasks/LH-005.md) | Group- and ACR-conditional MFA flow | Done | [#9](https://github.com/Lockhead-Marin/lockhead-sso/pull/9) |
 | [x] | [LH-006](tasks/LH-006.md) | Password policy extensions | Done | |
-| [ ] | [LH-007](tasks/LH-007.md) | `lockhead-events` storage and query API | Not started | |
+| [x] | [LH-007](tasks/LH-007.md) | `lockhead-events` storage and query API | Done | [#8](https://github.com/Lockhead-Marin/lockhead-sso/pull/8) |
 | [x] | [LH-008](tasks/LH-008.md) | Account lifecycle model, manual accounts, expiry | Done | [#10](https://github.com/Lockhead-Marin/lockhead-sso/pull/10) |
-| [ ] | [LH-009](tasks/LH-009.md) | Two-person approval framework | Not started | |
+| [x] | [LH-009](tasks/LH-009.md) | Two-person approval framework | Done | |
 | [x] | [LH-010](tasks/LH-010.md) | Client governance and validation | Done | |
-| [ ] | [LH-011](tasks/LH-011.md) | Session revocation and back-channel logout (core) | Not started | |
+| [x] | [LH-011](tasks/LH-011.md) | Session revocation and back-channel logout (core) | Done | [#6](https://github.com/Lockhead-Marin/lockhead-sso/pull/6) |
 | [x] | [LH-012](tasks/LH-012.md) | Test harness and sample OIDC apps | Done | |
-| [ ] | [LH-013](tasks/LH-013.md) | Token claims, client scopes, signing keys | Not started | |
+| [x] | [LH-013](tasks/LH-013.md) | Token claims, client scopes, signing keys | Done | |
 | [x] | [LH-014](tasks/LH-014.md) | Groups: org tree, functional groups, rules | Done | |
 
 ## Wave 2
