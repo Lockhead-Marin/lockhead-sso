@@ -25,7 +25,7 @@ They are owned by the deployment team and the product owner; deployment data (ho
 | CI/CD for building the Lockhead server image and deploying staging automatically, production with approval | NFR-SSO-09 | T-107 |
 | Encrypted database and configuration backups off host (daily 02:00), failure alerts | NFR-SSO-02, SEC-SSO-10 | T-108 |
 | Monitoring: external `/health/ready` probe, certificate expiry, resources, outbox backlog, event archive job | NFR-SSO-01, 09 | T-109 |
-| GeoIP database download, licence and monthly update | LH-007 | — |
+| GeoIP database download, licence and monthly update; MaxMind DB City format, path set with `--spi-events-listener--lockhead-events--geoip-database` | LH-007 | — |
 | Off-site target for the 5-year event archive | FR-SSO-12.07 | — |
 | Keycloak security patch cadence: merge upstream fixes within 7 or 30 days | SEC-SSO-09 | — |
 
