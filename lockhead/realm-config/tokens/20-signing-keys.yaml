@@ -38,3 +38,17 @@ components:
         publishBeforeActivationHours: ["24"]
         retainAfterRotationHours: ["24"]
         created: ["0"]
+    - name: hmac-generated-hs512
+      providerId: hmac-generated
+      config:
+        priority: ["100"]
+        algorithm: ["HS512"]
+    - name: aes-generated
+      providerId: aes-generated
+      config:
+        priority: ["100"]
+    - name: rsa-enc-generated
+      providerId: rsa-enc-generated
+      config:
+        priority: ["100"]
+        algorithm: ["RSA-OAEP"]

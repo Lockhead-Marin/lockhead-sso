@@ -52,11 +52,12 @@ webAuthnPolicyPasswordlessRpId: $(env:LOCKHEAD_WEBAUTHN_RP_ID)
 webAuthnPolicyPasswordlessUserVerificationRequirement: required
 webAuthnPolicyPasswordlessResidentKey: preferred
 
-# Security headers (SEC-SSO-02).
+# Security headers (SEC-SSO-02). `frame-ancestors 'self'` and `SAMEORIGIN` are required so
+# the Admin Console and Account Console same-origin OIDC session iframes (`3p-cookies`, `login-status-iframe`) work.
 browserSecurityHeaders:
-  contentSecurityPolicy: "frame-src 'self'; frame-ancestors 'none'; object-src 'none';"
+  contentSecurityPolicy: "frame-src 'self'; frame-ancestors 'self'; object-src 'none';"
   contentSecurityPolicyReportOnly: ""
-  xFrameOptions: DENY
+  xFrameOptions: SAMEORIGIN
   strictTransportSecurity: max-age=31536000; includeSubDomains
   xContentTypeOptions: nosniff
   xRobotsTag: none
