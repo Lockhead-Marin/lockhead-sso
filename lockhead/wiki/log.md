@@ -20,3 +20,5 @@ Newest entry last.
 ## [2026-12-06] update | LH-003: recorded how the admin console detects Lockhead access (admin signed in to the managed realm, `lockhead`-prefixed provider id), the `lockhead.` message key prefix, and that `km` is not yet an admin theme locale
 
 ## [2026-12-07] update | Added progress.md (per-card checklist ticked by the implementing session in its own PR) and the project Stop hook `.claude/hooks/progress-reminder.sh` that reminds code branches to tick it
+
+## [2026-12-07] update | LH-008: `consultant` account type in `data-model.md` and the realm user profile, lifecycle state and realm attributes, F06 implementation notes (workflows evaluated and not used, activation email fallback until LH-004), new OI-23 (admin-events search rejects Lockhead resource types)

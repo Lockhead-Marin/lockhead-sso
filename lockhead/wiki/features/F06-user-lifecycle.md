@@ -46,6 +46,17 @@ SSO-LU-05 (activation), LU-07 (user admin), LU-09 (deactivation, now admin-initi
 * Screens: `js/apps/admin-ui` (LH-024, LH-029, LH-030).
 * SCIM: built-in `scim/` evaluation (LH-041).
 
+## Implementation notes (LH-008)
+
+* Admin API `lockhead-lifecycle`: create (`iam.admin`), rehire (`iam.admin`, reason required), user list and stat counts (`iam.admin`, `iam.helpdesk`, `iam.auditor`), CSV export (`iam.admin`, `iam.auditor`, logged as an admin event); refusals are Problem Details naming the field.
+* Built-in workflows (A01) were evaluated and not used: they cannot trigger on a date held in a user attribute, and their notify step mails the user, not the sponsor; a cluster-aware scheduled task runs the expiry, reminder, sponsor and archive rules every 5 minutes (SPI option `job-interval`).
+* Locking a contractor whose sponsor is gone uses the admin-lock attributes (`data-model.md`), so the account shows as admin-locked and is not archived until an admin resolves it.
+* Accounts disabled outside the lifecycle (admin console, permanent brute-force lockout) start their 90 days when the job first sees them.
+* An `adm-` account has no email of its own; its activation link goes to the owner's address.
+* Until LH-004 ships the `lockhead-activation` and `lockhead-sponsor-reminder` templates, activation falls back to the built-in "update your account" email with the same 72 h link, and sponsor reminders are retried but not sent.
+* Users cannot change managed attributes through the account API: the user profile (LH-002) makes them admin-editable only; checked against a running server.
+* Not done here: last-login column and `user.updated` events (need LH-007 and LH-039); admin events with Lockhead resource types cannot be filtered by type in the built-in admin-events API (OI-23).
+
 ## Related
 
 `screens/user-admin.md`, `data-model.md`, `features/F07-groups-org.md`.
