@@ -13,4 +13,12 @@ Newest entry last.
 
 ## [2026-12-06] update | Added card LH-044 (`lockhead-phr` check in `lockhead/common`, wave 2) for OI-21; `modules.md` lets LH-044 edit `lockhead/common`
 
+## [2026-12-06] update | LH-002: A06 import mechanism (keycloak-config-cli), OI-22 PKCE error redirect vs error page, LH-002 acceptance wording, development host and realm, refresh token limits follow the SSO session
+
+## [2026-12-06] update | OI-22 closed as LH-D08 (keep Keycloak's OAuth error redirect to the exact registered URI, no core change); README index line for LH-044
+
+## [2026-12-06] update | LH-003: recorded how the admin console detects Lockhead access (admin signed in to the managed realm, `lockhead`-prefixed provider id), the `lockhead.` message key prefix, and that `km` is not yet an admin theme locale
+
 ## [2026-12-06] update | LH-011: realm opt-in settings for back-channel logout retry, refresh-reuse revocation and the `lockhead-session-revocation` listener in `features/F05-sessions-global-logout.md`; OI-18 notes in-memory retries; refresh-reuse event details in `tokens-api-events.md`
+
+## [2026-12-07] update | Added progress.md (per-card checklist ticked by the implementing session in its own PR) and the project Stop hook `.claude/hooks/progress-reminder.sh` that reminds code branches to tick it
