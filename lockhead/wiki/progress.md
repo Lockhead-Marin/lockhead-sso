@@ -24,7 +24,7 @@ How to update:
 |---|---|---|---|---|
 | [x] | [LH-004](tasks/LH-004.md) | Login and email theme skeleton | Done | |
 | [ ] | [LH-005](tasks/LH-005.md) | Group- and ACR-conditional MFA flow | Not started | |
-| [ ] | [LH-006](tasks/LH-006.md) | Password policy extensions | Not started | |
+| [x] | [LH-006](tasks/LH-006.md) | Password policy extensions | Done | |
 | [ ] | [LH-007](tasks/LH-007.md) | `lockhead-events` storage and query API | Not started | |
 | [ ] | [LH-008](tasks/LH-008.md) | Account lifecycle model, manual accounts, expiry | Not started | |
 | [ ] | [LH-009](tasks/LH-009.md) | Two-person approval framework | Not started | |
