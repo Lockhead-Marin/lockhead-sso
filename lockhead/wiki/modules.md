@@ -28,7 +28,7 @@ Cards in the same wave never share a directory; see [backlog.md](backlog.md) for
 | `lockhead/idp` | LH-036 |
 | `lockhead/outbox` | LH-039 |
 | `lockhead/keys` | LH-040 |
-| `lockhead/tests` | LH-012, LH-042 (`e2e/`), LH-043 (`load/`) |
+| `lockhead/tests` | LH-012, LH-042 (`e2e/`), LH-043 (`load/`); integration tests of server modules, one package per module (LH-005 first) |
 | `services/` (**core change**) | LH-011, LH-026 |
 | `js/apps/admin-ui` shared routes and nav (**core change**) | LH-003 |
 | `js/apps/admin-ui/src/lockhead/<area>` | LH-024 `users`, LH-025 `groups`, LH-029 `user-detail`, LH-030 `offboarding`, LH-031 `clients`, LH-032 `service-accounts`, LH-033 `policy`, LH-034 `events`, LH-036 `idp` |

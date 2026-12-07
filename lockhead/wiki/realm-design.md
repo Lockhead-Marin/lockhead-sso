@@ -40,15 +40,26 @@ Configuration is kept as code in `lockhead/realm-config` (A06).
 | `lockhead-mfa` | Password plus TOTP or email OTP. |
 | `lockhead-phr` | Passkey or FIDO2 security key (phishing-resistant). |
 
-ACR values map to Keycloak Levels of Authentication and drive step-up (§3.3).
+ACR values map to Keycloak Levels of Authentication 1, 2, 3 through the realm attribute `acr.loa.map` and drive step-up (§3.3).
+Every browser login is raised to at least `lockhead-mfa`, so a client sending no `acr_values` (or `lockhead-pwd`) still gets a second factor.
+The `acr` claim is the highest requested value the login reached; without `acr_values` it is the highest level reached.
 
 ## Browser flow `browser-lockhead`
 
-1. SSO cookie.
-2. Username and password form.
-3. Conditional on group or requested ACR: members of `/func/passkey-required`, or clients requesting `lockhead-phr`, get WebAuthn passwordless only; everyone else may use TOTP, WebAuthn or email OTP (email OTP only as an extra method).
-4. Required action `lockhead-select-mfa` if the user has no qualifying method.
-5. Required action `lockhead-recovery-codes` after the first enrolment.
+Configured in `lockhead/realm-config/flows` (LH-005); the conditions and the "require ACR" step are Lockhead providers in `lockhead/authenticators`.
+
+1. SSO cookie; if the session level is below the requested one, login continues at the missing level only (step-up).
+2. Username and password (level 1, `amr` `pwd`).
+3. Raise the requested level to `lockhead-mfa`; for members of `/func/passkey-required` raise it to `lockhead-phr`.
+4. Level 2, only when `lockhead-phr` is neither requested nor required: TOTP (`otp`), security key or passkey (`hwk`).
+5. Level 3 when `lockhead-phr` is requested or required: passkey or security key only (`hwk`).
+6. Required action `lockhead-select-mfa` if the user has no qualifying method (LH-015).
+7. Required action `lockhead-recovery-codes` after the first enrolment (LH-015).
+
+TOTP and email OTP are refused for level 3 because their executions are not in the branch that runs: "Try another way" and a submitted execution id can only reach executions of that branch.
+Email OTP joins the level 2 branch with its authenticator (LH-015); `swk` is not issued (OI-23).
+After an external IdP login the flow `lockhead-post-broker` repeats steps 3 to 5; every identity provider must set it as its post-broker login flow (LH-036).
+A session created before a user joined `/func/passkey-required` is still accepted by SSO for `lockhead-mfa` clients until it ends.
 
 The SRS step 2 branch for `legacy-crm` is dropped (LH-D03).
 

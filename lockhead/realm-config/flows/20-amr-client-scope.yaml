@@ -1,0 +1,24 @@
+# LH-005 AMR claim (FR-SSO-02.09): values come from the browser-lockhead executions (10-browser-lockhead.yaml).
+# Owns: clientScopes, defaultDefaultClientScopes. Hand-over: LH-013 owns tokens/ and takes over both keys,
+# moving the lockhead-amr scope (or its mapper) into its client scope file and deleting this file.
+realm: $(env:LOCKHEAD_REALM:-lockhead)
+
+clientScopes:
+  - name: lockhead-amr
+    description: Authentication method references (pwd, otp, hwk) in ID and access tokens
+    protocol: openid-connect
+    attributes:
+      include.in.token.scope: "false"
+      display.on.consent.screen: "false"
+    protocolMappers:
+      - name: amr
+        protocol: openid-connect
+        protocolMapper: oidc-amr-mapper
+        consentRequired: false
+        config:
+          id.token.claim: "true"
+          access.token.claim: "true"
+          introspection.token.claim: "true"
+
+# Keycloak's defaults plus lockhead-amr, given to every client created afterwards.
+defaultDefaultClientScopes: [profile, email, roles, web-origins, acr, basic, lockhead-amr]
