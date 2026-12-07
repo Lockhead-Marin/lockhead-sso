@@ -114,8 +114,9 @@ export const PageNav = () => {
     <PageSidebar className="keycloak__page_nav__nav">
       <PageSidebarBody>
         <Nav onSelect={(_event, item) => onSelect(item as SelectedItem)}>
+          {/* Lockhead: Liquid Glass hook class for the realm title in the sidebar */}
           <h2
-            className="pf-v5-c-nav__section-title"
+            className="pf-v5-c-nav__section-title lh-realm-title"
             style={{ wordWrap: "break-word" }}
           >
             <span data-testid="currentRealm">
@@ -128,6 +129,8 @@ export const PageNav = () => {
               <LeftNav title={t("manageRealms")} path="/realms" />
             </NavGroup>
           )}
+          {/* Lockhead: Identity, Applications and Security groups */}
+          <LockheadNav />
           {showManage && (
             <NavGroup aria-label={t("manage")} title={t("manage")}>
               {isFeatureEnabled(Feature.Organizations) &&
@@ -166,8 +169,6 @@ export const PageNav = () => {
                 ))}
             </NavGroup>
           )}
-          {/* Lockhead: Identity, Applications and Security groups */}
-          <LockheadNav />
         </Nav>
       </PageSidebarBody>
     </PageSidebar>

@@ -9,9 +9,14 @@ type ScrollPanelProps = HTMLProps<HTMLFormElement> & {
 };
 
 export const ScrollPanel = (props: ScrollPanelProps) => {
-  const { title, children, scrollId, ...rest } = props;
+  const { title, children, scrollId, className, ...rest } = props;
   return (
-    <section {...rest} style={{ marginTop: "var(--pf-v5-global--spacer--lg)" }}>
+    // Lockhead: card classes for the frosted scroll panel and merged margin style
+    <section
+      {...rest}
+      className={`pf-v5-c-card lh-scroll-panel ${className || ""}`.trim()}
+      style={{ marginTop: "var(--pf-v5-global--spacer--lg)", ...rest.style }}
+    >
       <>
         <FormTitle id={scrollId} title={title} />
         {children}

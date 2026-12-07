@@ -82,20 +82,20 @@ export const RoutableTabs = ({
     .sort((a, b) => a.length - b.length)
     .pop();
 
+  // Lockhead: Liquid Glass pill tabs; drop box styling and add the hook class
+  const { className, ...restProps } = otherProps;
+
   return (
     <Tabs
       activeKey={
         exactMatch ?? nearestMatch ?? defaultLocation?.pathname ?? pathname
       }
       component={TabsComponent.nav}
-      inset={{
-        default: "insetNone",
-        xl: "insetLg",
-        "2xl": "inset2xl",
-      }}
+      className={`lh-routable-tabs ${className || ""}`.trim()}
       unmountOnExit
       mountOnEnter
-      {...otherProps}
+      {...restProps}
+      isBox={false}
     >
       {children as any}
       {isFeatureEnabled(Feature.DeclarativeUI) &&

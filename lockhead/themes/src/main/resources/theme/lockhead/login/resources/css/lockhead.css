@@ -260,6 +260,20 @@ body#keycloak-bg {
     overflow-wrap: anywhere;
 }
 
+.lockhead-aside__brand-name .kc-logo-text,
+.lockhead-brand__title .kc-logo-text {
+    background-image: none !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    display: inline !important;
+}
+
+.lockhead-aside__brand-name .kc-logo-text span,
+.lockhead-brand__title .kc-logo-text span {
+    display: inline !important;
+}
+
 .lockhead-aside__title {
     font-size: clamp(1.3rem, 2vw, 1.5rem);
     font-weight: 800;
@@ -528,7 +542,10 @@ body#keycloak-bg {
 }
 
 .pf-v6-c-form-control {
-    border-radius: 12px;
+    border-radius: 9999px;
+    outline: none !important;
+    border: 0 !important;
+    background: transparent !important;
 }
 
 .pf-v6-c-form-control::before,
@@ -542,7 +559,7 @@ body#keycloak-bg {
 }
 
 .pf-v6-c-input-group .pf-v6-c-button {
-    border-radius: 12px !important;
+    border-radius: 9999px !important;
     min-height: 2.75rem;
     align-self: stretch;
 }
@@ -550,9 +567,9 @@ body#keycloak-bg {
 .pf-v6-c-form-control input,
 .pf-v6-c-form-control textarea,
 .pf-v6-c-form-control select {
-    border-radius: 12px !important;
+    border-radius: 9999px !important;
     min-height: 2.75rem;
-    padding: 0.5rem 0.875rem;
+    padding: 0.5rem 1.125rem;
     font-size: 0.9375rem;
     color: #0f172a;
     background: var(--lockhead-input-bg);
@@ -563,6 +580,10 @@ body#keycloak-bg {
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     min-width: 0;
+}
+
+.pf-v6-c-form-control textarea {
+    border-radius: 18px !important;
 }
 
 .pf-v6-theme-dark .pf-v6-c-form-control input,
@@ -867,6 +888,12 @@ textarea:focus-visible,
 [tabindex]:focus-visible {
     outline: 3px solid var(--lockhead-focus-ring) !important;
     outline-offset: 2px !important;
+}
+
+.pf-v6-c-form-control input:focus-visible,
+.pf-v6-c-form-control select:focus-visible,
+.pf-v6-c-form-control textarea:focus-visible {
+    outline: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

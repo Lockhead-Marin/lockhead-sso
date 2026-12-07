@@ -78,6 +78,9 @@ type CellRendererProps = {
   index?: number;
   actions?: IActions;
   actionResolver?: IActionsResolver;
+  // Lockhead: column metadata for data labels on stacked mobile table rows
+  columns?: Field<any>[];
+  t?: (key: string) => string;
 };
 
 const isRow = (c: ReactNode | IRowCell): c is IRowCell =>
@@ -88,13 +91,23 @@ const CellRenderer = ({
   index,
   actions,
   actionResolver,
+  columns,
+  t,
 }: CellRendererProps) => {
   const items = actions || actionResolver?.(row, {});
   return (
     <>
-      {row.cells!.map((c, i) => (
-        <Td key={`cell-${i}`}>{(isRow(c) ? c.title : c) as ReactNode}</Td>
-      ))}
+      {row.cells!.map((c, i) => {
+        // Lockhead: set data-label so mobile grid rows keep their column names
+        const col = columns?.[i];
+        const labelKey = col ? col.displayKey || col.name : undefined;
+        const dataLabel = labelKey ? (t ? t(labelKey) : labelKey) : undefined;
+        return (
+          <Td key={`cell-${i}`} dataLabel={dataLabel}>
+            {(isRow(c) ? c.title : c) as ReactNode}
+          </Td>
+        );
+      })}
       {items && items.length > 0 && !row.disableActions && (
         <Td isActionCell>
           <ActionsColumn items={items} extraData={{ rowIndex: index }} />
@@ -203,7 +216,9 @@ function DataTable<T>({
   };
 
   return (
+    // Lockhead: Liquid Glass hook class for the frosted data table
     <Table
+      className="lh-data-table"
       {...props}
       variant={isNotCompact ? undefined : TableVariant.compact}
       aria-label={t(ariaLabelKey)}
@@ -264,6 +279,9 @@ function DataTable<T>({
                 index={index}
                 actions={actions}
                 actionResolver={actionResolver}
+                // Lockhead: pass column metadata for stacking data labels
+                columns={columns}
+                t={t}
               />
             </Tr>
           ))}
@@ -295,6 +313,9 @@ function DataTable<T>({
                   index={index}
                   actions={actions}
                   actionResolver={actionResolver}
+                  // Lockhead: pass column metadata for stacking data labels
+                  columns={columns}
+                  t={t}
                 />
               </Tr>
             ) : (

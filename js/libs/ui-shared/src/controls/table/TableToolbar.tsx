@@ -1,5 +1,4 @@
 import {
-  Divider,
   InputGroup,
   SearchInput,
   Toolbar,
@@ -43,17 +42,22 @@ export const TableToolbar = ({
     }
   };
 
+  // Lockhead: Liquid Glass table card wraps toolbar, body and footer; divider dropped
   return (
-    <>
-      <Toolbar data-testid="table-toolbar">
+    <div className="pf-v5-c-card lh-table-card">
+      <Toolbar data-testid="table-toolbar" className="lh-table-card__toolbar">
         <ToolbarContent>
           {inputGroupName && (
-            <ToolbarItem>
-              <InputGroup data-testid={inputGroupName}>
+            <ToolbarItem className="lh-table-card__search-item">
+              <InputGroup
+                data-testid={inputGroupName}
+                className="lh-search-input-group"
+              >
                 {searchTypeComponent}
                 {inputGroupPlaceholder && (
                   <SearchInput
                     data-testid="table-search-input"
+                    className="lh-search-pill"
                     placeholder={inputGroupPlaceholder}
                     aria-label={t("search")}
                     value={searchValue}
@@ -72,13 +76,16 @@ export const TableToolbar = ({
         </ToolbarContent>
       </Toolbar>
       {subToolbar && (
-        <Toolbar>
+        <Toolbar className="lh-table-card__subtoolbar">
           <ToolbarContent>{subToolbar}</ToolbarContent>
         </Toolbar>
       )}
-      <Divider />
-      {children}
-      <Toolbar>{toolbarItemFooter}</Toolbar>
-    </>
+      <div className="lh-table-card__body">{children}</div>
+      {toolbarItemFooter && (
+        <Toolbar className="lh-table-card__footer">
+          <ToolbarContent>{toolbarItemFooter}</ToolbarContent>
+        </Toolbar>
+      )}
+    </div>
   );
 };

@@ -124,8 +124,12 @@ export const FormAccess = ({
 
   return (
     <>
+      {/* Lockhead: Liquid Glass hook class for the frosted form card */}
       {!unWrap && (
-        <Form {...rest} className={"keycloak__form " + (rest.className || "")}>
+        <Form
+          {...rest}
+          className={`keycloak__form lh-form-card ${rest.className || ""}`.trim()}
+        >
           {recursiveCloneChildren(children, isDisabled ? { isDisabled } : {})}
         </Form>
       )}

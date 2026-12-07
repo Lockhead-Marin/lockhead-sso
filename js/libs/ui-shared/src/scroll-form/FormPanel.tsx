@@ -17,7 +17,8 @@ export const FormPanel = ({
   const id = useId();
 
   return (
-    <Card id={id} className={className} isFlat>
+    // Lockhead: Liquid Glass hook class for the frosted form panel
+    <Card id={id} className={`lh-form-panel ${className || ""}`.trim()}>
       <CardHeader className="kc-form-panel__header">
         <CardTitle tabIndex={0}>
           <FormTitle id={scrollId} title={title} />

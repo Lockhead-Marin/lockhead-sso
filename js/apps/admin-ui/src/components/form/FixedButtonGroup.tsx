@@ -26,7 +26,8 @@ export const FixedButtonsGroup = ({
 }: FixedButtonGroupProps) => {
   const { t } = useTranslation();
   return (
-    <ActionGroup className={style.buttonGroup} {...rest}>
+    // Lockhead: Liquid Glass hook class for the frosted action bar
+    <ActionGroup className={`${style.buttonGroup} lh-form-actions`} {...rest}>
       {(save || isSubmit) && (
         <Button
           isDisabled={isDisabled}
