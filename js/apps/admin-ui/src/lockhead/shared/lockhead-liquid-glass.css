@@ -49,6 +49,10 @@
 
 :root:not(.pf-v5-theme-dark) .pf-v5-c-masthead {
   --pf-v5-c-masthead--BackgroundColor: var(--lh-glass-bg);
+  --pf-v5-c-menu-toggle--Color: var(--lh-ink);
+  --pf-v5-c-menu-toggle--hover--Color: var(--lh-ink);
+  --pf-v5-c-menu-toggle--m-plain--Color: var(--lh-ink);
+  --pf-v5-c-menu-toggle--m-plain--hover--Color: var(--lh-ink);
   background: var(--lh-glass-bg);
   -webkit-backdrop-filter: var(--lh-glass-blur);
   backdrop-filter: var(--lh-glass-blur);
@@ -60,9 +64,18 @@
 :root:not(.pf-v5-theme-dark) .pf-v5-c-masthead .pf-v5-c-dropdown__toggle,
 :root:not(.pf-v5-theme-dark) .pf-v5-c-masthead .pf-v5-c-dropdown__toggle-icon,
 :root:not(.pf-v5-theme-dark) .pf-v5-c-masthead .pf-v5-c-dropdown__toggle-text,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-masthead .pf-v5-c-menu-toggle,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-masthead .pf-v5-c-menu-toggle.pf-m-plain,
 :root:not(.pf-v5-theme-dark) .pf-v5-c-masthead .pf-v5-c-toolbar__item,
 :root:not(.pf-v5-theme-dark) .pf-v5-c-masthead .pf-v5-c-masthead__toggle {
   color: var(--lh-ink);
+}
+
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-masthead
+  .pf-v5-c-menu-toggle:not(.pf-m-plain) {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: var(--lh-glass-radius-pill);
 }
 
 :root:not(.pf-v5-theme-dark) .pf-v5-c-page__sidebar {
@@ -75,6 +88,17 @@
 
 :root:not(.pf-v5-theme-dark) .keycloak__page_nav__nav {
   --pf-v5-c-page__sidebar--BackgroundColor: rgba(255, 255, 255, 0.8);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-page__sidebar .pf-v5-c-nav {
+  --pf-v5-c-nav__link--Color: var(--lh-ink);
+  --pf-v5-c-nav__link--hover--Color: var(--lh-ink);
+  --pf-v5-c-nav__link--m-current--Color: var(--lh-crimson);
+  --pf-v5-c-nav__section-title--Color: var(--lh-ink-soft);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-page__sidebar .pf-v5-c-nav__link {
+  color: var(--lh-ink);
 }
 
 :root:not(.pf-v5-theme-dark) .pf-v5-c-nav__section-title {
