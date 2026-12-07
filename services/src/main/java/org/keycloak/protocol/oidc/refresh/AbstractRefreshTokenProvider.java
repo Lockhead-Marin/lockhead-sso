@@ -23,6 +23,7 @@ import org.keycloak.common.util.Retry;
 import org.keycloak.common.util.SecretGenerator;
 import org.keycloak.events.Details;
 import org.keycloak.events.EventBuilder;
+import org.keycloak.lockhead.session.LockheadSessionRevocation;
 import org.keycloak.models.AbstractKeycloakTransaction;
 import org.keycloak.models.AuthenticatedClientSessionModel;
 import org.keycloak.models.ClientModel;
@@ -146,7 +147,13 @@ public abstract class AbstractRefreshTokenProvider implements RefreshTokenProvid
             throw new OAuthErrorException(OAuthErrorException.INVALID_GRANT, "Invalid refresh token. Token client and authorized client don't match");
         }
 
-        validateTokenReuseForRefresh(session, realm, oldRefreshToken, validation, tokenManager);
+        try {
+            validateTokenReuseForRefresh(session, realm, oldRefreshToken, validation, tokenManager);
+        } catch (OAuthErrorException oee) {
+            // Lockhead: LH-011 FR-SSO-05.03 flag refresh-token reuse as a high-severity event
+            LockheadSessionRevocation.markRefreshTokenReuse(realm, event, validation.userSession.getUser());
+            throw oee;
+        }
 
         event.user(validation.userSession.getUser());
 
@@ -308,6 +315,12 @@ public abstract class AbstractRefreshTokenProvider implements RefreshTokenProvid
                 if (logger.isDebugEnabled()) {
                     logger.debugf("Failed validation of refresh token %s due it was used before. Realm: %s, client: %s, user: %s, user session: %s. Will detach client session from user session",
                             refreshToken.getId(), realm.getName(), clientSession.getClient().getClientId(), clientSession.getUserSession().getUser().getUsername(), clientSession.getUserSession().getId());
+                }
+                // Lockhead: LH-011 FR-SSO-05.03 with the realm opt-in, reuse ends the whole user session and
+                // notifies every client through back-channel logout, instead of detaching only this client session
+                if (LockheadSessionRevocation.isRefreshTokenReuseRevokesSession(realm)) {
+                    LockheadSessionRevocation.revokeUserSessionAfterRollback(session, clientSession.getUserSession());
+                    throw oee;
                 }
                 // Detach must persist even when the error response rolls back the main tx.
                 KeycloakModelUtils.enlistAfterRollback(session, ctx -> {

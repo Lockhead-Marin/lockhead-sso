@@ -19,6 +19,8 @@ Newest entry last.
 
 ## [2026-12-06] update | LH-003: recorded how the admin console detects Lockhead access (admin signed in to the managed realm, `lockhead`-prefixed provider id), the `lockhead.` message key prefix, and that `km` is not yet an admin theme locale
 
+## [2026-12-06] update | LH-011: realm opt-in settings for back-channel logout retry, refresh-reuse revocation and the `lockhead-session-revocation` listener in `features/F05-sessions-global-logout.md`; OI-18 notes in-memory retries; refresh-reuse event details in `tokens-api-events.md`
+
 ## [2026-12-07] update | Added progress.md (per-card checklist ticked by the implementing session in its own PR) and the project Stop hook `.claude/hooks/progress-reminder.sh` that reminds code branches to tick it
 
 ## [2026-12-07] update | LH-004: `lockhead` login theme (`keycloak.v3` parent, two-column layout, env brand tokens, `vi`/`en`/`km` bundles, parameter-preserving language switcher) and email theme with all 13 templates in `lockhead/themes`; ticked LH-004 in progress.md

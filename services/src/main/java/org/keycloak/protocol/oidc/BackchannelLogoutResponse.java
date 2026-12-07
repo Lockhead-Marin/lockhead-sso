@@ -28,6 +28,16 @@ public class BackchannelLogoutResponse {
     public static class DownStreamBackchannelLogoutResponse {
         protected boolean withBackchannelLogoutUrl;
         protected Integer responseCode;
+        // Lockhead: LH-011 FR-SSO-05.07 which client the response belongs to, for the list of acknowledged apps
+        protected String clientId;
+
+        public String getClientId() {
+            return clientId;
+        }
+
+        public void setClientId(String clientId) {
+            this.clientId = clientId;
+        }
 
         public boolean isWithBackchannelLogoutUrl() {
             return withBackchannelLogoutUrl;

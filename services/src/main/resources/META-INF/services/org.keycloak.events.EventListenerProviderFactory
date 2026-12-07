@@ -18,3 +18,5 @@
 org.keycloak.events.email.EmailEventListenerProviderFactory
 org.keycloak.events.log.JBossLoggingEventListenerProviderFactory
 org.keycloak.models.workflow.WorkflowsEventListenerFactory
+# Lockhead: LH-011 session revocation on lock, disable and credential change
+org.keycloak.lockhead.session.LockheadSessionRevocationEventListenerProviderFactory

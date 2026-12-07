@@ -37,6 +37,7 @@ import org.keycloak.common.util.MultivaluedHashMap;
 import org.keycloak.common.util.Time;
 import org.keycloak.connections.httpclient.HttpClientProvider;
 import org.keycloak.constants.AdapterConstants;
+import org.keycloak.lockhead.session.LockheadBackchannelLogoutRetry;
 import org.keycloak.models.AuthenticatedClientSessionModel;
 import org.keycloak.models.ClientModel;
 import org.keycloak.models.KeycloakSession;
@@ -229,10 +230,11 @@ public class ResourceAdminManager {
 
         HttpPost post = null;
         ClientModel previousClient = session.getContext().getClient();
+        LogoutToken logoutToken = null; // Lockhead: LH-011 kept outside the try for the retry on IOException
         try {
             session.getContext().setClient(resource);
 
-            LogoutToken logoutToken = session.tokens().initLogoutToken(resource, user, clientSessionModel);
+            logoutToken = session.tokens().initLogoutToken(resource, user, clientSessionModel);
             String token = session.tokens().encode(logoutToken);
             if (logger.isDebugEnabled()) {
                 logger.debugf("Sending backchannel-logout request to client. " +
@@ -257,6 +259,10 @@ public class ResourceAdminManager {
                     logger.debugf("Received response for backchannel-logout from client. " +
                                   "clientId='%s' clientSessionId='%s' backchannelLogoutUrl='%s' status=%s success=%s",
                             resource.getClientId(), clientSessionModel.getId(), managementUrl, status, success);
+                    if (!success) {
+                        // Lockhead: LH-011 FR-SSO-05.02 retry a failed back-channel logout when the realm enables it
+                        LockheadBackchannelLogoutRetry.scheduleIfEnabled(session, resource, managementUrl, logoutToken);
+                    }
                     return Response.status(status).build();
                 } finally {
                     EntityUtils.consumeQuietly(response.getEntity());
@@ -264,6 +270,8 @@ public class ResourceAdminManager {
             }
         } catch (IOException e) {
             ServicesLogger.LOGGER.logoutFailed(e, resource.getClientId());
+            // Lockhead: LH-011 FR-SSO-05.02 retry a failed back-channel logout when the realm enables it
+            LockheadBackchannelLogoutRetry.scheduleIfEnabled(session, resource, managementUrl, logoutToken);
             return Response.serverError().build();
         } finally {
             session.getContext().setClient(previousClient);

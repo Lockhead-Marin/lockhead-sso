@@ -76,6 +76,7 @@ import org.keycloak.events.EventType;
 import org.keycloak.forms.login.LoginFormsProvider;
 import org.keycloak.http.HttpRequest;
 import org.keycloak.jose.jws.crypto.HashUtils;
+import org.keycloak.lockhead.session.LockheadSessionRevocation;
 import org.keycloak.models.AuthenticatedClientSessionModel;
 import org.keycloak.models.ClientModel;
 import org.keycloak.models.ClientScopeModel;
@@ -528,6 +529,8 @@ public class AuthenticationManager {
             BackchannelLogoutResponse.DownStreamBackchannelLogoutResponse downStreamBackchannelLogoutResponse =
                     new BackchannelLogoutResponse.DownStreamBackchannelLogoutResponse();
             downStreamBackchannelLogoutResponse.setWithBackchannelLogoutUrl(backchannelLogoutUrl != null);
+            // Lockhead: LH-011 FR-SSO-05.07
+            downStreamBackchannelLogoutResponse.setClientId(clientSession.getClient().getClientId());
 
             if (clientSessionLogoutResponse != null) {
                 downStreamBackchannelLogoutResponse.setResponseCode(clientSessionLogoutResponse.getStatus());
@@ -646,6 +649,11 @@ public class AuthenticationManager {
             Response clientSessionLogout = protocol.backchannelLogout(userSession, clientSession);
 
             setClientLogoutAction(logoutAuthSession, client.getId(), AuthenticationSessionModel.Action.LOGGED_OUT);
+
+            // Lockhead: LH-011 FR-SSO-05.07 record the clients that acknowledged back-channel logout
+            if (clientSessionLogout != null && LockheadSessionRevocation.isAcknowledged(clientSessionLogout.getStatus())) {
+                LockheadSessionRevocation.recordAcknowledgedClient(logoutAuthSession, client.getClientId());
+            }
 
             return clientSessionLogout;
         } catch (Exception ex) {
