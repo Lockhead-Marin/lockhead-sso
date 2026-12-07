@@ -32,7 +32,7 @@ How to update:
 | [ ] | [LH-011](tasks/LH-011.md) | Session revocation and back-channel logout (core) | Not started | |
 | [ ] | [LH-012](tasks/LH-012.md) | Test harness and sample OIDC apps | Not started | |
 | [ ] | [LH-013](tasks/LH-013.md) | Token claims, client scopes, signing keys | Not started | |
-| [ ] | [LH-014](tasks/LH-014.md) | Groups: org tree, functional groups, rules | Not started | |
+| [x] | [LH-014](tasks/LH-014.md) | Groups: org tree, functional groups, rules | Done | |
 
 ## Wave 2
 
