@@ -1,0 +1,40 @@
+# LH-013 token signing keys and rotation metadata (FR-SSO-13.01, FR-SSO-13.02, FR-SSO-13.03, OI-08).
+# Owns: defaultSignatureAlgorithm, components (org.keycloak.keys.KeyProvider).
+# Also sets key-rotation realm attributes (attributes is merged across files; see ../README.md).
+realm: $(env:LOCKHEAD_REALM:-lockhead)
+defaultSignatureAlgorithm: ES256
+
+# Rotation schedule metadata prepared for LH-040 (FR-SSO-13.03):
+# rotate every 90 days, publish passive key 24 h before activation, retain old key 24 h after.
+attributes:
+  lockhead.keys.rotationIntervalDays: "90"
+  lockhead.keys.publishBeforeActivationHours: "24"
+  lockhead.keys.retainAfterRotationHours: "24"
+
+components:
+  org.keycloak.keys.KeyProvider:
+    - name: lockhead-es256
+      providerId: ecdsa-generated
+      config:
+        priority: ["200"]
+        enabled: ["true"]
+        active: ["true"]
+        ecdsaEllipticCurveKey: ["P-256"]
+        ecGenerateCertificate: ["false"]
+        algorithm: ["ES256"]
+        rotationIntervalDays: ["90"]
+        publishBeforeActivationHours: ["24"]
+        retainAfterRotationHours: ["24"]
+        created: ["0"]
+    - name: rsa-generated
+      providerId: rsa-generated
+      config:
+        priority: ["100"]
+        enabled: ["true"]
+        active: ["true"]
+        keySize: ["2048"]
+        algorithm: ["RS256"]
+        rotationIntervalDays: ["90"]
+        publishBeforeActivationHours: ["24"]
+        retainAfterRotationHours: ["24"]
+        created: ["0"]
