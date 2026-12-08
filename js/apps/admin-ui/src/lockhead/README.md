@@ -59,8 +59,11 @@ Reuse the console's existing components (`KeycloakDataTable`, `ViewHeader`, tool
 
 ## Theme
 
-The Liquid Glass look lives in `shared/lockhead-liquid-glass.css`, which styles PatternFly CSS custom properties and component classes (`pf-v5-*`) only; `src/index.css` imports it.
-Every console screen and every Lockhead section inherits it — style with PatternFly classes and the `lh-*` helpers there, never by replacing components with raw markup.
+The Liquid Glass look lives in `shared/lockhead-liquid-glass.css`; `src/index.css` imports it.
+It themes each PatternFly component by setting that component's own `--pf-v5-c-*` variables on its root class, with colours from the `--lh-*` tokens at the top of the file.
+The card look sits only on top-level page sections (`.pf-v5-c-page__main > .pf-v5-c-page__main-section`), so tables and forms inside modals and wizards never get a second card.
+Do not add hook classes to Keycloak components or select their inner elements (`pf-v5-c-*__*`); if PatternFly has no variable for something, add a commented exception to the list at the top of the stylesheet.
+Every console screen and every Lockhead section inherits it; never replace components with raw markup.
 `StatCardRow` adds the `lh-stat-card` classes for the KPI tones.
 
 ## Messages

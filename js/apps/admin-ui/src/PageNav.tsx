@@ -114,9 +114,8 @@ export const PageNav = () => {
     <PageSidebar className="keycloak__page_nav__nav">
       <PageSidebarBody>
         <Nav onSelect={(_event, item) => onSelect(item as SelectedItem)}>
-          {/* Lockhead: Liquid Glass hook class for the realm title in the sidebar */}
           <h2
-            className="pf-v5-c-nav__section-title lh-realm-title"
+            className="pf-v5-c-nav__section-title"
             style={{ wordWrap: "break-word" }}
           >
             <span data-testid="currentRealm">

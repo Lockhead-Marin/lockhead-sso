@@ -68,8 +68,7 @@ export const ViewHeader = ({
   lowerButton,
   isEnabled = true,
   onToggle,
-  // Lockhead: the Liquid Glass header draws its own separation, so no divider by default
-  divider = false,
+  divider = true,
   helpTextKey,
   isReadOnly = false,
   actionDropdownTitle = "action",
@@ -92,15 +91,14 @@ export const ViewHeader = ({
 
   return (
     <>
-      {/* Lockhead: Liquid Glass hook classes for the frosted page header */}
-      <PageSection variant="light" className="lh-view-header">
+      <PageSection variant="light">
         <Level hasGutter>
           <LevelItem>
             <Level>
               <LevelItem>
                 <TextContent className="pf-v5-u-mr-sm">
                   <Text
-                    className={`lh-view-header__title ${className || ""}`.trim()}
+                    className={className}
                     component="h1"
                     data-testid="view-header"
                   >
@@ -129,8 +127,7 @@ export const ViewHeader = ({
             </Level>
           </LevelItem>
           <LevelItem>
-            {/* Lockhead: Liquid Glass toolbar hook class */}
-            <Toolbar className="lh-view-header__toolbar pf-v5-u-p-0">
+            <Toolbar className="pf-v5-u-p-0">
               <ToolbarContent>
                 {onToggle && (
                   <ToolbarItem alignSelf="center">
@@ -183,9 +180,8 @@ export const ViewHeader = ({
             </Toolbar>
           </LevelItem>
         </Level>
-        {/* Lockhead: Liquid Glass hook class for the subtitle area */}
         {enabled && (
-          <TextContent id="view-header-subkey" className="lh-view-header__sub">
+          <TextContent id="view-header-subkey">
             <Text>
               {isValidElement(subKey)
                 ? subKey

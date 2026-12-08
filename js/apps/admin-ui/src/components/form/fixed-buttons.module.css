@@ -8,4 +8,6 @@
   width: 100%;
   border-top: 1px solid var(--pf-v5-global--BorderColor--100);
   margin-left: calc(-1 * var(--pf-v5-global--spacer--lg));
+  /* Lockhead: frost the bar over the translucent Liquid Glass page card; no effect when the token is unset. */
+  backdrop-filter: var(--lh-glass-blur);
 }

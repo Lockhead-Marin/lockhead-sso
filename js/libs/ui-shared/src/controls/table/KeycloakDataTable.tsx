@@ -216,9 +216,7 @@ function DataTable<T>({
   };
 
   return (
-    // Lockhead: Liquid Glass hook class for the frosted data table
     <Table
-      className="lh-data-table"
       {...props}
       variant={isNotCompact ? undefined : TableVariant.compact}
       aria-label={t(ariaLabelKey)}

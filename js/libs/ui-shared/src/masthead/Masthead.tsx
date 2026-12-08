@@ -93,12 +93,8 @@ const KeycloakMasthead = ({
   }
 
   const picture = keycloak.idTokenParsed?.picture;
-  // Lockhead: Liquid Glass hook class for the frosted masthead
   return (
-    <Masthead
-      {...rest}
-      className={`lh-masthead ${rest.className || ""}`.trim()}
-    >
+    <Masthead {...rest}>
       <MastheadToggle>
         <PageToggleButton
           data-testid="nav-toggle"
@@ -113,8 +109,7 @@ const KeycloakMasthead = ({
       </MastheadBrand>
       <MastheadContent>
         {toolbar}
-        {/* Lockhead: toolbar fills the remaining width and right-aligns its items */}
-        <Toolbar className="lh-masthead-toolbar">
+        <Toolbar>
           <ToolbarContent>
             {toolbarItems?.map((item, index) => (
               <ToolbarItem key={index} align={{ default: "alignRight" }}>
@@ -129,8 +124,6 @@ const KeycloakMasthead = ({
             >
               <KeycloakDropdown
                 data-testid="options"
-                // Lockhead: hook class for the user dropdown pill
-                className="lh-user-dropdown"
                 dropDownItems={[...dropdownItems, extraItems]}
                 title={
                   hasUsername

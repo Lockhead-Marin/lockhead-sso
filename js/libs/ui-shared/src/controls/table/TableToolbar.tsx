@@ -1,4 +1,5 @@
 import {
+  Divider,
   InputGroup,
   SearchInput,
   Toolbar,
@@ -42,22 +43,17 @@ export const TableToolbar = ({
     }
   };
 
-  // Lockhead: Liquid Glass table card wraps toolbar, body and footer; divider dropped
   return (
-    <div className="pf-v5-c-card lh-table-card">
-      <Toolbar data-testid="table-toolbar" className="lh-table-card__toolbar">
+    <>
+      <Toolbar data-testid="table-toolbar">
         <ToolbarContent>
           {inputGroupName && (
-            <ToolbarItem className="lh-table-card__search-item">
-              <InputGroup
-                data-testid={inputGroupName}
-                className="lh-search-input-group"
-              >
+            <ToolbarItem>
+              <InputGroup data-testid={inputGroupName}>
                 {searchTypeComponent}
                 {inputGroupPlaceholder && (
                   <SearchInput
                     data-testid="table-search-input"
-                    className="lh-search-pill"
                     placeholder={inputGroupPlaceholder}
                     aria-label={t("search")}
                     value={searchValue}
@@ -76,16 +72,20 @@ export const TableToolbar = ({
         </ToolbarContent>
       </Toolbar>
       {subToolbar && (
-        <Toolbar className="lh-table-card__subtoolbar">
+        <Toolbar>
           <ToolbarContent>{subToolbar}</ToolbarContent>
         </Toolbar>
       )}
-      <div className="lh-table-card__body">{children}</div>
-      {toolbarItemFooter && (
-        <Toolbar className="lh-table-card__footer">
-          <ToolbarContent>{toolbarItemFooter}</ToolbarContent>
-        </Toolbar>
-      )}
-    </div>
+      <Divider />
+      {children}
+      {
+        // Lockhead: render the footer toolbar only when footer items are provided
+        toolbarItemFooter && (
+          <Toolbar>
+            <ToolbarContent>{toolbarItemFooter}</ToolbarContent>
+          </Toolbar>
+        )
+      }
+    </>
   );
 };

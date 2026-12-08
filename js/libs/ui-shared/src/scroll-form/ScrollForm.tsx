@@ -54,15 +54,8 @@ export const ScrollForm = ({
       shownSections.forEach(({ title }, index) => {
         const id = spacesToHyphens(title.toLowerCase());
         const el = document.getElementById(id);
-        if (el) {
-          // Lockhead: offsetTop is offsetParent-relative, so measure the section from the scroller
-          const sectionTop =
-            el.getBoundingClientRect().top -
-            scroller.getBoundingClientRect().top +
-            scroller.scrollTop;
-          if (scrollTop >= sectionTop) {
-            active = index;
-          }
+        if (el && scrollTop >= el.offsetTop) {
+          active = index;
         }
       });
       setActiveSection(active);
@@ -99,8 +92,7 @@ export const ScrollForm = ({
         })}
       </GridItem>
       <GridItem md={4} sm={12} order={{ default: "-1", md: "1" }}>
-        {/* Lockhead: Liquid Glass hook class for the frosted jump links card */}
-        <PageSection className={`${style.sticky} lh-jump-links`}>
+        <PageSection className={style.sticky}>
           <JumpLinks isVertical label={label}>
             {shownSections.map(({ title }, index) => {
               const scrollId = spacesToHyphens(title.toLowerCase());
