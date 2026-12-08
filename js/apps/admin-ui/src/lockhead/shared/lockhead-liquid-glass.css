@@ -1,0 +1,624 @@
+/*
+ * Lockhead SSO — Liquid Glass theme for the admin console (PatternFly v5).
+ *
+ * Every component is themed by setting PatternFly component variables on the
+ * component root class (`.pf-v5-c-*`), scoped under `:root:not(.pf-v5-theme-dark)`
+ * so specificity beats PatternFly's own modifier rules and lazy-loaded route
+ * chunks without `!important`. The Liquid Glass look lives on the page card
+ * (the main section), not on inner overrides. Look: pearl gradient background,
+ * frosted white surfaces, crimson accent, pill buttons/tabs/search/nav,
+ * 14px inputs, 24px page cards, light dropdown menus.
+ *
+ * Tokens (:root block):
+ *   fonts          --lh-font
+ *   radii          --lh-radius-xl/-lg/-md/-pill
+ *   glass surfaces --lh-glass-bg(-card/-faint/-strong), --lh-glass-blur,
+ *                  --lh-glass-border(-soft/-color), --lh-glass-shadow(-hover)
+ *   palette        --lh-ink/-mid/-soft, --lh-muted, --lh-line, --lh-crimson(-dark),
+ *                  --lh-success(-bg/-dot), --lh-danger(-ink/-bg/-dot),
+ *                  --lh-warning(-bg/-dot/-ink), --lh-info(-bg), --lh-neutral-bg, --lh-focus
+ *   gradients      --lh-pearl-gradient, --lh-crimson-pill, --lh-crimson-header
+ *   avatar         --lh-avatar-bg, --lh-avatar-fg (read by ui-shared DefaultAvatar)
+ *   misc surfaces  --lh-hover-bg, --lh-row-hover, --lh-table-border, --lh-input-bg,
+ *                  --lh-input-border, --lh-readonly-bg, --lh-toggle-bg, --lh-tab-active-bg,
+ *                  --lh-menu-bg/-shadow/-hover-bg, --lh-modal-bg/-shadow,
+ *                  --lh-wizard-nav-bg, --lh-on-accent
+ * plus the PatternFly global overrides mapped to those tokens.
+ *
+ * Exceptions (selectors into inner elements, each also commented in place):
+ *   1. .pf-v5-c-page__main > .pf-v5-c-page__main-section -> PageSection exposes no
+ *      radius/border/shadow/margin variables; this is the one place the card look lives.
+ *   2. .pf-v5-c-page__sidebar -> no PatternFly variable for backdrop-filter; the
+ *      frosted sidebar needs it.
+ *   3. .keycloak__pageheader_brand -> Keycloak's own brand image markup; no PatternFly
+ *      variable for its size/tint on the light masthead.
+ *   4. .pf-v5-c-nav__link -> no nav-link border-radius variable; pill links.
+ *   5. .pf-v5-c-nav__section-title -> no variables for text-transform/letter-spacing.
+ *   6. .pf-v5-c-tabs__link -> no tab-link border-radius variable; pill links.
+ *   7. .pf-v5-c-dropdown__menu -> no radius/border variables for the dropdown menu.
+ *   8. .pf-v5-c-select__menu -> no radius/border variables for the select menu.
+ *   9. .pf-v5-c-table tbody .pf-v5-c-table__tr:hover -> no variable for hover
+ *      background of non-clickable rows.
+ *
+ * Root literals (no PatternFly variable exists): backdrop-filter, position:sticky on
+ * the masthead, border-radius on .pf-v5-c-card / .pf-v5-c-alert / .pf-v5-c-form-control /
+ * .pf-v5-c-text-input-group / .pf-v5-c-menu / .pf-v5-c-modal-box / .pf-v5-c-wizard /
+ * .pf-v5-c-tabs, and the tabs container surface.
+ */
+
+/* ---------- 1. Tokens ---------- */
+:root:not(.pf-v5-theme-dark) {
+  --lh-font:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif;
+
+  /* Radii */
+  --lh-radius-xl: 24px;
+  --lh-radius-lg: 18px;
+  --lh-radius-md: 14px;
+  --lh-radius-pill: 9999px;
+
+  /* Glass surfaces */
+  --lh-glass-bg: rgba(255, 255, 255, 0.84);
+  --lh-glass-bg-card: rgba(255, 255, 255, 0.84);
+  --lh-glass-bg-faint: rgba(255, 255, 255, 0.68);
+  --lh-glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --lh-glass-blur: blur(22px) saturate(180%);
+  --lh-glass-border: 1px solid rgba(255, 255, 255, 0.94);
+  --lh-glass-border-soft: 1px solid rgba(226, 232, 240, 0.88);
+  --lh-glass-border-color: rgba(255, 255, 255, 0.94);
+  --lh-glass-shadow:
+    0 12px 32px -6px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --lh-glass-shadow-hover:
+    0 16px 40px -6px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(185, 28, 28, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+  /* Palette */
+  --lh-ink: #0f172a;
+  --lh-ink-mid: #334155;
+  --lh-ink-soft: #475569;
+  --lh-muted: #64748b;
+  --lh-line: #e2e8f0;
+  --lh-crimson: #b91c1c;
+  --lh-crimson-dark: #991b1b;
+  --lh-success: #15803d;
+  --lh-success-bg: #dcfce7;
+  --lh-success-dot: #22c55e;
+  --lh-danger: #dc2626;
+  --lh-danger-ink: #b91c1c;
+  --lh-danger-bg: #fee2e2;
+  --lh-danger-dot: #ef4444;
+  --lh-warning: #b45309;
+  --lh-warning-bg: #fef3c7;
+  --lh-warning-dot: #f59e0b;
+  --lh-warning-ink: #92400e;
+  --lh-info: #1d4ed8;
+  --lh-info-bg: #dbeafe;
+  --lh-neutral-bg: #f1f5f9;
+  --lh-focus: 0 0 0 3px rgba(185, 28, 28, 0.18);
+
+  /* Ambient pearl gradient and crimson accents */
+  --lh-pearl-gradient:
+    radial-gradient(
+      52rem 42rem at 6% -4%,
+      rgba(185, 28, 28, 0.08),
+      transparent 62%
+    ),
+    radial-gradient(
+      48rem 40rem at 98% 4%,
+      rgba(14, 116, 144, 0.08),
+      transparent 64%
+    ),
+    radial-gradient(
+      60rem 50rem at 70% 108%,
+      rgba(185, 28, 28, 0.05),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #eef2f6 0%, #f8fafc 100%);
+  --lh-crimson-pill: linear-gradient(
+    90deg,
+    rgba(185, 28, 28, 0.14) 0%,
+    rgba(185, 28, 28, 0.05) 100%
+  );
+  --lh-crimson-header: linear-gradient(120deg, #7f1d1d, #b91c1c 60%, #dc2626);
+
+  /* Avatar (DefaultAvatar in ui-shared reads these; fallbacks are upstream grey) */
+  --lh-avatar-bg: var(--lh-danger-bg);
+  --lh-avatar-fg: var(--lh-crimson);
+
+  /* Misc surfaces */
+  --lh-hover-bg: rgba(15, 23, 42, 0.05);
+  --lh-row-hover: rgba(185, 28, 28, 0.03);
+  --lh-table-border: #eef2f7;
+  --lh-sidebar-bg: rgba(255, 255, 255, 0.8);
+  --lh-input-bg: rgba(255, 255, 255, 0.94);
+  --lh-input-border: #cbd5e1;
+  --lh-readonly-bg: rgba(241, 245, 249, 0.9);
+  --lh-control-border: rgba(15, 23, 42, 0.14);
+  --lh-crimson-border: rgba(185, 28, 28, 0.45);
+  --lh-toggle-bg: rgba(255, 255, 255, 0.9);
+  --lh-tab-active-bg: rgba(185, 28, 28, 0.09);
+  --lh-menu-bg: rgba(255, 255, 255, 0.96);
+  --lh-menu-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+  --lh-menu-hover-bg: rgba(185, 28, 28, 0.06);
+  --lh-modal-bg: rgba(255, 255, 255, 0.94);
+  --lh-modal-shadow: 0 24px 64px rgba(15, 23, 42, 0.18);
+  --lh-wizard-nav-bg: rgba(248, 250, 252, 0.72);
+  --lh-disabled-bg: rgba(226, 232, 240, 0.85);
+  --lh-on-accent: #ffffff;
+
+  /* PatternFly global overrides */
+  --pf-v5-global--FontFamily--text: var(--lh-font);
+  --pf-v5-global--FontFamily--heading: var(--lh-font);
+  --pf-v5-global--primary-color--100: var(--lh-crimson);
+  --pf-v5-global--primary-color--200: var(--lh-crimson-dark);
+  --pf-v5-global--primary-color--light-100: #fca5a5;
+  --pf-v5-global--active-color--100: var(--lh-crimson);
+  --pf-v5-global--link--Color: var(--lh-crimson);
+  --pf-v5-global--link--Color--hover: var(--lh-crimson-dark);
+  --pf-v5-global--link--Color--light: #fca5a5;
+  --pf-v5-global--link--Color--light--hover: #fecaca;
+  --pf-v5-global--BorderColor--100: var(--lh-line);
+  --pf-v5-global--BorderColor--200: var(--lh-line);
+  --pf-v5-global--BorderColor--300: var(--lh-input-border);
+  --pf-v5-global--BorderRadius--sm: var(--lh-radius-md);
+  --pf-v5-global--BorderRadius--lg: var(--lh-radius-xl);
+  --pf-v5-global--success-color--100: var(--lh-success);
+  --pf-v5-global--danger-color--100: var(--lh-danger);
+  --pf-v5-global--warning-color--100: var(--lh-warning-dot);
+  --pf-v5-global--warning-color--200: var(--lh-warning);
+  --pf-v5-global--info-color--100: #2563eb;
+}
+
+/* ---------- 2. Page background and layout ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-page {
+  --pf-v5-global--Color--100: var(--lh-ink);
+  --pf-v5-c-page--BackgroundColor: transparent;
+  --pf-v5-c-page__main-section--BackgroundColor: transparent;
+  /* The upstream fixed Save bar uses this variable for its background */
+  --pf-v5-c-page__main-section--m-light--BackgroundColor: var(--lh-glass-bg);
+  --pf-v5-c-page__main-breadcrumb--BackgroundColor: transparent;
+  --pf-v5-c-page__main-tabs--BackgroundColor: transparent;
+  --pf-v5-c-page__sidebar--Width: 16.5rem;
+  --pf-v5-c-page__sidebar--BackgroundColor: var(--lh-sidebar-bg);
+  --pf-v5-c-page__sidebar-body--PaddingLeft: 12px;
+  --pf-v5-c-page__sidebar-body--PaddingRight: 12px;
+  --pf-v5-c-page__main-section--PaddingTop: 20px;
+  --pf-v5-c-page__main-section--PaddingLeft: clamp(16px, 2.2vw, 40px);
+  --pf-v5-c-page__main-section--PaddingRight: clamp(16px, 2.2vw, 40px);
+  background: var(--lh-pearl-gradient);
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: var(--lh-ink);
+}
+
+/* Exception: PageSection exposes no radius/border/shadow/margin variables,
+ * so the one place the card look lives is the main section itself. No
+ * backdrop-filter here: it would become the containing block for the upstream
+ * position:fixed Save bar. Nested sections/cards/toolbars keep their normal
+ * PatternFly look. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-page__main > .pf-v5-c-page__main-section {
+  border-radius: var(--lh-radius-xl);
+  border: var(--lh-glass-border);
+  box-shadow: var(--lh-glass-shadow);
+  background: var(--lh-glass-bg);
+  margin: 12px clamp(16px, 2.2vw, 40px) 28px;
+}
+
+/* Exception: no PatternFly variable for backdrop-filter; frosts the sidebar.
+ * The background colour itself comes from --pf-v5-c-page__sidebar--BackgroundColor. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-page__sidebar {
+  -webkit-backdrop-filter: var(--lh-glass-blur);
+  backdrop-filter: var(--lh-glass-blur);
+  border-right: var(--lh-glass-border-soft);
+}
+
+/* ---------- 3. Masthead ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-masthead {
+  --pf-v5-c-masthead--BackgroundColor: var(--lh-glass-bg);
+  --pf-v5-c-masthead--m-display-inline__main--MinHeight: 3.75rem;
+  --pf-v5-c-masthead--m-display-inline__content--MinHeight: 3.75rem;
+  --pf-v5-c-masthead__main--before--BorderBottomColor: transparent;
+  --pf-v5-c-masthead__toggle--c-button--FontSize: 1.125rem;
+  /* From cbe2bee376: keep toggle text readable on the light glass masthead */
+  --pf-v5-c-menu-toggle--Color: var(--lh-ink);
+  --pf-v5-c-menu-toggle--hover--Color: var(--lh-ink);
+  --pf-v5-c-menu-toggle--m-plain--Color: var(--lh-ink);
+  --pf-v5-c-menu-toggle--m-plain--hover--Color: var(--lh-ink);
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  background: var(--lh-glass-bg);
+  -webkit-backdrop-filter: var(--lh-glass-blur);
+  backdrop-filter: var(--lh-glass-blur);
+  border-bottom: var(--lh-glass-border-soft);
+}
+
+/* Keycloak's own brand image; no PatternFly variable for its tint on light glass */
+:root:not(.pf-v5-theme-dark) .keycloak__pageheader_brand {
+  height: 32px;
+  filter: brightness(0.38) contrast(1.45) saturate(1.15);
+}
+
+/* ---------- 4. Sidebar navigation ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-nav {
+  --pf-v5-c-nav__link--Color: var(--lh-ink);
+  --pf-v5-c-nav__link--hover--Color: var(--lh-ink);
+  --pf-v5-c-nav__link--hover--BackgroundColor: var(--lh-hover-bg);
+  --pf-v5-c-nav__link--hover--after--BorderColor: transparent;
+  --pf-v5-c-nav__link--after--BorderColor: transparent;
+  --pf-v5-c-nav__link--m-current--Color: var(--lh-crimson);
+  --pf-v5-c-nav__link--m-current--BackgroundColor: var(--lh-crimson-pill);
+  --pf-v5-c-nav__link--m-current--after--BorderColor: transparent;
+  --pf-v5-c-nav__link--FontSize: 14px;
+  --pf-v5-c-nav__link--PaddingTop: 8px;
+  --pf-v5-c-nav__link--PaddingBottom: 8px;
+  --pf-v5-c-nav__item--MarginTop: 3px;
+  --pf-v5-c-nav__section-title--Color: var(--lh-ink-soft);
+  --pf-v5-c-nav__section-title--FontSize: 11.5px;
+  --pf-v5-c-nav__section-title--BorderBottomColor: transparent;
+}
+
+/* Exception: PatternFly ships no border-radius variable for nav links (pill links) */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-nav__link {
+  border-radius: var(--lh-radius-pill);
+}
+
+/* Exception: no variables for text-transform/letter-spacing on section titles */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-nav__section-title {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+/* ---------- 5. Tabs (pill/segmented) ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-tabs {
+  --pf-v5-c-tabs__link--Color: var(--lh-ink-soft);
+  --pf-v5-c-tabs__link--BackgroundColor: transparent;
+  --pf-v5-c-tabs__link--after--BorderColor: transparent;
+  --pf-v5-c-tabs__link--FontSize: 13.5px;
+  --pf-v5-c-tabs__link--PaddingTop: 7px;
+  --pf-v5-c-tabs__link--PaddingBottom: 7px;
+  --pf-v5-c-tabs__link--PaddingLeft: 18px;
+  --pf-v5-c-tabs__link--PaddingRight: 18px;
+  --pf-v5-c-tabs__item--m-current__link--Color: var(--lh-crimson);
+  --pf-v5-c-tabs__item--m-current__link--BackgroundColor: var(
+    --lh-tab-active-bg
+  );
+  --pf-v5-c-tabs__item--m-current__link--after--BorderColor: transparent;
+  --pf-v5-c-tabs__item--m-current__link--after--BorderWidth: 0;
+  --pf-v5-c-tabs--before--BorderColor: transparent;
+  /* Drop the dividers that the upstream pf-m-box tabs draw between links. */
+  --pf-v5-c-tabs__link--before--border-width--base: 0;
+  --pf-v5-c-tabs--before--border-width--base: 0;
+  --pf-v5-c-tabs__scroll-button--BackgroundColor: var(--lh-toggle-bg);
+  --pf-v5-c-tabs__scroll-button--Color: var(--lh-ink-mid);
+  --pf-v5-c-tabs__scroll-button--before--BorderColor: transparent;
+  display: inline-flex;
+  max-width: 100%;
+  background: var(--lh-glass-bg-faint);
+  -webkit-backdrop-filter: var(--lh-glass-blur);
+  backdrop-filter: var(--lh-glass-blur);
+  border: var(--lh-glass-border);
+  border-radius: var(--lh-radius-pill);
+  padding: 5px 6px;
+  margin-block-end: 16px;
+}
+
+/* Exception: no tab-link border-radius variable (pill links) */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-tabs__link {
+  border-radius: var(--lh-radius-pill);
+}
+
+/* ---------- 6. Buttons (capsule pills) ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-button {
+  --pf-v5-c-button--BorderRadius: var(--lh-radius-pill);
+  --pf-v5-c-button--FontWeight: 600;
+  --pf-v5-c-button--PaddingLeft: 18px;
+  --pf-v5-c-button--PaddingRight: 18px;
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--lh-crimson);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--lh-crimson-dark);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--lh-crimson-dark);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--lh-crimson-dark);
+  --pf-v5-c-button--m-secondary--Color: var(--lh-crimson);
+  --pf-v5-c-button--m-secondary--hover--Color: var(--lh-crimson-dark);
+  --pf-v5-c-button--m-secondary--after--BorderColor: var(--lh-crimson-border);
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--lh-crimson);
+  --pf-v5-c-button--m-tertiary--Color: var(--lh-ink);
+  --pf-v5-c-button--m-tertiary--after--BorderColor: var(--lh-input-border);
+  --pf-v5-c-button--m-tertiary--hover--after--BorderColor: var(--lh-muted);
+  --pf-v5-c-button--m-danger--BackgroundColor: var(--lh-danger-ink);
+  --pf-v5-c-button--m-danger--hover--BackgroundColor: var(--lh-crimson-dark);
+  --pf-v5-c-button--m-link--Color: var(--lh-crimson);
+  --pf-v5-c-button--m-link--hover--Color: var(--lh-crimson-dark);
+}
+
+/* ---------- 7. Cards (sub-panels inside a page card) ---------- */
+/* .pf-v5-c-card has no base radius variable (only --pf-v5-c-card--m-rounded--BorderRadius) */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-card {
+  --pf-v5-c-card--BackgroundColor: var(--lh-glass-bg-card);
+  --pf-v5-c-card--BorderColor: var(--lh-glass-border-color);
+  --pf-v5-c-card--BoxShadow: var(--lh-glass-shadow);
+  --pf-v5-c-card--m-selectable--hover--BoxShadow: var(--lh-glass-shadow-hover);
+  --pf-v5-c-card--m-selectable--focus--BorderColor: var(--lh-crimson);
+  border-radius: var(--lh-radius-lg);
+}
+
+/* ---------- 8. Toolbar ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-toolbar {
+  --pf-v5-c-toolbar--BackgroundColor: transparent;
+  --pf-v5-c-toolbar--PaddingTop: 14px;
+  --pf-v5-c-toolbar--PaddingBottom: 14px;
+  --pf-v5-c-toolbar__content--PaddingLeft: 20px;
+  --pf-v5-c-toolbar__content--PaddingRight: 20px;
+}
+
+/* ---------- 9. Table ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-table {
+  --pf-v5-c-table--BackgroundColor: transparent;
+  --pf-v5-c-table--BorderColor: var(--lh-table-border);
+  --pf-v5-c-table--cell--Color: var(--lh-ink);
+  --pf-v5-c-table--cell--FontSize: 14px;
+  --pf-v5-c-table--cell--PaddingTop: 12px;
+  --pf-v5-c-table--cell--PaddingBottom: 12px;
+  --pf-v5-c-table__thead--cell--FontSize: 12.5px;
+  --pf-v5-c-table__thead--cell--FontWeight: 600;
+}
+
+/* Exception: no variable for the hover background of non-clickable rows */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-table tbody .pf-v5-c-table__tr:hover {
+  background-color: var(--lh-row-hover);
+}
+
+/* ---------- 10. Form controls and search ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--lh-input-bg);
+  --pf-v5-c-form-control--Color: var(--lh-ink);
+  --pf-v5-c-form-control--FontSize: 14px;
+  --pf-v5-c-form-control--before--BorderTopColor: var(--lh-input-border);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--lh-input-border);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--lh-input-border);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--lh-input-border);
+  --pf-v5-c-form-control--m-disabled--BackgroundColor: var(--lh-disabled-bg);
+  --pf-v5-c-form-control--m-disabled--Color: var(--lh-muted);
+  /* The ::after state underline keeps working: hover/focus follow the (crimson)
+   * global primary color, m-error/m-warning/m-success follow the status globals,
+   * readonly and disabled keep their PatternFly colours. */
+  border-radius: var(--lh-radius-md);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control.pf-m-readonly {
+  --pf-v5-c-form-control--BackgroundColor: var(--lh-readonly-bg);
+  --pf-v5-c-form-control--m-readonly--hover--after--BorderBottomColor: var(
+    --lh-crimson
+  );
+  --pf-v5-c-form-control--m-readonly--focus--after--BorderBottomColor: var(
+    --lh-crimson
+  );
+}
+
+/* Textareas keep the softer box radius; :has() stays on the component root */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control:has(> textarea) {
+  border-radius: var(--lh-radius-lg);
+}
+
+/* Pill search field */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-text-input-group {
+  --pf-v5-c-text-input-group--BackgroundColor: var(--lh-input-bg);
+  --pf-v5-c-text-input-group__text--before--BorderColor: var(--lh-input-border);
+  border-radius: var(--lh-radius-pill);
+}
+
+/* ---------- 11. Menu toggles, menus, dropdowns, selects ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle {
+  --pf-v5-c-menu-toggle--BorderRadius: var(--lh-radius-pill);
+  --pf-v5-c-menu-toggle--BackgroundColor: var(--lh-toggle-bg);
+  --pf-v5-c-menu-toggle--hover--BackgroundColor: var(--lh-glass-bg-strong);
+  --pf-v5-c-menu-toggle--m-expanded--BackgroundColor: var(--lh-glass-bg-strong);
+  --pf-v5-c-menu-toggle--Color: var(--lh-ink);
+  --pf-v5-c-menu-toggle--FontSize: 14px;
+  --pf-v5-c-menu-toggle--before--BorderTopColor: var(--lh-control-border);
+  --pf-v5-c-menu-toggle--before--BorderRightColor: var(--lh-control-border);
+  --pf-v5-c-menu-toggle--before--BorderBottomColor: var(--lh-control-border);
+  --pf-v5-c-menu-toggle--before--BorderLeftColor: var(--lh-control-border);
+  --pf-v5-c-menu-toggle--after--BorderBottomColor: transparent;
+  --pf-v5-c-menu-toggle--hover--after--BorderBottomColor: transparent;
+  --pf-v5-c-menu-toggle--expanded--after--BorderBottomColor: transparent;
+  --pf-v5-c-menu-toggle--m-primary--BackgroundColor: var(--lh-crimson);
+  --pf-v5-c-menu-toggle--m-primary--Color: var(--lh-on-accent);
+}
+
+/* Light dropdown menus */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu {
+  --pf-v5-c-menu--BackgroundColor: var(--lh-menu-bg);
+  --pf-v5-c-menu--BoxShadow: var(--lh-menu-shadow);
+  --pf-v5-c-menu__list--PaddingTop: 6px;
+  --pf-v5-c-menu__list--PaddingBottom: 6px;
+  --pf-v5-c-menu__item--Color: var(--lh-ink);
+  --pf-v5-c-menu__list-item--Color: var(--lh-ink);
+  --pf-v5-c-menu__list-item--hover--BackgroundColor: var(--lh-menu-hover-bg);
+  border: 1px solid var(--lh-line);
+  border-radius: var(--lh-radius-lg);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-dropdown {
+  --pf-v5-c-dropdown__menu--BackgroundColor: var(--lh-menu-bg);
+  --pf-v5-c-dropdown__menu--BoxShadow: var(--lh-menu-shadow);
+  --pf-v5-c-dropdown__menu--PaddingTop: 6px;
+  --pf-v5-c-dropdown__menu--PaddingBottom: 6px;
+  --pf-v5-c-dropdown__menu-item--Color: var(--lh-ink);
+  --pf-v5-c-dropdown__menu-item--hover--BackgroundColor: var(
+    --lh-menu-hover-bg
+  );
+  --pf-v5-c-dropdown__menu-item--hover--Color: var(--lh-crimson);
+}
+
+/* Exception: no radius/border variables for the dropdown menu surface */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-dropdown__menu {
+  border: 1px solid var(--lh-line);
+  border-radius: var(--lh-radius-lg);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-select {
+  --pf-v5-c-select__menu--BackgroundColor: var(--lh-menu-bg);
+  --pf-v5-c-select__menu--BoxShadow: var(--lh-menu-shadow);
+  --pf-v5-c-select__menu--PaddingTop: 6px;
+  --pf-v5-c-select__menu--PaddingBottom: 6px;
+  --pf-v5-c-select__menu-item--Color: var(--lh-ink);
+  --pf-v5-c-select__menu-item--hover--BackgroundColor: var(--lh-menu-hover-bg);
+}
+
+/* Exception: no radius/border variables for the select menu surface */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-select__menu {
+  border: 1px solid var(--lh-line);
+  border-radius: var(--lh-radius-lg);
+}
+
+/* ---------- 12. Labels, chips, badges, alerts, switches ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-label {
+  --pf-v5-c-label--BorderRadius: var(--lh-radius-pill);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-chip {
+  --pf-v5-c-chip--BorderRadius: var(--lh-radius-pill);
+  --pf-v5-c-chip--before--BorderRadius: var(--lh-radius-pill);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-badge {
+  --pf-v5-c-badge--BorderRadius: var(--lh-radius-pill);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-alert {
+  --pf-v5-c-alert--m-inline--m-info--BackgroundColor: var(--lh-info-bg);
+  --pf-v5-c-alert--m-inline--m-success--BackgroundColor: var(--lh-success-bg);
+  --pf-v5-c-alert--m-inline--m-warning--BackgroundColor: var(--lh-warning-bg);
+  --pf-v5-c-alert--m-inline--m-danger--BackgroundColor: var(--lh-danger-bg);
+  border-radius: var(--lh-radius-lg);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-switch {
+  --pf-v5-c-switch__input--checked__toggle--BackgroundColor: var(--lh-crimson);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-banner {
+  --pf-v5-c-banner--BackgroundColor: var(--lh-warning-bg);
+  --pf-v5-c-banner--m-gold--BackgroundColor: var(--lh-warning-bg);
+  --pf-v5-c-banner--Color: var(--lh-warning-ink);
+  --pf-v5-c-banner--link--Color: var(--lh-warning-ink);
+  --pf-v5-c-banner--FontSize: 13px;
+  --pf-v5-c-banner--PaddingTop: 6px;
+  --pf-v5-c-banner--PaddingBottom: 6px;
+}
+
+/* ---------- 13. Jump links, clipboard copy, code editor ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-jump-links {
+  --pf-v5-c-jump-links__link--before--BorderColor: transparent;
+  --pf-v5-c-jump-links__link--hover__link-text--Color: var(--lh-ink);
+  --pf-v5-c-jump-links__item--m-current__link-text--Color: var(--lh-crimson);
+  --pf-v5-c-jump-links__item--m-current__link--before--BorderColor: transparent;
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-clipboard-copy {
+  --pf-v5-c-clipboard-copy__expandable-content--BackgroundColor: var(
+    --lh-glass-bg-faint
+  );
+  --pf-v5-c-clipboard-copy__text--m-code--FontSize: 12.5px;
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-code-editor {
+  --pf-v5-c-code-editor__main--BackgroundColor: var(--lh-glass-bg-faint);
+  --pf-v5-c-code-editor__main--BorderColor: var(--lh-line);
+}
+
+/* ---------- 14. Modal and wizard ---------- */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-modal-box {
+  --pf-v5-c-modal-box--BackgroundColor: var(--lh-modal-bg);
+  --pf-v5-c-modal-box--BoxShadow: var(--lh-modal-shadow);
+  border: var(--lh-glass-border);
+  border-radius: var(--lh-radius-xl);
+  -webkit-backdrop-filter: var(--lh-glass-blur);
+  backdrop-filter: var(--lh-glass-blur);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-wizard {
+  --pf-v5-c-wizard__outer-wrap--BackgroundColor: var(--lh-modal-bg);
+  --pf-v5-c-wizard__header--BackgroundColor: var(--lh-crimson-header);
+  --pf-v5-c-wizard__nav--BackgroundColor: var(--lh-wizard-nav-bg);
+  --pf-v5-c-wizard__footer--BackgroundColor: var(--lh-glass-bg-strong);
+  --pf-v5-c-wizard__nav-link--Color: var(--lh-ink-mid);
+  --pf-v5-c-wizard__nav-link--hover--Color: var(--lh-ink);
+  --pf-v5-c-wizard__nav-link--m-current--Color: var(--lh-crimson);
+  --pf-v5-c-wizard__nav-link--before--BackgroundColor: var(--lh-line);
+  --pf-v5-c-wizard__nav-link--before--Color: var(--lh-ink-mid);
+  --pf-v5-c-wizard__nav-link--m-current--before--BackgroundColor: var(
+    --lh-crimson
+  );
+  --pf-v5-c-wizard__nav-link--m-current--before--Color: var(--lh-on-accent);
+  border: var(--lh-glass-border);
+  border-radius: var(--lh-radius-xl);
+  box-shadow: var(--lh-glass-shadow);
+  overflow: hidden;
+  -webkit-backdrop-filter: var(--lh-glass-blur);
+  backdrop-filter: var(--lh-glass-blur);
+}
+
+/* ---------- 15. Lockhead components (StatCardRow) ---------- */
+:root:not(.pf-v5-theme-dark) .lh-stat-card.pf-v5-c-card {
+  --pf-v5-c-card--m-compact__title--not--last-child--PaddingBottom: 4px;
+}
+
+:root:not(.pf-v5-theme-dark) .lh-stat-card__value {
+  display: block;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: clamp(26px, 2.4vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--lh-ink);
+}
+
+:root:not(.pf-v5-theme-dark) .lh-stat-card__value--success {
+  color: var(--lh-success);
+}
+
+:root:not(.pf-v5-theme-dark) .lh-stat-card__value--danger {
+  color: var(--lh-danger-ink);
+}
+
+:root:not(.pf-v5-theme-dark) .lh-stat-card__value--warning {
+  color: var(--lh-warning);
+}
+
+:root:not(.pf-v5-theme-dark) .lh-stat-card__caption {
+  margin-block-start: var(--pf-v5-global--spacer--xs);
+  font-size: var(--pf-v5-global--FontSize--sm);
+  color: var(--lh-muted);
+}
+
+/* ---------- 16. Responsive (page cards and toolbar wrapping) ---------- */
+/* From 768px the bottom pagination is not sticky, so it needs no surface of its own:
+   let the page card or modal show through instead of a white box. */
+@media (min-width: 768px) {
+  :root:not(.pf-v5-theme-dark) .pf-v5-c-pagination {
+    --pf-v5-c-pagination--m-bottom--BackgroundColor: transparent;
+  }
+}
+
+@media (max-width: 767px) {
+  :root:not(.pf-v5-theme-dark)
+    .pf-v5-c-page__main
+    > .pf-v5-c-page__main-section {
+    margin: 8px 8px 16px;
+    border-radius: var(--lh-radius-lg);
+  }
+
+  /* The search input group needs about 343px; keep it inside the 374px page card. */
+  :root:not(.pf-v5-theme-dark) .pf-v5-c-toolbar {
+    --pf-v5-c-toolbar__content--PaddingLeft: var(--pf-v5-global--spacer--sm);
+    --pf-v5-c-toolbar__content--PaddingRight: var(--pf-v5-global--spacer--sm);
+    --pf-v5-c-toolbar--RowGap: 8px;
+    --pf-v5-c-toolbar--item--RowGap--base: 8px;
+  }
+}

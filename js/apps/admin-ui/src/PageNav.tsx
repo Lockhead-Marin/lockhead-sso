@@ -128,6 +128,8 @@ export const PageNav = () => {
               <LeftNav title={t("manageRealms")} path="/realms" />
             </NavGroup>
           )}
+          {/* Lockhead: Identity, Applications and Security groups */}
+          <LockheadNav />
           {showManage && (
             <NavGroup aria-label={t("manage")} title={t("manage")}>
               {isFeatureEnabled(Feature.Organizations) &&
@@ -166,8 +168,6 @@ export const PageNav = () => {
                 ))}
             </NavGroup>
           )}
-          {/* Lockhead: Identity, Applications and Security groups */}
-          <LockheadNav />
         </Nav>
       </PageSidebarBody>
     </PageSidebar>

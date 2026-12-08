@@ -1,3 +1,6 @@
+/* Lockhead: Liquid Glass theme for every admin screen (src/lockhead/README.md). */
+@import "./lockhead/shared/lockhead-liquid-glass.css";
+
 img.keycloak__pageheader_brand {
   height: 35px;
 }

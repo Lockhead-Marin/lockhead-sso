@@ -78,7 +78,14 @@ export const TableToolbar = ({
       )}
       <Divider />
       {children}
-      <Toolbar>{toolbarItemFooter}</Toolbar>
+      {
+        // Lockhead: render the footer toolbar only when footer items are provided
+        toolbarItemFooter && (
+          <Toolbar>
+            <ToolbarContent>{toolbarItemFooter}</ToolbarContent>
+          </Toolbar>
+        )
+      }
     </>
   );
 };

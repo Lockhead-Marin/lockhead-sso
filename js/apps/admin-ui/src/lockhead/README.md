@@ -13,7 +13,7 @@ Requirements are in `lockhead/wiki/`; the screen rules are in `lockhead/wiki/scr
 | `shared/` | Code every section may use (see below). |
 | `<section>/` | One directory per section, owned by one task card. |
 
-The only core change is one import in `src/routes.tsx` and one in `src/PageNav.tsx`, both marked `Lockhead:`.
+The only core change is one import in `src/routes.tsx`, one in `src/PageNav.tsx` and one in `src/index.css`, all marked `Lockhead:`.
 Do not edit those files, `registry.ts`, `routes.tsx` or `LockheadNav.tsx` to add a page.
 
 ## Adding or building a page
@@ -52,10 +52,19 @@ The server must still check every request: the UI only hides what the admin cann
 | `useLockheadAccess()`, `LockheadGuard` | Role checks. |
 | `ReasonDialog` | Confirmation with a mandatory reason for destructive or other-user actions (common rule 2). |
 | `OneTimeSecret` | Show a secret once with a copy button (common rule 3, LH-D07); keep the value only in the showing component's state. |
-| `StatCardRow` | Summary numbers above a list, formatted for the user's locale. |
+| `StatCardRow` | Summary numbers above a list, formatted for the user's locale; `tone` (`default`, `success`, `danger`, `warning`) colors the KPI and `captionKey` adds a caption. |
 | `PlaceholderPage` | Stand-in page until a section is built. |
 
 Reuse the console's existing components (`KeycloakDataTable`, `ViewHeader`, toolbars, `useConfirmDialog`) for everything else.
+
+## Theme
+
+The Liquid Glass look lives in `shared/lockhead-liquid-glass.css`; `src/index.css` imports it.
+It themes each PatternFly component by setting that component's own `--pf-v5-c-*` variables on its root class, with colours from the `--lh-*` tokens at the top of the file.
+The card look sits only on top-level page sections (`.pf-v5-c-page__main > .pf-v5-c-page__main-section`), so tables and forms inside modals and wizards never get a second card.
+Do not add hook classes to Keycloak components or select their inner elements (`pf-v5-c-*__*`); if PatternFly has no variable for something, add a commented exception to the list at the top of the stylesheet.
+Every console screen and every Lockhead section inherits it; never replace components with raw markup.
+`StatCardRow` adds the `lh-stat-card` classes for the KPI tones.
 
 ## Messages
 

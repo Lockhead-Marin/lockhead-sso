@@ -1,70 +1,243 @@
-/* Lockhead login theme: configurable brand tokens, 2-column desktop layout, 1-column from 360px, WCAG 2.1 AA */
+/* Lockhead login theme: Liquid Glass, PatternFly 6 edition.
+   Frosted glass surfaces over a pearl-slate luminous mesh with crimson and sky-blue
+   ambient orbs, crimson accent, pill inputs and buttons. PatternFly components are
+   restyled through their own --pf-v6-c-* variables set on component roots, with the
+   few unavoidable exceptions listed below. Brand tokens stay configurable from
+   theme.properties; layout runs from 360px phones to ultrawide desktops.
+
+   Token block: every colour/font/gradient literal lives in the :root block below
+   (--lockhead-* custom properties, plus the --pf-t--global--brand/link mappings).
+
+   Exceptions (selector -> why no variable works):
+   1. body#keycloak-bg / .login-pf body      -> the document shell is not a PF component; the id selector also out-ranks keycloak.v3's `.login-pf body` background-logo rule.
+   2. .pf-v6-c-login align-items/min-height/padding-inline -> Login variables cover block paddings and widths only, not vertical centering, viewport units or inline padding.
+   3. .pf-v6-c-login__container grid+glass   -> Login draws its card on __main; the container exposes only MaxWidth/Padding variables. Lockhead's single glass card needs its own grid (header/main/aside areas), which also replaces keycloak.v3's own container grid literals.
+   4. .pf-v6-c-login__header block paddings/grid-area/footer paddings -> Login has no header padding-block variables and no variables for placing a header in our custom container grid.
+   5. .pf-v6-c-login__main neutralized card/flex -> the container is the card; keycloak.v3 paints a literal border-top on __main that the Login main-border variables cannot beat (later source order), and the footer is pinned to the card bottom with flex.
+   6. .pf-v6-c-login__main-header flex column-reverse/gap -> places the language pills above the title; Login only variables the grid gaps and paddings of its header.
+   7. .pf-v6-c-login__main-body padding-block-start -> Login exposes no block-start padding variable for the body (only block-end/inline).
+   8. .pf-v6-c-form-control box-shadow/backdrop-filter/min-height and :focus-within ring -> FormControl has no shadow, filter or height variables; border ring, hover, error, placeholder and paddings DO use variables. The ::before/::after indicators stay untouched.
+   9. .pf-v6-c-form-control input:-webkit-autofill -> the autofill pseudo-class only matches the input element itself.
+  10. .pf-v6-c-form-control > :is(input, ...):focus-visible -> suppresses the UA outline so the wrapper :focus-within ring is the single focus indicator.
+  11. .pf-v6-c-input-group .pf-v6-c-button min-height -> neither InputGroup nor Button has a height variable; keeps the password toggle as tall as the 2.75rem inputs.
+  12. .pf-v6-c-button.pf-m-primary/secondary/tertiary gradient, glass, min-height, translate -> Button has background-color and border variables but none for gradients, backdrop-filter, height or transforms.
+  13. .pf-v6-c-form__helper-text .pf-m-error color -> HelperText has no error text-colour variable (only icon colour and weight).
+  14. .pf-v6-c-title letter-spacing/overflow-wrap -> Title has size/weight/line-height variables but none for tracking or wrapping.
+  15. a/button/input/... :focus-visible outline -> global WCAG 2.1 AA focus ring; PatternFly 6 ships no global focus-outline colour variable.
+  16. #kc-header-wrapper.lockhead-brand color !important -> keycloak.v3 sets `color: #fff !important` on that id, so colour changes on the same element must also use !important (the only !important in this file).
+  17. .kc-login-aside, .lockhead-* and legacy .kc-logo-text rules -> Lockhead's own markup from the login .ftl templates, not PatternFly components; styled directly with tokens. */
+
 :root {
-    --lockhead-brand-primary: #0f4c81;
-    --lockhead-brand-primary-hover: #0a355c;
-    --lockhead-brand-accent: #1d70b8;
-    --lockhead-hero-start: #08203e;
-    --lockhead-hero-end: #0f4c81;
-    --lockhead-surface: #ffffff;
-    --lockhead-surface-subtle: #f8fafc;
-    --lockhead-bg: #eef2f6;
+    /* Configurable brand tokens (paired with theme.properties overrides) */
+    --lockhead-brand-primary: #b91c1c;
+    --lockhead-brand-primary-hover: #991b1b;
+    --lockhead-brand-accent: #dc2626;
+    --lockhead-focus-ring: #b91c1c;
+
+    /* Typography */
+    --lockhead-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* Liquid glass surface system */
+    --lockhead-glass-bg: rgba(255, 255, 255, 0.74);
+    --lockhead-glass-blur: blur(24px) saturate(180%);
+    --lockhead-glass-border: rgba(255, 255, 255, 0.9);
+    --lockhead-glass-ring: 0 0 0 1px rgba(15, 23, 42, 0.06);
+    --lockhead-glass-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --lockhead-glass-fallback-bg: rgba(255, 255, 255, 0.95);
+    --lockhead-card-radius-lg: 1.75rem;
+    --lockhead-card-radius-md: 1.25rem;
+
+    /* Ambient page background mesh (crimson and sky-blue orbs over pearl-slate) */
+    --lockhead-bg-gradient: radial-gradient(52rem 52rem at 12% 8%, rgba(185, 28, 28, 0.07) 0%, rgba(185, 28, 28, 0) 60%),
+        radial-gradient(46rem 46rem at 88% 12%, rgba(14, 116, 144, 0.07) 0%, rgba(14, 116, 144, 0) 62%),
+        radial-gradient(60rem 60rem at 80% 94%, rgba(185, 28, 28, 0.05) 0%, rgba(185, 28, 28, 0) 58%),
+        linear-gradient(160deg, #f1f5f9 0%, #f8fafc 100%);
+    --lockhead-bg-gradient-dark: radial-gradient(52rem 52rem at 12% 8%, rgba(153, 27, 27, 0.22) 0%, rgba(153, 27, 27, 0) 60%),
+        radial-gradient(46rem 46rem at 88% 12%, rgba(14, 116, 144, 0.16) 0%, rgba(14, 116, 144, 0) 62%),
+        linear-gradient(160deg, #060b16 0%, #0b1424 100%);
+
+    /* Aside panel and dividers */
+    --lockhead-aside-gradient: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(248, 250, 252, 0.72) 100%);
+    --lockhead-divider: rgba(226, 232, 240, 0.8);
+    --lockhead-footer-bg: rgba(248, 250, 252, 0.55);
+    --lockhead-footer-blur: blur(10px);
+
+    /* Feature mini-cards inside the aside */
+    --lockhead-mini-card-bg: rgba(255, 255, 255, 0.88);
+    --lockhead-mini-card-border: rgba(226, 232, 240, 0.85);
+    --lockhead-mini-card-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    --lockhead-mini-card-hover-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+
+    /* Aside brand icon */
+    --lockhead-aside-icon-bg: rgba(185, 28, 28, 0.1);
+    --lockhead-aside-icon-border: rgba(185, 28, 28, 0.18);
+    --lockhead-brand-shadow: 0 2px 6px rgba(185, 28, 28, 0.25);
+
+    /* Amber policy callout */
+    --lockhead-notice-bg: rgba(254, 252, 232, 0.92);
+    --lockhead-notice-border: #fde68a;
+    --lockhead-notice-text: #92400e;
+    --lockhead-notice-shadow: 0 4px 12px rgba(180, 83, 9, 0.05);
+    --lockhead-policy-icon-bg: rgba(217, 119, 6, 0.14);
+
+    /* Semantic icon badges: crimson, emerald, amber */
+    --lockhead-badge-brand: #b91c1c;
+    --lockhead-badge-brand-bg: rgba(185, 28, 28, 0.12);
+    --lockhead-badge-brand-border: rgba(185, 28, 28, 0.22);
+    --lockhead-badge-success: #15803d;
+    --lockhead-badge-success-bg: rgba(21, 128, 61, 0.12);
+    --lockhead-badge-success-border: rgba(21, 128, 61, 0.22);
+    --lockhead-badge-warning: #d97706;
+    --lockhead-badge-warning-bg: rgba(217, 119, 6, 0.12);
+    --lockhead-badge-warning-border: rgba(217, 119, 6, 0.22);
+
+    /* Language switcher pills */
+    --lockhead-switcher-bg: rgba(255, 255, 255, 0.72);
+    --lockhead-switcher-blur: blur(12px) saturate(160%);
+    --lockhead-switcher-shadow: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --lockhead-locale-hover-bg: rgba(185, 28, 28, 0.08);
+    --lockhead-locale-active-text: #ffffff;
+    --lockhead-locale-active-shadow: 0 2px 6px rgba(185, 28, 28, 0.35);
+
+    /* Inputs */
+    --lockhead-input-bg: rgba(255, 255, 255, 0.9);
+    --lockhead-input-border: #cbd5e1;
+    --lockhead-input-hover-border: #94a3b8;
+    --lockhead-input-blur: blur(6px);
+    --lockhead-input-inset-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+    --lockhead-input-focus-ring: 0 0 0 3px rgba(185, 28, 28, 0.16);
+    --lockhead-placeholder: #94a3b8;
+    --lockhead-autofill-bg: rgba(255, 255, 255, 0.96);
+    --lockhead-autofill-text: #0f172a;
+
+    /* Buttons */
+    --lockhead-primary-gradient: linear-gradient(180deg, var(--lockhead-brand-accent) 0%, var(--lockhead-brand-primary) 100%);
+    --lockhead-primary-gradient-hover: linear-gradient(180deg, var(--lockhead-brand-primary) 0%, var(--lockhead-brand-primary-hover) 100%);
+    --lockhead-primary-glow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px -6px rgba(185, 28, 28, 0.45);
+    --lockhead-primary-glow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 26px -6px rgba(185, 28, 28, 0.55);
+    --lockhead-primary-glow-active: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px -4px rgba(185, 28, 28, 0.45);
+    --lockhead-secondary-bg: rgba(255, 255, 255, 0.72);
+    --lockhead-secondary-blur: blur(8px);
+    --lockhead-secondary-border: #cbd5e1;
+    --lockhead-secondary-border-hover: #94a3b8;
+    --lockhead-button-text: #ffffff;
+
+    /* Alerts */
+    --lockhead-alert-bg: rgba(255, 255, 255, 0.72);
+
+    /* Text and semantic colours */
     --lockhead-text: #0f172a;
+    --lockhead-text-secondary: #334155;
     --lockhead-text-muted: #475569;
-    --lockhead-border: #cbd5e1;
-    --lockhead-border-subtle: #e2e8f0;
-    --lockhead-focus-ring: #0f4c81;
     --lockhead-danger: #b91c1c;
     --lockhead-warning: #b45309;
     --lockhead-success: #15803d;
+
+    /* Desktop form column metrics (tested contract) */
     --lockhead-form-min-width: 26.25rem; /* 420px */
     --lockhead-form-max-width: 28.75rem; /* 460px */
-    --keycloak-card-top-color: var(--lockhead-brand-primary);
+
+    /* Keycloak v3 theme integration: no card bar on the login main panel */
+    --keycloak-card-top-color: transparent;
+
+    /* PatternFly global tokens mapped to brand (links, brands, focuses, check accents) */
     --pf-t--global--color--brand--default: var(--lockhead-brand-primary);
     --pf-t--global--color--brand--hover: var(--lockhead-brand-primary-hover);
+    --pf-t--global--text--color--link--default: var(--lockhead-brand-primary);
+    --pf-t--global--text--color--link--hover: var(--lockhead-brand-primary-hover);
 }
 
+/* Dark adaptation of the glass system (tokens flip; the rules below are unchanged) */
 .pf-v6-theme-dark {
-    --lockhead-surface: #0f172a;
-    --lockhead-surface-subtle: #1e293b;
-    --lockhead-bg: #060b16;
+    --lockhead-brand-shadow: 0 2px 6px rgba(248, 113, 113, 0.25);
+    --lockhead-glass-bg: rgba(15, 23, 42, 0.66);
+    --lockhead-glass-border: rgba(148, 163, 184, 0.22);
+    --lockhead-glass-ring: 0 0 0 1px rgba(148, 163, 184, 0.10);
+    --lockhead-glass-shadow: 0 24px 60px -15px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(148, 163, 184, 0.14);
+    --lockhead-glass-fallback-bg: rgba(15, 23, 42, 0.92);
+    --lockhead-aside-gradient: linear-gradient(155deg, rgba(30, 41, 59, 0.58) 0%, rgba(15, 23, 42, 0.34) 100%);
+    --lockhead-divider: rgba(148, 163, 184, 0.18);
+    --lockhead-footer-bg: rgba(15, 23, 42, 0.35);
+    --lockhead-mini-card-bg: rgba(30, 41, 59, 0.55);
+    --lockhead-mini-card-border: rgba(148, 163, 184, 0.2);
+    --lockhead-aside-icon-bg: rgba(248, 113, 113, 0.1);
+    --lockhead-aside-icon-border: rgba(248, 113, 113, 0.18);
+    --lockhead-notice-bg: rgba(113, 63, 18, 0.38);
+    --lockhead-notice-border: rgba(253, 230, 138, 0.45);
+    --lockhead-notice-text: #fde68a;
+    --lockhead-badge-brand: #f87171;
+    --lockhead-badge-brand-bg: rgba(248, 113, 113, 0.12);
+    --lockhead-badge-brand-border: rgba(248, 113, 113, 0.22);
+    --lockhead-badge-success: #4ade80;
+    --lockhead-badge-success-bg: rgba(74, 222, 128, 0.12);
+    --lockhead-badge-success-border: rgba(74, 222, 128, 0.22);
+    --lockhead-badge-warning: #fbbf24;
+    --lockhead-badge-warning-bg: rgba(251, 191, 36, 0.12);
+    --lockhead-badge-warning-border: rgba(251, 191, 36, 0.22);
+    --lockhead-switcher-bg: rgba(15, 23, 42, 0.55);
+    --lockhead-switcher-shadow: 0 0 0 1px rgba(148, 163, 184, 0.10), 0 4px 12px rgba(2, 6, 23, 0.4);
+    --lockhead-locale-hover-bg: rgba(248, 113, 113, 0.12);
+    --lockhead-input-bg: rgba(15, 23, 42, 0.55);
+    --lockhead-input-border: #334155;
+    --lockhead-input-hover-border: #94a3b8;
+    --lockhead-input-focus-ring: 0 0 0 3px rgba(248, 113, 113, 0.28);
+    --lockhead-autofill-bg: rgba(15, 23, 42, 0.96);
+    --lockhead-autofill-text: #f8fafc;
+    --lockhead-secondary-bg: rgba(15, 23, 42, 0.55);
+    --lockhead-secondary-border: #334155;
+    --lockhead-secondary-border-hover: #94a3b8;
+    --lockhead-alert-bg: rgba(30, 41, 59, 0.55);
     --lockhead-text: #f8fafc;
+    --lockhead-text-secondary: #cbd5e1;
     --lockhead-text-muted: #94a3b8;
-    --lockhead-border: #334155;
-    --lockhead-border-subtle: #1e293b;
-    --lockhead-focus-ring: #60a5fa;
+    --lockhead-focus-ring: #f87171;
 }
 
+/* Exception 1: ambient background mesh and document base styles (no PF component). */
 .login-pf body,
 body#keycloak-bg {
-    background: radial-gradient(circle at 15% 15%, #dbeafe 0%, #eef2f6 48%, #e2e8f0 100%) !important;
-    background-image: radial-gradient(circle at 15% 15%, #dbeafe 0%, #eef2f6 48%, #e2e8f0 100%) !important;
+    background: var(--lockhead-bg-gradient);
+    background-attachment: fixed;
     color: var(--lockhead-text);
+    font-family: var(--lockhead-font-family);
     min-height: 100vh;
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
 }
 
 .pf-v6-theme-dark .login-pf body,
 .pf-v6-theme-dark body#keycloak-bg {
-    background: radial-gradient(circle at 15% 15%, #0f2942 0%, #091122 55%, #050914 100%) !important;
+    background: var(--lockhead-bg-gradient-dark);
+    background-attachment: fixed;
 }
 
-/* Base single-column layout from 360px upward */
+/* Login shell: fluid padding from 360px upward, always vertically centered.
+   Exception 2: no variables for centering or viewport-height units. */
 .pf-v6-c-login {
-    min-height: 100vh;
-    padding: 1.25rem;
-    box-sizing: border-box;
-    display: flex;
+    --pf-v6-c-login--PaddingBlockStart: clamp(0.75rem, 3vw, 1.5rem);
+    --pf-v6-c-login--PaddingBlockEnd: clamp(0.75rem, 3vw, 1.5rem);
+    --pf-v6-c-login__container--MaxWidth: 30rem;
+    --pf-v6-c-login__header--PaddingInlineStart: clamp(1.25rem, 5vw, 2rem);
+    --pf-v6-c-login__header--PaddingInlineEnd: clamp(1.25rem, 5vw, 2rem);
+    --pf-v6-c-login__main-header--PaddingBlockStart: 1.75rem;
+    --pf-v6-c-login__main-header--PaddingBlockEnd: 0.75rem;
+    --pf-v6-c-login__main-header--PaddingInlineStart: clamp(1.25rem, 5vw, 2.25rem);
+    --pf-v6-c-login__main-header--PaddingInlineEnd: clamp(1.25rem, 5vw, 2.25rem);
+    --pf-v6-c-login__main-body--PaddingBlockEnd: 1.75rem;
+    --pf-v6-c-login__main-body--PaddingInlineStart: clamp(1.25rem, 5vw, 2.25rem);
+    --pf-v6-c-login__main-body--PaddingInlineEnd: clamp(1.25rem, 5vw, 2.25rem);
     align-items: center;
-    justify-content: center;
-    background: transparent !important;
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* Exception 2: Login has block padding variables only; keep a gutter around the card on phones. */
+    padding-inline: clamp(0.75rem, 3vw, 1.5rem);
+    box-sizing: border-box;
 }
 
+/* Exception 3: the one glass card (mobile-first single column, header/main/aside). */
 .pf-v6-c-login__container {
     width: 100%;
-    max-width: var(--lockhead-form-max-width);
     min-width: 0;
     margin: 0 auto;
     display: grid;
@@ -73,159 +246,285 @@ body#keycloak-bg {
         "header"
         "main"
         "aside";
-    gap: 1rem;
-    box-sizing: border-box;
+    background: var(--lockhead-glass-bg);
+    -webkit-backdrop-filter: var(--lockhead-glass-blur);
+    backdrop-filter: var(--lockhead-glass-blur);
+    border: 1px solid var(--lockhead-glass-border);
+    border-radius: var(--lockhead-card-radius-lg);
+    box-shadow: var(--lockhead-glass-ring), var(--lockhead-glass-shadow);
+    overflow: hidden;
 }
 
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+    .pf-v6-c-login__container {
+        background: var(--lockhead-glass-fallback-bg);
+    }
+}
+
+/* Exception 4: page brand header (mobile and tablet; hidden on desktop split layout). */
 .pf-v6-c-login__header {
     grid-area: header;
-    margin-bottom: 0.25rem;
+    padding-block-start: 1.75rem;
+    padding-block-end: 0.25rem;
+    min-width: 0;
 }
 
+/* Exception 5: the form panel is a transparent surface inside the container card. */
 .pf-v6-c-login__main {
     grid-area: main;
     width: 100%;
     min-width: 0;
-    background-color: var(--lockhead-surface);
-    color: var(--lockhead-text);
-    border: 1px solid var(--lockhead-border-subtle);
-    border-top: 4px solid var(--lockhead-brand-primary);
-    border-radius: 1rem;
-    box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
-    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    overflow: hidden;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
-/* Override PatternFly's narrow 2-column main-header so language pills sit at top-right and title gets 100% width */
+/* Exception 6: language pills on top, full-width bold title below. */
 .pf-v6-c-login__main-header {
-    display: flex !important;
-    flex-direction: column-reverse !important;
-    align-items: stretch !important;
-    gap: 1rem !important;
-    padding: 2rem 2.25rem 0.75rem 2.25rem !important;
-    border-bottom: none !important;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 1rem;
 }
 
-.pf-v6-c-login__main-header .pf-v6-c-title,
-#kc-page-title {
-    font-size: 1.625rem !important;
-    font-weight: 700 !important;
-    line-height: 1.25 !important;
-    letter-spacing: -0.02em;
-    color: var(--lockhead-text) !important;
-    margin: 0 !important;
-}
-
+/* Exception 7: no body padding-block-start variable. */
 .pf-v6-c-login__main-body {
-    padding: 0.75rem 2.25rem 1.75rem 2.25rem !important;
+    padding-block-start: 0.75rem;
+    min-width: 0;
 }
 
-.pf-v6-c-login__main-footer {
-    padding: 0 !important;
-    margin: 0 !important;
+/* Page title: clamp and bold via Title variables; Exception 14 for tracking/wrap. */
+.pf-v6-c-title {
+    --pf-v6-c-title--m-3xl--FontSize: clamp(1.35rem, 2vw, 1.65rem);
+    --pf-v6-c-title--m-3xl--FontWeight: 800;
+    --pf-v6-c-title--m-3xl--LineHeight: 1.22;
 }
 
-/* Dark navy hero panel on the left */
+.pf-v6-c-login__main-header .pf-v6-c-title {
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+/* Left intro column: frosted panel, stacked below the form on small screens.
+   Exception 17: Lockhead markup (kc-login-aside + pf-v6-c-content combo). */
 .kc-login-aside {
     grid-area: aside;
     min-width: 0;
-    background: linear-gradient(145deg, var(--lockhead-hero-start) 0%, var(--lockhead-hero-end) 100%);
-    color: #ffffff;
-    border-radius: 1rem;
-    padding: 2rem;
-    box-sizing: border-box;
-    box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.18);
+    background: var(--lockhead-aside-gradient);
+    border-top: 1px solid var(--lockhead-divider);
+    padding: 1.65rem clamp(1.25rem, 5vw, 1.75rem) 1.75rem;
+    align-self: stretch;
     position: relative;
-    overflow: hidden;
+    --pf-v6-c-content--Color: var(--lockhead-text);
 }
 
-.kc-login-aside::before {
-    content: "";
-    position: absolute;
-    top: -5rem;
-    right: -5rem;
-    width: 16rem;
-    height: 16rem;
+/* Aside inner scaffolding (Lockhead markup) */
+.lockhead-aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    height: 100%;
+    gap: 1.5rem;
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+/* Brand row inside the aside (shown on desktop, where the page header is hidden) */
+.lockhead-aside__brand {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.lockhead-aside__brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.875rem;
+    background: var(--lockhead-aside-icon-bg);
+    border: 1px solid var(--lockhead-aside-icon-border);
+    color: var(--lockhead-badge-brand);
+    flex-shrink: 0;
+}
+
+.lockhead-aside__brand-icon svg {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.lockhead-aside__brand-logo {
+    height: 2.25rem;
+    width: auto;
+    max-width: 9rem;
+    object-fit: contain;
+}
+
+.lockhead-aside__brand-name {
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--lockhead-text);
+    overflow-wrap: anywhere;
+}
+
+/* Legacy kc-logo-text markup sometimes produced by realm.displayNameHtml */
+.lockhead-aside__brand-name .kc-logo-text,
+.lockhead-brand__title .kc-logo-text {
+    background-image: none;
+    width: auto;
+    height: auto;
+    margin: 0;
+    display: inline;
+}
+
+.lockhead-aside__brand-name .kc-logo-text span,
+.lockhead-brand__title .kc-logo-text span {
+    display: inline;
+}
+
+.lockhead-aside__title {
+    font-size: clamp(1.3rem, 2vw, 1.5rem);
+    font-weight: 800;
+    color: var(--lockhead-text);
+    margin: 0 0 0.625rem 0;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.lockhead-aside__subtitle {
+    font-size: 0.96875rem;
+    color: var(--lockhead-text-muted);
+    margin: 0 0 1.25rem 0;
+    line-height: 1.55;
+}
+
+/* Feature list: elevated liquid-glass mini-cards */
+.kc-login-aside .lockhead-aside__list {
+    list-style: none;
+    padding: 0;
+    padding-inline-start: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.kc-login-aside .lockhead-aside__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--lockhead-text-secondary);
+    background: var(--lockhead-mini-card-bg);
+    border: 1px solid var(--lockhead-mini-card-border);
+    border-radius: 14px;
+    box-shadow: var(--lockhead-mini-card-shadow);
+    list-style: none;
+    margin: 0;
+    padding: 0.75rem 0.875rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kc-login-aside .lockhead-aside__item:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--lockhead-mini-card-hover-shadow);
+}
+
+/* Semantic icon badges: crimson, emerald, amber */
+.lockhead-aside__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.05rem;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.lockhead-aside__badge svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.lockhead-aside__badge--brand {
+    background: var(--lockhead-badge-brand-bg);
+    border: 1px solid var(--lockhead-badge-brand-border);
+    color: var(--lockhead-badge-brand);
+}
+
+.lockhead-aside__badge--success {
+    background: var(--lockhead-badge-success-bg);
+    border: 1px solid var(--lockhead-badge-success-border);
+    color: var(--lockhead-badge-success);
+}
+
+.lockhead-aside__badge--warning {
+    background: var(--lockhead-badge-warning-bg);
+    border: 1px solid var(--lockhead-badge-warning-border);
+    color: var(--lockhead-badge-warning);
+}
+
+/* Warm amber policy callout banner */
+.lockhead-aside__policy {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--lockhead-notice-text);
+    background: var(--lockhead-notice-bg);
+    border: 1px solid var(--lockhead-notice-border);
+    border-radius: 12px;
+    padding: 0.75rem 0.875rem;
+    margin: 0;
+    box-shadow: var(--lockhead-notice-shadow);
+    overflow-wrap: anywhere;
+}
+
+.lockhead-aside__policy-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
     border-radius: 9999px;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
-    pointer-events: none;
+    background: var(--lockhead-policy-icon-bg);
+    color: var(--lockhead-badge-warning);
+    flex-shrink: 0;
+    margin-top: 0.0625rem;
 }
 
-/* Desktop two-column split card layout: left intro column, right form 420-460px */
-@media (min-width: 60rem) {
-    .pf-v6-c-login {
-        padding: 2.5rem;
-    }
-
-    .pf-v6-c-login__container,
-    .pf-v6-c-login__container:has(.kc-login-aside) {
-        max-width: 60rem;
-        grid-template-columns: minmax(22rem, 1fr) minmax(var(--lockhead-form-min-width), var(--lockhead-form-max-width));
-        grid-template-areas:
-            "aside main";
-        align-items: stretch;
-        gap: 0;
-        border-radius: 1.125rem;
-        box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.18), 0 8px 20px -6px rgba(15, 23, 42, 0.08);
-        overflow: hidden;
-        border: 1px solid rgba(15, 23, 42, 0.08);
-        background-color: var(--lockhead-surface);
-    }
-
-    /* Brand header is already integrated inside the left hero aside on desktop */
-    .pf-v6-c-login__header {
-        display: none;
-    }
-
-    .kc-login-aside {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 2.75rem 2.5rem;
-        border-radius: 0;
-        box-shadow: none;
-    }
-
-    .pf-v6-c-login__main {
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
-        padding-top: 0.25rem;
-    }
+.lockhead-aside__policy-icon svg {
+    width: 0.8125rem;
+    height: 0.8125rem;
 }
 
-/* Small viewports down to 360px */
-@media (max-width: 26rem) {
-    .pf-v6-c-login {
-        padding: 0.75rem;
-    }
-
-    .pf-v6-c-login__main-header {
-        padding: 1.25rem 1.25rem 0.5rem 1.25rem !important;
-    }
-
-    .pf-v6-c-login__main-body {
-        padding: 0.5rem 1.25rem 1.25rem 1.25rem !important;
-    }
-
-    .kc-login-aside {
-        padding: 1.5rem 1.25rem;
-    }
-}
-
-/* Mobile Brand header */
+/* Mobile brand header (page header row).
+   Exception 16: keycloak.v3 forces color #fff !important on #kc-header-wrapper. */
 #kc-header-wrapper.lockhead-brand {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     gap: 0.625rem;
     font-size: 1.25rem;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.01em;
     text-transform: none;
+    line-height: 1.2;
     color: var(--lockhead-text) !important;
     text-align: left;
     padding: 0.25rem 0;
@@ -243,6 +542,7 @@ body#keycloak-bg {
     width: 1.875rem;
     height: 1.875rem;
     color: var(--lockhead-brand-primary);
+    filter: drop-shadow(var(--lockhead-brand-shadow));
     flex-shrink: 0;
 }
 
@@ -250,129 +550,19 @@ body#keycloak-bg {
     color: var(--lockhead-text);
 }
 
-/* Left Hero Aside Panel */
-.lockhead-aside {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-    gap: 2rem;
-    position: relative;
-    z-index: 1;
-}
-
-.lockhead-aside__brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-}
-
-.lockhead-aside__brand-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.625rem;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #ffffff;
-    flex-shrink: 0;
-}
-
-.lockhead-aside__brand-icon svg {
-    width: 1.375rem;
-    height: 1.375rem;
-}
-
-.lockhead-aside__brand-logo {
-    height: 2.25rem;
-    width: auto;
-}
-
-.lockhead-aside__brand-name {
-    font-size: 1.375rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: #ffffff;
-}
-
-.lockhead-aside__title {
-    font-size: 1.625rem;
-    font-weight: 700;
-    color: #ffffff !important;
-    margin: 0 0 0.75rem 0;
-    line-height: 1.28;
-    letter-spacing: -0.02em;
-}
-
-.lockhead-aside__subtitle {
-    font-size: 0.96875rem;
-    color: rgba(241, 245, 249, 0.86) !important;
-    margin: 0 0 1.5rem 0;
-    line-height: 1.55;
-}
-
-.lockhead-aside__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 0.75rem;
-}
-
-.lockhead-aside__item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    font-size: 0.9rem;
-    line-height: 1.45;
-    color: rgba(255, 255, 255, 0.95) !important;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 0.625rem;
-    padding: 0.75rem 0.875rem;
-}
-
-.lockhead-aside__badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.375rem;
-    height: 1.375rem;
-    margin-top: 0.05rem;
-    border-radius: 9999px;
-    background-color: rgba(56, 189, 248, 0.22);
-    color: #7dd3fc;
-    flex-shrink: 0;
-}
-
-.lockhead-aside__badge svg {
-    width: 0.875rem;
-    height: 0.875rem;
-}
-
-.lockhead-aside__policy {
-    font-size: 0.8125rem;
-    line-height: 1.45;
-    color: rgba(241, 245, 249, 0.9) !important;
-    background-color: rgba(15, 23, 42, 0.32);
-    border-left: 3px solid #38bdf8;
-    padding: 0.75rem 0.875rem;
-    margin: 0;
-    border-radius: 0.375rem;
-}
-
-/* Compact Segmented Language Switcher */
+/* Pill-shaped liquid-glass language switcher (Lockhead markup) */
 .lockhead-language-switcher {
     display: inline-flex;
     align-items: center;
     align-self: flex-end;
     gap: 0.375rem;
-    background-color: var(--lockhead-surface-subtle);
-    border: 1px solid var(--lockhead-border-subtle);
+    background: var(--lockhead-switcher-bg);
+    border: 1px solid var(--lockhead-glass-border);
     border-radius: 9999px;
-    padding: 0.2rem 0.3rem 0.2rem 0.55rem;
+    box-shadow: var(--lockhead-switcher-shadow);
+    -webkit-backdrop-filter: var(--lockhead-switcher-blur);
+    backdrop-filter: var(--lockhead-switcher-blur);
+    padding: 0.25rem 0.4rem 0.25rem 0.7rem;
 }
 
 .lockhead-language-switcher__globe {
@@ -396,71 +586,164 @@ body#keycloak-bg {
 }
 
 .lockhead-locale-link {
-    display: inline-block;
-    padding: 0.2rem 0.6rem;
-    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.35;
     color: var(--lockhead-text-muted);
     background-color: transparent;
     border-radius: 9999px;
     text-decoration: none;
-    transition: all 0.15s ease;
+    transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     white-space: nowrap;
 }
 
 .lockhead-locale-link:hover {
     color: var(--lockhead-brand-primary);
-    background-color: rgba(15, 76, 129, 0.08);
+    background-color: var(--lockhead-locale-hover-bg);
 }
 
 .lockhead-locale-link[aria-current="true"] {
     background-color: var(--lockhead-brand-primary);
-    color: #ffffff;
-    box-shadow: 0 1px 3px rgba(15, 76, 129, 0.25);
+    color: var(--lockhead-locale-active-text);
+    box-shadow: var(--lockhead-locale-active-shadow);
 }
 
-/* Form controls & buttons */
-.pf-v6-c-form__group {
-    margin-bottom: 1.125rem;
+@media (pointer: coarse) {
+    .lockhead-locale-link {
+        min-height: 2.75rem;
+        padding: 0.45rem 0.9rem;
+    }
 }
 
-.pf-v6-c-form__label-text {
-    color: var(--lockhead-text);
-    font-weight: 600;
-    font-size: 0.875rem;
+/* Forms: spacing and labels via Form variables */
+.pf-v6-c-form {
+    --pf-v6-c-form--GridGap: 1.125rem;
+    --pf-v6-c-form__label--FontSize: 0.875rem;
+    --pf-v6-c-form__label-text--FontWeight: 600;
 }
 
-.pf-v6-c-form-control input {
-    border-radius: 0.5rem;
-    min-height: 2.625rem;
-    font-size: 0.9375rem;
-}
-
-.pf-v6-c-button.pf-m-primary {
-    background: linear-gradient(180deg, var(--lockhead-brand-accent) 0%, var(--lockhead-brand-primary) 100%);
-    border: none;
-    border-radius: 0.5rem !important;
+/* Glass form controls via FormControl variables: the ::before/::after rings,
+   hover, error/success/warning, placeholder and disabled states keep working.
+   Exception 8: no variables for blur, inset shadow or the 2.75rem height. */
+.pf-v6-c-form-control {
+    --pf-v6-c-form-control--BackgroundColor: var(--lockhead-input-bg);
+    --pf-v6-c-form-control--BorderRadius: 9999px;
+    --pf-v6-c-form-control--Color: var(--lockhead-text);
+    --pf-v6-c-form-control--FontSize: 0.9375rem;
+    --pf-v6-c-form-control--m-placeholder--Color: var(--lockhead-placeholder);
+    --pf-v6-c-form-control--before--BorderColor: var(--lockhead-input-border);
+    --pf-v6-c-form-control--hover--after--BorderColor: var(--lockhead-input-hover-border);
+    --pf-v6-c-form-control--m-error--after--BorderColor: var(--lockhead-danger);
+    --pf-v6-c-form-control--m-error--hover--after--BorderColor: var(--lockhead-danger);
+    --pf-v6-c-form-control--m-warning--after--BorderColor: var(--lockhead-warning);
+    --pf-v6-c-form-control--m-success--after--BorderColor: var(--lockhead-success);
+    --pf-v6-c-form-control--PaddingBlockStart--base: 0.5rem;
+    --pf-v6-c-form-control--PaddingBlockEnd--base: 0.5rem;
+    --pf-v6-c-form-control--PaddingInlineStart--base: 1.125rem;
+    --pf-v6-c-form-control--PaddingInlineEnd--base: 1.125rem;
+    -webkit-backdrop-filter: var(--lockhead-input-blur);
+    backdrop-filter: var(--lockhead-input-blur);
+    box-shadow: var(--lockhead-input-inset-shadow);
     min-height: 2.75rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #ffffff;
-    box-shadow: 0 2px 6px rgba(15, 76, 129, 0.25);
-    transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    min-width: 0;
+}
+
+/* Textareas are multi-line: soften the pill (root + modifier, both are the root class) */
+.pf-v6-c-form-control.pf-m-textarea {
+    --pf-v6-c-form-control--BorderRadius: 18px;
+}
+
+/* Crimson focus ring: the wrapper glows while the fallback UA ring is suppressed
+   (Exception 10) so exactly one focus indicator is visible. */
+.pf-v6-c-form-control:focus-within {
+    --pf-v6-c-form-control--before--BorderColor: var(--lockhead-brand-primary);
+    --pf-v6-c-form-control--after--BorderColor: var(--lockhead-brand-primary);
+    box-shadow: var(--lockhead-input-focus-ring), var(--lockhead-input-inset-shadow);
+}
+
+/* Exception 10: single focus indicator (see the focus-within rule above). */
+.pf-v6-c-form-control > :is(input, select, textarea):focus-visible {
+    outline: none;
+}
+
+/* Exception 9: browser autofill can only be matched on the input itself. */
+.pf-v6-c-form-control input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--lockhead-autofill-bg) inset;
+    -webkit-text-fill-color: var(--lockhead-autofill-text);
+}
+
+/* Exception 11: keep input-group buttons as tall as the pill inputs. */
+.pf-v6-c-input-group .pf-v6-c-button {
+    min-height: 2.75rem;
+}
+
+/* Exception 13: HelperText has an error icon colour but no error text colour. */
+.pf-v6-c-form__helper-text .pf-m-error {
+    color: var(--lockhead-danger);
+}
+
+/* Buttons: pill radius and weight via Button variables. */
+.pf-v6-c-button {
+    --pf-v6-c-button--BorderRadius: 9999px;
+    --pf-v6-c-button--FontWeight: 600;
+}
+
+/* Glass secondary and tertiary buttons (Exceptions 12) */
+.pf-v6-c-button.pf-m-secondary,
+.pf-v6-c-button.pf-m-tertiary {
+    --pf-v6-c-button--m-secondary--BorderColor: var(--lockhead-secondary-border);
+    --pf-v6-c-button--m-secondary--hover--BorderColor: var(--lockhead-secondary-border-hover);
+    --pf-v6-c-button--m-tertiary--BorderColor: var(--lockhead-secondary-border);
+    --pf-v6-c-button--m-tertiary--hover--BorderColor: var(--lockhead-secondary-border-hover);
+    background: var(--lockhead-secondary-bg);
+    -webkit-backdrop-filter: var(--lockhead-secondary-blur);
+    backdrop-filter: var(--lockhead-secondary-blur);
+    min-height: 2.75rem;
+}
+
+/* Pill-shaped crimson primary submit with specular gradient (Exceptions 12). */
+.pf-v6-c-button.pf-m-primary {
+    --pf-v6-c-button--m-primary--BackgroundColor: var(--lockhead-brand-primary);
+    --pf-v6-c-button--m-primary--hover--BackgroundColor: var(--lockhead-brand-primary-hover);
+    --pf-v6-c-button--m-primary--m-clicked--BackgroundColor: var(--lockhead-brand-primary-hover);
+    --pf-v6-c-button--m-primary--Color: var(--lockhead-button-text);
+    --pf-v6-c-button--m-primary--hover--Color: var(--lockhead-button-text);
+    background-image: var(--lockhead-primary-gradient);
+    box-shadow: var(--lockhead-primary-glow);
+    min-height: 2.875rem;
+    font-weight: 700;
+    transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
 .pf-v6-c-button.pf-m-primary:hover,
 .pf-v6-c-button.pf-m-primary:focus-visible {
-    background: var(--lockhead-brand-primary-hover);
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(15, 76, 129, 0.32);
+    background-image: var(--lockhead-primary-gradient-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--lockhead-primary-glow-hover);
 }
 
-/* Footer inside right card */
+.pf-v6-c-button.pf-m-primary:active {
+    transform: translateY(0);
+    box-shadow: var(--lockhead-primary-glow-active);
+}
+
+/* Alerts ride the glass surface via Alert variables. */
+.pf-v6-c-alert {
+    --pf-v6-c-alert--BorderRadius: 12px;
+    --pf-v6-c-alert--BackgroundColor: var(--lockhead-alert-bg);
+}
+
+/* Frosted footer inside the form panel (Lockhead markup) */
 .lockhead-footer {
-    border-top: 1px solid var(--lockhead-border-subtle);
-    background-color: var(--lockhead-surface-subtle);
-    padding: 1rem 2.25rem 1.25rem 2.25rem;
+    border-top: 1px solid var(--lockhead-divider);
+    background: var(--lockhead-footer-bg);
+    -webkit-backdrop-filter: var(--lockhead-footer-blur);
+    backdrop-filter: var(--lockhead-footer-blur);
+    padding: 1rem clamp(1.25rem, 5vw, 2.25rem) 1.25rem;
     font-size: 0.78125rem;
     line-height: 1.45;
     color: var(--lockhead-text-muted);
@@ -473,13 +756,210 @@ body#keycloak-bg {
     margin: 0;
 }
 
-/* WCAG 2.1 AA contrast & keyboard focus indicators */
+/* Tablet (40rem to 59.99rem): balanced centered glass card with compact feature grid */
+@media (min-width: 40rem) and (max-width: 59.99rem) {
+    .pf-v6-c-login {
+        --pf-v6-c-login__container--MaxWidth: 34rem;
+    }
+
+    .kc-login-aside {
+        padding: 1.5rem 1.75rem 1.75rem;
+    }
+
+    .lockhead-aside {
+        gap: 1.25rem;
+    }
+
+    .lockhead-aside__hero {
+        min-width: 0;
+    }
+
+    .kc-login-aside .lockhead-aside__list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.625rem;
+    }
+
+    .kc-login-aside .lockhead-aside__item {
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.875rem;
+        font-size: 0.8125rem;
+        line-height: 1.4;
+    }
+
+    .lockhead-aside__title {
+        margin-bottom: 0.25rem;
+    }
+
+    .lockhead-aside__subtitle {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Standard desktop / laptop (60rem+): two-column aside + form split card */
+@media (min-width: 60rem) {
+    .pf-v6-c-login {
+        --pf-v6-c-login--PaddingBlockStart: 2.5rem;
+        --pf-v6-c-login--PaddingBlockEnd: 2.5rem;
+        --pf-v6-c-login__main-header--PaddingBlockStart: 2.25rem;
+        --pf-v6-c-login__main-header--PaddingInlineStart: 2.25rem;
+        --pf-v6-c-login__main-header--PaddingInlineEnd: 2.25rem;
+        --pf-v6-c-login__main-body--PaddingInlineStart: 2.25rem;
+        --pf-v6-c-login__main-body--PaddingInlineEnd: 2.25rem;
+    }
+
+    /* Exception 3 continues: two-column split card; the :has() selector out-ranks
+       keycloak.v3's own two-column :has(.kc-login-aside) rule at 75rem. */
+    .pf-v6-c-login__container,
+    .pf-v6-c-login__container:has(.kc-login-aside) {
+        max-width: 60rem;
+        grid-template-columns: minmax(22rem, 1fr) minmax(var(--lockhead-form-min-width), var(--lockhead-form-max-width));
+        grid-template-areas:
+            "aside main";
+        align-items: stretch;
+        gap: 0;
+    }
+
+    /* Brand header moves into the aside on desktop */
+    .pf-v6-c-login__header {
+        display: none;
+    }
+
+    .kc-login-aside {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-top: none;
+        border-right: 1px solid var(--lockhead-divider);
+        padding: 2.75rem 2.5rem;
+    }
+
+    .lockhead-aside {
+        gap: 2rem;
+    }
+
+    .lockhead-aside__brand {
+        display: inline-flex;
+    }
+
+    .kc-login-aside .lockhead-aside__list {
+        gap: 0.75rem;
+    }
+
+    .kc-login-aside .lockhead-aside__item {
+        flex-direction: row;
+        font-size: 0.9rem;
+    }
+
+    .lockhead-footer {
+        padding: 1rem 2.25rem 1.25rem 2.25rem;
+    }
+}
+
+/* Ultrawide / large desktop (90rem+): generous spacing at 64rem */
+@media (min-width: 90rem) {
+    .pf-v6-c-login {
+        --pf-v6-c-login--PaddingBlockStart: 3.25rem;
+        --pf-v6-c-login--PaddingBlockEnd: 3.25rem;
+        --pf-v6-c-login__main-header--PaddingBlockStart: 2.75rem;
+        --pf-v6-c-login__main-header--PaddingBlockEnd: 1rem;
+        --pf-v6-c-login__main-header--PaddingInlineStart: 2.75rem;
+        --pf-v6-c-login__main-header--PaddingInlineEnd: 2.75rem;
+        --pf-v6-c-login__main-body--PaddingBlockEnd: 2rem;
+        --pf-v6-c-login__main-body--PaddingInlineStart: 2.75rem;
+        --pf-v6-c-login__main-body--PaddingInlineEnd: 2.75rem;
+    }
+
+    /* Exception 3 continues: 64rem card on ultrawide screens. */
+    .pf-v6-c-login__container,
+    .pf-v6-c-login__container:has(.kc-login-aside) {
+        max-width: 64rem;
+    }
+
+    /* Exception 7 continues. */
+    .pf-v6-c-login__main-body {
+        padding-block-start: 1rem;
+    }
+
+    .kc-login-aside {
+        padding: 3.25rem 2.75rem;
+    }
+
+    .lockhead-footer {
+        padding: 1.25rem 2.75rem 1.5rem 2.75rem;
+    }
+
+    .kc-login-aside .lockhead-aside__list {
+        gap: 0.875rem;
+    }
+}
+
+/* Small phones down to 360px */
+@media (max-width: 26rem) {
+    .pf-v6-c-login {
+        --pf-v6-c-login__header--PaddingInlineStart: 1.25rem;
+        --pf-v6-c-login__header--PaddingInlineEnd: 1.25rem;
+        --pf-v6-c-login__main-header--PaddingBlockStart: 1.35rem;
+        --pf-v6-c-login__main-header--PaddingBlockEnd: 0.5rem;
+        --pf-v6-c-login__main-header--PaddingInlineStart: 1.25rem;
+        --pf-v6-c-login__main-header--PaddingInlineEnd: 1.25rem;
+        --pf-v6-c-login__main-body--PaddingBlockEnd: 1.25rem;
+        --pf-v6-c-login__main-body--PaddingInlineStart: 1.25rem;
+        --pf-v6-c-login__main-body--PaddingInlineEnd: 1.25rem;
+    }
+
+    /* Exception 3 continues: softer radius on tiny screens. */
+    .pf-v6-c-login__container {
+        border-radius: var(--lockhead-card-radius-md);
+    }
+
+    .pf-v6-c-login__header {
+        padding-block-start: 1.5rem;
+    }
+
+    /* Exception 6 continues: tighter header stack. */
+    .pf-v6-c-login__main-header {
+        gap: 0.75rem;
+    }
+
+    /* Exception 7 continues. */
+    .pf-v6-c-login__main-body {
+        padding-block-start: 0.5rem;
+    }
+
+    .kc-login-aside {
+        padding: 1.35rem 1.25rem 1.5rem;
+    }
+
+    .kc-login-aside .lockhead-aside__item {
+        padding: 0.7rem 0.8rem;
+        font-size: 0.875rem;
+    }
+
+    .lockhead-aside__policy {
+        font-size: 0.8125rem;
+        padding: 0.7rem 0.8rem;
+    }
+}
+
+/* Exception 15: WCAG 2.1 AA keyboard focus indicators (kept crimson via tokens).
+   Text inputs inside form-control stay exempt via Exception 10 (wrapper ring). */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-    outline: 3px solid var(--lockhead-focus-ring) !important;
-    outline-offset: 2px !important;
+    outline: 3px solid var(--lockhead-focus-ring);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pf-v6-c-button.pf-m-primary,
+    .pf-v6-c-button.pf-m-primary:hover,
+    .kc-login-aside .lockhead-aside__item,
+    .kc-login-aside .lockhead-aside__item:hover {
+        transition: none;
+        transform: none;
+    }
 }
