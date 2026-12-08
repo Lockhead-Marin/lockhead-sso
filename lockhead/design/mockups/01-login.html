@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi" class="login-pf" data-pf="v6">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Đăng nhập · Lockhead SSO</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@patternfly/patternfly@6.2.3/patternfly.min.css">
+  <link rel="stylesheet" href="assets/css/lockhead-login.css">
+  <link rel="stylesheet" href="assets/css/lockhead-login-ext.css">
+</head>
+<!-- Keycloak login template.ftl (PF v6) with the Lockhead theme. States:
+     mh-01 login.ftl, mh-02 login.ftl + invalidUserMessage, mh-03 login.ftl + accountTemporarilyDisabled,
+     mh-04 webauthn-authenticate.ftl (privileged groups), mh-05 login-otp.ftl -->
+<body id="keycloak-bg" class="">
+<div class="pf-v6-c-login">
+  <div class="pf-v6-c-login__container">
+
+    <header id="kc-header" class="pf-v6-c-login__header">
+      <div id="kc-header-wrapper" class="pf-v6-c-brand lockhead-brand">Lockhead SSO</div>
+    </header>
+
+    <main class="pf-v6-c-login__main">
+      <div class="pf-v6-c-login__main-header">
+        <h1 class="pf-v6-c-title pf-m-3xl" id="kc-page-title" tabindex="-1" data-msg="loginAccountTitle">Đăng nhập vào tài khoản của bạn</h1>
+        <div class="lockhead-language-switcher" id="kc-locale">
+          <span class="lockhead-language-switcher__globe" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill="currentColor" d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm164 152h-74a389 389 0 0 0-30-96 201 201 0 0 1 104 96zM256 56c22 28 39 64 48 104h-96c9-40 26-76 48-104zM58 296a198 198 0 0 1 0-80h84a425 425 0 0 0 0 80zm18 56h74a389 389 0 0 0 30 96 201 201 0 0 1-104-96zm74-192H76a201 201 0 0 1 104-96 389 389 0 0 0-30 96zm106 296c-22-28-39-64-48-104h96c-9 40-26 76-48 104zm56-160h-112a372 372 0 0 1 0-80h112a372 372 0 0 1 0 80zm6 126a389 389 0 0 0 30-96h74a201 201 0 0 1-104 96zm44-152a425 425 0 0 0 0-80h84a198 198 0 0 1 0 80z"/></svg></span>
+          <ul class="lockhead-locale-links" role="list" aria-label="Ngôn ngữ" data-msg-attr="aria-label:languageLabel">
+            <li><a class="lockhead-locale-link" href="#" data-locale="vi" lang="vi" aria-current="true">Tiếng Việt</a></li>
+            <li><a class="lockhead-locale-link" href="#" data-locale="en" lang="en">English</a></li>
+            <li><a class="lockhead-locale-link" href="#" data-locale="km" lang="km">ភាសាខ្មែរ</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pf-v6-c-login__main-body">
+        <p class="lockhead-client" id="lh-client"><span class="lockhead-client__logo" aria-hidden="true">HR</span><span><span data-msg="clientPrefix">Tiếp tục tới</span> <strong>Cổng nhân sự nội bộ</strong></span></p>
+
+        <!-- ===== MH-01 / MH-02 login.ftl ===== -->
+        <section data-state="mh-01" aria-labelledby="kc-page-title">
+          <div class="pf-v6-c-alert pf-m-danger pf-m-plain pf-m-inline" id="kc-login-alert" role="alert" hidden>
+            <span class="pf-v6-c-alert__icon"><svg viewBox="0 0 512 512" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M256 8a248 248 0 1 0 0 496 248 248 0 0 0 0-496zm0 110a26 26 0 1 1 0 52 26 26 0 0 1 0-52zm34 260h-68a12 12 0 0 1 0-24h10V256h-10a12 12 0 0 1 0-24h46a12 12 0 0 1 12 12v110h10a12 12 0 0 1 0 24z"/></svg></span>
+            <p class="pf-v6-c-alert__title kc-feedback-text"><span data-msg="invalidUserMessage">Tên đăng nhập hoặc mật khẩu không đúng.</span></p>
+            <p class="pf-v6-c-alert__description" id="kc-login-attempts"></p>
+          </div>
+
+          <form id="kc-form-login" class="pf-v6-c-form" action="#" method="post" novalidate>
+            <div class="pf-v6-c-form__group">
+              <div class="pf-v6-c-form__group-label"><label class="pf-v6-c-form__label" for="username"><span class="pf-v6-c-form__label-text" data-msg="usernameOrEmail">Tên đăng nhập hoặc email công việc</span></label></div>
+              <div class="pf-v6-c-form__group-control">
+                <span class="pf-v6-c-form-control"><input id="username" name="username" type="text" autocomplete="username" autofocus aria-invalid="false" aria-describedby="input-error-username"></span>
+                <div class="pf-v6-c-form__helper-text" aria-live="polite" id="input-error-username"><div class="pf-v6-c-helper-text"></div></div>
+              </div>
+            </div>
+
+            <div class="pf-v6-c-form__group">
+              <div class="pf-v6-c-form__group-label"><label class="pf-v6-c-form__label" for="password"><span class="pf-v6-c-form__label-text" data-msg="password">Mật khẩu</span></label></div>
+              <div class="pf-v6-c-form__group-control">
+                <div class="pf-v6-c-input-group">
+                  <div class="pf-v6-c-input-group__item pf-m-fill"><span class="pf-v6-c-form-control"><input id="password" name="password" type="password" autocomplete="current-password" aria-invalid="false" aria-describedby="input-error-password"></span></div>
+                  <div class="pf-v6-c-input-group__item"><button class="pf-v6-c-button pf-m-control" type="button" aria-label="Hiện mật khẩu" aria-controls="password" aria-pressed="false" data-password-toggle data-label-show="Hiện mật khẩu" data-label-hide="Ẩn mật khẩu"><svg class="lockhead-icon" viewBox="0 0 576 512" aria-hidden="true"><path d="M288 80c-81 0-146 37-193 81-47 43-78 95-93 131a32 32 0 0 0 0 25c15 36 46 88 93 131 47 44 112 81 193 81s146-37 193-81c47-43 78-95 93-131a32 32 0 0 0 0-25c-15-36-46-88-93-131-47-44-112-81-193-81zm-144 176a144 144 0 1 1 288 0 144 144 0 1 1-288 0zm144-64a64 64 0 1 0 0 128 64 64 0 0 0 0-128z"/></svg></button></div>
+                </div>
+                <div class="pf-v6-c-form__helper-text" aria-live="polite" id="input-error-password"><div class="pf-v6-c-helper-text"></div></div>
+                <div class="pf-v6-c-helper-text lockhead-capslock" id="lh-capslock" hidden><span class="pf-v6-c-helper-text__item pf-m-warning"><span data-msg="capsLock">Caps Lock đang bật.</span></span></div>
+              </div>
+            </div>
+
+            <div class="pf-v6-c-form__group lockhead-form-options">
+              <div class="pf-v6-c-check"><input class="pf-v6-c-check__input" id="rememberMe" name="rememberMe" type="checkbox"><label class="pf-v6-c-check__label" for="rememberMe" data-msg="rememberMe">Ghi nhớ tên đăng nhập trong 30 ngày</label></div>
+              <a href="#" id="lh-forgot" data-msg="doForgotPassword">Quên mật khẩu?</a>
+            </div>
+
+            <div class="pf-v6-c-form__actions">
+              <button class="pf-v6-c-button pf-m-primary pf-m-block" name="login" id="kc-login" type="submit"><span data-msg="doLogIn">Đăng nhập</span></button>
+            </div>
+          </form>
+
+          <div id="kc-social-providers" style="margin-top:1.25rem">
+            <h2 data-msg="identityProviderLabel">Hoặc đăng nhập bằng</h2>
+            <ul role="list">
+              <li><a class="pf-v6-c-button pf-m-secondary pf-m-block" href="#" data-idp="ad"><span class="lockhead-idp-mark" style="background:#0f766e" aria-hidden="true">AD</span><span data-msg="idpAd">Tài khoản miền nội bộ</span></a></li>
+              <li><a class="pf-v6-c-button pf-m-secondary pf-m-block" href="#" data-idp="partner"><span class="lockhead-idp-mark" style="background:#4338ca" aria-hidden="true">ĐT</span><span data-msg="idpPartner">Tài khoản đối tác</span></a></li>
+            </ul>
+          </div>
+        </section>
+        <div data-state="mh-02" hidden></div>
+
+        <!-- ===== MH-03 login.ftl + accountTemporarilyDisabled (brute force) ===== -->
+        <section data-state="mh-03" hidden>
+          <div class="pf-v6-c-alert pf-m-danger pf-m-inline" role="alert">
+            <span class="pf-v6-c-alert__icon"><svg viewBox="0 0 512 512" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M256 8a248 248 0 1 0 0 496 248 248 0 0 0 0-496zm0 110a26 26 0 1 1 0 52 26 26 0 0 1 0-52zm34 260h-68a12 12 0 0 1 0-24h10V256h-10a12 12 0 0 1 0-24h46a12 12 0 0 1 12 12v110h10a12 12 0 0 1 0 24z"/></svg></span>
+            <p class="pf-v6-c-alert__title kc-feedback-text" data-msg="accountTemporarilyDisabledMessage">Tài khoản tạm thời bị khóa sau nhiều lần thử không thành công. Vui lòng chờ hoặc đặt lại mật khẩu qua email.</p>
+          </div>
+          <div class="lockhead-lock" style="margin-top:1rem">
+            <div class="lockhead-lock__icon" aria-hidden="true"><svg viewBox="0 0 448 512" fill="currentColor"><path d="M144 144v48h160v-48a80 80 0 0 0-160 0zm-64 48v-48a144 144 0 0 1 288 0v48h16a64 64 0 0 1 64 64v192a64 64 0 0 1-64 64H64a64 64 0 0 1-64-64V256a64 64 0 0 1 64-64z"/></svg></div>
+            <p class="lockhead-lock__meta" data-msg="lockRetryIn">Bạn có thể thử lại sau</p>
+            <div class="lockhead-lock__timer" id="lh-lock-timer" role="timer" aria-live="off">15:00</div>
+            <div class="pf-v6-c-form__group" style="text-align:start">
+              <div class="pf-v6-c-form__group-label"><label class="pf-v6-c-form__label" for="locked-username"><span class="pf-v6-c-form__label-text" data-msg="usernameOrEmail">Tên đăng nhập hoặc email công việc</span></label></div>
+              <span class="pf-v6-c-form-control pf-m-readonly"><input id="locked-username" type="text" readonly value="nguyen.van.an"></span>
+            </div>
+            <button class="pf-v6-c-button pf-m-primary pf-m-block" id="lh-locked-login" type="button" disabled data-msg="doLogIn">Đăng nhập</button>
+            <a class="pf-v6-c-button pf-m-secondary pf-m-block" href="#" id="lh-reset-mail" data-msg="resetByMail">Đặt lại mật khẩu qua email</a>
+            <div class="lockhead-contact">
+              <p style="margin:0 0 .35rem"><span data-msg="lockRef">Mã tham chiếu khi liên hệ CNTT:</span> <span class="lockhead-ref" id="lh-lock-ref">LK-0915-7Q2D</span></p>
+              <p style="margin:0" data-msg="lockContact">Không phải bạn thực hiện các lần thử này? Báo ngay cho bộ phận CNTT qua số nội bộ 1900 hoặc cổng hỗ trợ.</p>
+            </div>
+            <button class="pf-v6-c-button pf-m-link" type="button" id="lh-lock-back" data-msg="backToLogin">← Quay lại đăng nhập</button>
+          </div>
+        </section>
+
+        <!-- ===== MH-04 webauthn-authenticate.ftl (privileged group requires passkey) ===== -->
+        <section data-state="mh-04" hidden>
+          <div id="kc-username-card" class="pf-v6-c-form__group" style="margin-bottom:1rem">
+            <div class="pf-v6-c-input-group">
+              <span class="lockhead-avatar" aria-hidden="true">TL</span>
+              <div class="pf-v6-c-input-group__item pf-m-fill"><span class="pf-v6-c-form-control"><input id="kc-attempted-username" class="lh-attempted" type="text" value="tran.thi.lan" readonly aria-label="Tài khoản đang đăng nhập"></span></div>
+              <div class="pf-v6-c-input-group__item"><a id="reset-login" class="pf-v6-c-button pf-m-control" href="#" aria-label="Đăng nhập lại bằng tài khoản khác"><span data-msg="changeAccount">Đổi tài khoản</span><span class="kc-tooltip-text" data-msg="restartLoginTooltip">Đăng nhập lại bằng tài khoản khác</span></a></div>
+            </div>
+          </div>
+
+          <form id="kc-form-webauthn" class="lockhead-passkey" action="#" method="post" novalidate>
+            <div class="lockhead-passkey__hero">
+              <div class="lockhead-passkey__glyph" id="lh-passkey-glyph" aria-hidden="true"><svg viewBox="0 0 640 512" fill="currentColor"><path d="M224 256a128 128 0 1 0 0-256 128 128 0 0 0 0 256zm-45 48C80 304 0 384 0 482c0 17 13 30 30 30h388c17 0 30-13 30-30 0-98-80-178-178-178zm427-38a80 80 0 1 0-126 66v130l40 40 40-40-24-24 24-24-20-20a80 80 0 0 0 66-128zm-62-24a20 20 0 1 1 0 40 20 20 0 0 1 0-40z"/></svg></div>
+              <p><span data-msg="passkeyReason">Tài khoản thuộc nhóm</span> <span class="lockhead-group-chip">ke-toan-truong</span> <span data-msg="passkeyReason2">nên bắt buộc xác thực bằng Passkey.</span></p>
+              <p id="lh-passkey-status" aria-live="polite" data-msg="passkeyHint">Dùng vân tay, Face ID, Windows Hello hoặc khóa bảo mật đã đăng ký.</p>
+            </div>
+            <div class="pf-v6-c-alert pf-m-danger pf-m-inline" id="lh-passkey-error" role="alert" hidden>
+              <span class="pf-v6-c-alert__icon"><svg viewBox="0 0 512 512" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M256 8a248 248 0 1 0 0 496 248 248 0 0 0 0-496zm0 110a26 26 0 1 1 0 52 26 26 0 0 1 0-52zm34 260h-68a12 12 0 0 1 0-24h10V256h-10a12 12 0 0 1 0-24h46a12 12 0 0 1 12 12v110h10a12 12 0 0 1 0 24z"/></svg></span>
+              <p class="pf-v6-c-alert__title" data-msg="passkeyFailed">Không xác thực được Passkey.</p>
+              <p class="pf-v6-c-alert__description" data-msg="passkeyFailedHint">Yêu cầu đã bị hủy hoặc hết thời gian. Hãy thử lại, hoặc dùng khóa bảo mật USB/NFC.</p>
+            </div>
+            <div class="pf-v6-c-form__actions">
+              <button class="pf-v6-c-button pf-m-primary pf-m-block" id="authenticateWebAuthnButton" type="button"><span data-msg="webauthnDo">Xác thực bằng Passkey</span></button>
+              <button class="pf-v6-c-button pf-m-tertiary pf-m-block" id="lh-security-key" type="button"><span data-msg="securityKey">Dùng khóa bảo mật (USB / NFC)</span></button>
+            </div>
+            <div class="lockhead-note">
+              <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M256 32c14 0 27 8 34 20l216 368c7 12 7 27 0 39-7 12-20 21-34 21H40c-14 0-27-9-34-21-7-12-7-27 0-39L222 52c7-12 20-20 34-20zm0 128c-13 0-24 11-24 24v112c0 13 11 24 24 24s24-11 24-24V184c0-13-11-24-24-24zm32 224a32 32 0 1 0-64 0 32 32 0 0 0 64 0z"/></svg>
+              <span data-msg="passkeyNoTotp">Nhóm tài khoản này không chấp nhận mã TOTP hoặc SMS. Nếu mất Passkey, liên hệ CNTT để được cấp lại sau khi xác minh danh tính.</span>
+            </div>
+          </form>
+          <form id="kc-select-try-another-way-form" action="#" method="post" style="margin-top:.75rem;text-align:center">
+            <button class="pf-v6-c-button pf-m-link" id="try-another-way" type="button" data-msg="doTryAnotherWay">Thử phương thức xác thực khác</button>
+          </form>
+        </section>
+
+        <!-- ===== MH-05 login-otp.ftl (six-box TOTP) ===== -->
+        <section data-state="mh-05" hidden>
+          <form id="kc-otp-login-form" class="pf-v6-c-form lockhead-otp" action="#" method="post" novalidate>
+            <div class="lockhead-otp__device">
+              <svg class="lockhead-icon" viewBox="0 0 384 512" aria-hidden="true"><path d="M80 0C44 0 16 28 16 64v384c0 36 28 64 64 64h224c36 0 64-28 64-64V64c0-36-28-64-64-64zm112 432a32 32 0 1 1 0-64 32 32 0 0 1 0 64z"/></svg>
+              <span><span data-msg="otpDevice">Nhập mã 6 số từ ứng dụng xác thực trên</span> <strong>iPhone của An</strong></span>
+            </div>
+            <fieldset class="pf-v6-c-form__group" style="border:0;margin:0;padding:0" aria-describedby="input-error-otp">
+              <legend class="pf-v6-screen-reader" data-msg="otpLegend">Mã xác thực một lần</legend>
+              <div class="lockhead-otp__boxes" id="lh-otp-boxes">
+                <span class="pf-v6-c-form-control"><input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Chữ số 1"></span>
+                <span class="pf-v6-c-form-control"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 2"></span>
+                <span class="pf-v6-c-form-control"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 3"></span>
+                <span class="lockhead-otp__sep" aria-hidden="true"></span>
+                <span class="pf-v6-c-form-control"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 4"></span>
+                <span class="pf-v6-c-form-control"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 5"></span>
+                <span class="pf-v6-c-form-control"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 6"></span>
+              </div>
+              <input type="hidden" id="otp" name="otp">
+              <div class="pf-v6-c-form__helper-text" aria-live="polite" id="input-error-otp"><div class="pf-v6-c-helper-text"></div></div>
+            </fieldset>
+            <div class="lockhead-otp__timer">
+              <svg class="lockhead-otp__ring" id="lh-otp-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="track" cx="18" cy="18" r="15"/><circle class="bar" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="0"/></svg>
+              <span><span data-msg="otpRefresh">Mã trong ứng dụng đổi sau</span> <span class="lockhead-otp__secs" id="lh-otp-secs">30</span> <span data-msg="seconds">giây</span></span>
+            </div>
+            <div class="pf-v6-c-form__actions">
+              <button class="pf-v6-c-button pf-m-primary pf-m-block" id="kc-login-otp" type="submit" disabled><span data-msg="verify">Xác minh</span></button>
+            </div>
+            <div class="lockhead-note">
+              <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M256 32c14 0 27 8 34 20l216 368c7 12 7 27 0 39-7 12-20 21-34 21H40c-14 0-27-9-34-21-7-12-7-27 0-39L222 52c7-12 20-20 34-20zm0 128c-13 0-24 11-24 24v112c0 13 11 24 24 24s24-11 24-24V184c0-13-11-24-24-24zm32 224a32 32 0 1 0-64 0 32 32 0 0 0 64 0z"/></svg>
+              <span data-msg="antiPhishing">Bộ phận CNTT không bao giờ hỏi mã này qua điện thoại, email hay tin nhắn. Chỉ nhập mã trên trang có địa chỉ sso của công ty.</span>
+            </div>
+          </form>
+          <div style="margin-top:.75rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+            <button class="pf-v6-c-button pf-m-link" id="lh-use-recovery" type="button" data-msg="useRecovery">Dùng mã khôi phục</button>
+            <button class="pf-v6-c-button pf-m-link" id="try-another-way-otp" type="button" data-msg="doTryAnotherWay">Thử phương thức xác thực khác</button>
+          </div>
+        </section>
+
+        <!-- Success (end of prototype flow) -->
+        <section id="lh-success" hidden>
+          <div class="pf-v6-c-alert pf-m-success pf-m-inline" role="status">
+            <span class="pf-v6-c-alert__icon"><svg viewBox="0 0 512 512" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M504 256a248 248 0 1 1-496 0 248 248 0 0 1 496 0zM227 387l184-184a16 16 0 0 0 0-23l-23-22a16 16 0 0 0-22 0L216 308l-70-70a16 16 0 0 0-22 0l-23 22a16 16 0 0 0 0 23l104 104a16 16 0 0 0 22 0z"/></svg></span>
+            <p class="pf-v6-c-alert__title" data-msg="successTitle">Xác thực thành công</p>
+            <p class="pf-v6-c-alert__description" data-msg="successText">Đang chuyển hướng về ứng dụng… (bản mẫu dừng tại đây)</p>
+          </div>
+          <button class="pf-v6-c-button pf-m-link" type="button" id="lh-restart" style="margin-top:.75rem" data-msg="restart">↺ Chạy lại luồng đăng nhập</button>
+        </section>
+      </div>
+
+      <div class="pf-v6-c-login__main-footer">
+        <div class="lockhead-footer">
+          <p class="lockhead-footer__security" data-msg="lockheadFooterSecurityNote">Tuyệt đối không chia sẻ mật khẩu, mã xác thực hoặc mã khôi phục cho bất kỳ ai.</p>
+          <p class="lockhead-footer__support" data-msg="lockheadFooterSupportDefault">Cần hỗ trợ đăng nhập? Liên hệ bộ phận hỗ trợ CNTT của bạn.</p>
+        </div>
+      </div>
+    </main>
+
+    <aside id="kc-aside" class="kc-login-aside pf-v6-c-content">
+      <div class="lockhead-aside">
+        <div class="lockhead-aside__brand">
+          <span class="lockhead-aside__brand-icon" aria-hidden="true"><svg viewBox="0 0 448 512" fill="currentColor"><path d="M144 144v48h160v-48a80 80 0 0 0-160 0zm-64 48v-48a144 144 0 0 1 288 0v48h16a64 64 0 0 1 64 64v192a64 64 0 0 1-64 64H64a64 64 0 0 1-64-64V256a64 64 0 0 1 64-64z"/></svg></span>
+          <span class="lockhead-aside__brand-name">Lockhead SSO</span>
+        </div>
+        <div class="lockhead-aside__hero">
+          <h2 class="lockhead-aside__title" data-msg="lockheadIntroTitle">Đăng nhập một lần &amp; Bảo vệ danh tính</h2>
+          <p class="lockhead-aside__subtitle" data-msg="lockheadIntroSubtitle">Đăng nhập một lần với xác thực đa yếu tố để truy cập an toàn các ứng dụng được kết nối.</p>
+        </div>
+        <ul class="lockhead-aside__list" role="list">
+          <li class="lockhead-aside__item"><span class="lockhead-aside__badge lockhead-aside__badge--brand" aria-hidden="true"><svg viewBox="0 0 512 512" fill="currentColor"><path d="M336 352a176 176 0 1 0-168-124L7 389c-4 5-7 11-7 17v82c0 13 11 24 24 24h80c13 0 24-11 24-24v-40h40c13 0 24-11 24-24v-40h40c6 0 12-3 17-7l33-33c17 5 35 8 54 8zm40-256a40 40 0 1 1 0 80 40 40 0 1 1 0-80z"/></svg></span><span data-msg="lockheadIntroPointSso">Một danh tính xác thực duy nhất cho mọi ứng dụng nội bộ được cấp quyền.</span></li>
+          <li class="lockhead-aside__item"><span class="lockhead-aside__badge lockhead-aside__badge--success" aria-hidden="true"><svg viewBox="0 0 512 512" fill="currentColor"><path d="M256 0c5 0 9 1 13 3l188 80c22 9 39 31 39 57-1 99-41 281-213 363-17 8-36 8-53 0C58 421 17 239 16 140c0-26 17-48 39-57L243 3c4-2 8-3 13-3z"/></svg></span><span data-msg="lockheadIntroPointMfa">Bắt buộc xác thực bước hai bằng Passkey, ứng dụng TOTP hoặc mã khôi phục.</span></li>
+          <li class="lockhead-aside__item"><span class="lockhead-aside__badge lockhead-aside__badge--warning" aria-hidden="true"><svg viewBox="0 0 448 512" fill="currentColor"><path d="M224 0c-18 0-32 14-32 32v19C119 66 64 131 64 208v19c0 47-17 92-48 127l-7 8c-8 10-10 23-5 35s17 19 30 19h384c13 0 24-8 30-19s3-25-5-35l-7-8c-31-35-48-80-48-127v-19c0-77-55-142-128-157V32c0-18-14-32-32-32zm45 493c12-12 19-28 19-45H160c0 17 7 33 19 45s28 19 45 19 33-7 45-19z"/></svg></span><span data-msg="lockheadIntroPointDevice">Bảo vệ phiên đăng nhập liên tục và cảnh báo khi có thiết bị mới.</span></li>
+        </ul>
+        <div class="lockhead-aside__policy">
+          <span class="lockhead-aside__policy-icon" aria-hidden="true"><svg viewBox="0 0 512 512" fill="currentColor"><path d="M256 512a256 256 0 1 0 0-512 256 256 0 0 0 0 512zm-40-176h24v-64h-24a24 24 0 0 1 0-48h48c13 0 24 11 24 24v88h8a24 24 0 0 1 0 48h-80a24 24 0 0 1 0-48zm40-208a32 32 0 1 1 0 64 32 32 0 0 1 0-64z"/></svg></span>
+          <span data-msg="lockheadMfaPolicyNotice">Mọi tài khoản đều yêu cầu xác thực hai yếu tố trong mỗi lần đăng nhập.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<details class="lh-proto-hint" id="lh-proto-hint">
+  <summary>Gợi ý bản mẫu</summary>
+  <p>Mật khẩu <code>sai</code> hoặc dưới 8 ký tự → MH-02 (5 lần → MH-03). Mật khẩu từ 8 ký tự → MH-05; tên đăng nhập chứa <code>ketoan</code> → MH-04 (lần chạm đầu giả lập bị hủy). Mã TOTP đúng: <code>246810</code>.</p>
+</details>
+
+<script src="assets/js/login-page.js"></script>
+<script src="assets/js/lockhead-mockup.js"></script>
+</body>
+</html>

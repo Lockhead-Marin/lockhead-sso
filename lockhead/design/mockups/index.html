@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lockhead SSO · Liquid Glass mockups</title>
+  <link rel="stylesheet" href="assets/css/prototype.css">
+</head>
+<body class="lh-proto">
+  <header class="lh-proto__bar" role="banner">
+    <a class="lh-proto__brand" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      Lockhead SSO <small>Liquid Glass mockups</small>
+    </a>
+    <div id="lh-viewer" class="lh-proto__group" hidden style="flex: 1 1 auto;">
+      <label class="lh-proto__group">
+        <span class="lh-proto__label">Màn hình</span>
+        <select id="lh-screen" aria-label="Chọn màn hình"></select>
+      </label>
+      <label class="lh-proto__group">
+        <span class="lh-proto__label">Trạng thái</span>
+        <select id="lh-state" aria-label="Chọn trạng thái hoặc modal mẫu"></select>
+      </label>
+      <div class="lh-proto__group" role="group" aria-label="Độ rộng khung nhìn">
+        <span class="lh-proto__label">Khung nhìn</span>
+        <div id="lh-widths" class="lh-proto__segs"></div>
+        <output id="lh-size" class="lh-proto__size" aria-live="polite"></output>
+      </div>
+      <span class="lh-proto__spacer"></span>
+      <a id="lh-open" class="lh-proto__link" href="#" target="_blank" rel="noopener">Mở trang riêng ↗</a>
+      <a class="lh-proto__link" href="#">Danh sách màn hình</a>
+    </div>
+  </header>
+
+  <main id="lh-home" class="lh-home">
+    <h1>Lockhead SSO · Liquid Glass</h1>
+    <p>Bộ mockup HTML tương tác cho 6 nhóm màn hình. Màn quản trị dùng đúng cấu trúc admin console Keycloak và lớp PatternFly v5; màn đăng nhập dùng DOM FTL của Keycloak với lớp PatternFly v6; cổng tài khoản dùng PatternFly v6 như <code>account-ui</code>. Giao diện Liquid Glass chỉ là CSS phủ lên biến và lớp PatternFly.</p>
+    <p>Chọn một màn hình để mở trong khung xem trước, rồi đổi độ rộng 360 / 768 / 1280 / 1600 / 1920 px hoặc trạng thái mẫu trên thanh công cụ.</p>
+    <ul class="lh-home__swatches" aria-label="Bảng màu">
+      <li><i style="background:linear-gradient(160deg,#f1f5f9,#f8fafc)"></i>Nền pearl-slate</li>
+      <li><i style="background:#b91c1c"></i>Crimson #b91c1c</li>
+      <li><i style="background:#0f172a"></i>Slate #0f172a</li>
+      <li><i style="background:#15803d"></i>Emerald #15803d</li>
+      <li><i style="background:#dc2626"></i>Đỏ #dc2626</li>
+      <li><i style="background:#b45309"></i>Hổ phách #b45309</li>
+      <li><i style="background:#eff6ff"></i>Dải thông tin xanh</li>
+      <li><i style="background:#fffbeb"></i>Dải cảnh báo vàng</li>
+    </ul>
+    <ol id="lh-gallery" class="lh-gallery"></ol>
+    <div class="lh-home__notes">
+      <p>Dữ liệu trên màn hình là dữ liệu mẫu hư cấu. Ghi chú thiết kế, ánh xạ sang component thật và các quyết định: xem <code>README.md</code> trong thư mục này.</p>
+    </div>
+  </main>
+
+  <div id="lh-stage" class="lh-proto__stage">
+    <div id="lh-frame-holder" class="lh-proto__holder">
+      <iframe id="lh-frame" class="lh-proto__frame" title="Màn hình mockup"></iframe>
+    </div>
+  </div>
+
+  <script src="assets/js/prototype.js"></script>
+</body>
+</html>

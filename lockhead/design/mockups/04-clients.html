@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi" data-pf="v5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ứng dụng kết nối · Lockhead SSO</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@patternfly/patternfly@5.4.2/patternfly.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@patternfly/patternfly@5.4.2/patternfly-addons.css">
+  <link rel="stylesheet" href="assets/css/lockhead-liquid-glass.css">
+  <link rel="stylesheet" href="assets/css/lockhead-liquid-glass-ext.css">
+</head>
+<body>
+<!-- SSO-MH-34 client catalog, MH-27 registration wizard (approval), MH-28 one-time secret, MH-29 suspend with reason.
+     React: src/lockhead/clients/ClientsPage.tsx, ClientWizard.tsx (Wizard in Modal), OneTimeSecret.tsx, ReasonDialog.tsx -->
+<div class="pf-v5-c-page" data-lh-admin="clients">
+  <main class="pf-v5-c-page__main" tabindex="-1" id="kc-main-content-page-container">
+    <section class="pf-v5-c-page__main-breadcrumb">
+      <nav class="pf-v5-c-breadcrumb" aria-label="Đường dẫn">
+        <ol class="pf-v5-c-breadcrumb__list" role="list">
+          <li class="pf-v5-c-breadcrumb__item"><a class="pf-v5-c-breadcrumb__link" href="#">Ứng dụng</a></li>
+          <li class="pf-v5-c-breadcrumb__item"><span class="pf-v5-c-breadcrumb__item-divider" data-icon="angle" style="transform:rotate(-90deg)"></span><span aria-current="page">Ứng dụng kết nối</span></li>
+        </ol>
+      </nav>
+    </section>
+
+    <section class="pf-v5-c-page__main-section pf-m-light lh-view-header">
+      <div class="pf-v5-l-level">
+        <div class="pf-v5-l-level__item">
+          <div class="pf-v5-c-content">
+            <h1 class="pf-v5-c-title pf-m-2xl">Ứng dụng kết nối</h1>
+            <p>Danh mục ứng dụng OIDC và SAML dùng đăng nhập một lần. Ứng dụng mới chỉ được bật sau khi một người phê duyệt khác người đăng ký đồng ý.</p>
+          </div>
+        </div>
+        <div class="pf-v5-l-level__item">
+          <div class="pf-v5-c-toolbar"><div class="pf-v5-c-toolbar__content"><div class="pf-v5-c-toolbar__group">
+            <button class="pf-v5-c-button pf-m-primary" type="button" data-modal-open="modal-wizard" data-testid="lockhead-register-client"><span class="lh-btn-icon" data-icon="plus"></span>Đăng ký ứng dụng</button>
+            <button class="pf-v5-c-button pf-m-secondary" type="button" id="export-clients"><span class="lh-btn-icon" data-icon="download"></span>Xuất CSV</button>
+          </div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section">
+      <div class="pf-v5-l-gallery pf-m-gutter lh-stat-row" id="client-stats"></div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section">
+      <div class="pf-v5-c-alert pf-m-warning pf-m-inline">
+        <div class="pf-v5-c-alert__icon" data-icon="warn"></div>
+        <p class="pf-v5-c-alert__title"><strong>2 ứng dụng không phản hồi back-channel logout</strong> (HTTP 503 trong 3 lần kiểm tra gần nhất). Người dùng có thể vẫn đăng nhập ở ứng dụng sau khi đã đăng xuất SSO. <a href="#" id="filter-probe">Xem ứng dụng lỗi</a></p>
+      </div>
+      <div class="pf-v5-c-alert pf-m-info pf-m-inline pf-v5-u-mt-sm">
+        <div class="pf-v5-c-alert__icon" data-icon="info"></div>
+        <p class="pf-v5-c-alert__title">Khóa bí mật chỉ hiển thị một lần khi tạo hoặc xoay vòng. Lockhead không lưu bản rõ và không thể xem lại; hãy cất vào kho bí mật của nhóm ứng dụng.</p>
+      </div>
+    </section>
+
+    <section class="pf-v5-c-page__main-section lh-section lh-card-scope">
+      <div class="pf-v5-c-card lh-table-card">
+        <div class="pf-v5-c-card__header"><div class="pf-v5-c-card__title"><h2 class="pf-v5-c-card__title-text">Danh mục ứng dụng<span class="lh-card-sub">Kiểm tra back-channel logout mỗi 15 phút · bấm thẻ số liệu để lọc nhanh</span></h2></div></div>
+        <div class="pf-v5-c-toolbar" data-filter-table="clients-table" data-filter-empty="clients-empty">
+          <div class="pf-v5-c-toolbar__content"><div class="pf-v5-c-toolbar__content-section">
+            <div class="pf-v5-c-toolbar__item lh-grow">
+              <div class="pf-v5-c-text-input-group"><div class="pf-v5-c-text-input-group__main pf-m-icon"><span class="pf-v5-c-text-input-group__text">
+                <span class="pf-v5-c-text-input-group__icon" data-icon="search"></span>
+                <input class="pf-v5-c-text-input-group__text-input" type="search" data-filter="q" placeholder="Tên ứng dụng, client_id hoặc chủ sở hữu" aria-label="Tìm ứng dụng">
+              </span></div></div>
+            </div>
+            <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="protocol" aria-label="Lọc theo giao thức">
+              <option value="">Mọi giao thức</option><option value="oidc">OpenID Connect</option><option value="saml">SAML 2.0</option>
+            </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+            <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="env" aria-label="Lọc theo môi trường">
+              <option value="">Mọi môi trường</option><option value="prod">Production</option><option value="uat">UAT</option><option value="dev">Phát triển</option>
+            </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+            <div class="pf-v5-c-toolbar__item"><span class="pf-v5-c-form-control lh-pill"><select data-filter="state" aria-label="Lọc theo trạng thái">
+              <option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="pending">Chờ phê duyệt</option><option value="probe">Back-channel lỗi</option><option value="secret">Secret sắp hết hạn</option><option value="suspended">Tạm ngưng</option>
+            </select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+            <div class="pf-v5-c-toolbar__item pf-m-pagination">
+              <div class="pf-v5-c-pagination pf-m-compact">
+                <div class="pf-v5-c-pagination__total-items"><b>1 - <span data-filter-count>0</span></b> trên <b>64</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="pf-v5-c-toolbar__content-section"><div class="lh-filter-chips" data-filter-chips></div></div>
+          </div>
+        </div>
+        <div class="lh-scroll">
+        <table class="pf-v5-c-table pf-m-grid-md" role="grid" id="clients-table" aria-label="Danh mục ứng dụng">
+          <thead class="pf-v5-c-table__thead">
+            <tr class="pf-v5-c-table__tr">
+              <th class="pf-v5-c-table__th" scope="col">Ứng dụng · client_id</th>
+              <th class="pf-v5-c-table__th lh-th-nowrap" scope="col">Giao thức · môi trường</th>
+              <th class="pf-v5-c-table__th" scope="col">ACR tối thiểu</th>
+              <th class="pf-v5-c-table__th" scope="col">Back-channel logout</th>
+              <th class="pf-v5-c-table__th" scope="col">Trạng thái</th>
+              <th class="pf-v5-c-table__th lh-col-xl" scope="col">Chủ sở hữu</th>
+              <td class="pf-v5-c-table__td"></td>
+            </tr>
+          </thead>
+          <tbody class="pf-v5-c-table__tbody" id="clients-body"></tbody>
+        </table>
+        </div>
+        <div class="lh-empty-state" id="clients-empty" hidden><strong>Không có ứng dụng phù hợp</strong>Thử bỏ bớt bộ lọc.</div>
+      </div>
+    </section>
+    <footer class="lh-page-footer"><span>Lockhead SSO · Bản quyền thuộc đơn vị vận hành</span><span>Hỗ trợ CNTT: máy lẻ 7</span></footer>
+  </main>
+</div>
+
+<!-- MH-27 / MH-28 registration wizard (Wizard inside Modal, variant large) -->
+<div class="pf-v5-c-backdrop lh-modal-backdrop" id="modal-wizard" hidden data-confirm-close-text="Hủy đăng ký ứng dụng? Dữ liệu đã nhập sẽ mất.">
+  <div class="pf-v5-l-bullseye">
+    <div class="pf-v5-c-modal-box pf-m-lg lh-wizard-box" role="dialog" aria-modal="true" aria-labelledby="wz-title" tabindex="-1">
+      <div class="pf-v5-c-wizard pf-m-in-modal" id="wizard">
+        <div class="pf-v5-c-wizard__header">
+          <div class="pf-v5-c-wizard__close"><button class="pf-v5-c-button pf-m-plain" type="button" aria-label="Đóng" data-modal-close><span data-icon="times"></span></button></div>
+          <h1 class="pf-v5-c-title pf-m-3xl pf-v5-c-wizard__title"><span class="pf-v5-c-wizard__title-text" id="wz-title">Đăng ký ứng dụng</span></h1>
+          <div class="pf-v5-c-wizard__description">Ứng dụng được tạo ở trạng thái Chờ phê duyệt và chưa nhận đăng nhập cho đến khi được duyệt.</div>
+        </div>
+        <button class="pf-v5-c-wizard__toggle" type="button" aria-expanded="false" aria-controls="wz-nav" id="wz-toggle">
+          <span class="pf-v5-c-wizard__toggle-list"><span class="pf-v5-c-wizard__toggle-list-item"><span class="pf-v5-c-wizard__toggle-num" id="wz-toggle-num">1</span> <span id="wz-toggle-name">Thông tin ứng dụng</span></span></span>
+          <span class="pf-v5-c-wizard__toggle-icon" data-icon="angle"></span>
+        </button>
+        <div class="pf-v5-c-wizard__outer-wrap">
+          <div class="pf-v5-c-wizard__inner-wrap">
+            <nav class="pf-v5-c-wizard__nav" id="wz-nav" aria-label="Các bước đăng ký">
+              <ol class="pf-v5-c-wizard__nav-list">
+                <li class="pf-v5-c-wizard__nav-item"><button class="pf-v5-c-wizard__nav-link pf-m-current" type="button" data-step="1" aria-current="step">Thông tin ứng dụng</button></li>
+                <li class="pf-v5-c-wizard__nav-item"><button class="pf-v5-c-wizard__nav-link" type="button" data-step="2" disabled>Kết nối và phạm vi</button></li>
+                <li class="pf-v5-c-wizard__nav-item"><button class="pf-v5-c-wizard__nav-link" type="button" data-step="3" disabled>Khóa bí mật và cấu hình</button></li>
+              </ol>
+            </nav>
+            <main class="pf-v5-c-wizard__main" tabindex="-1">
+              <div class="pf-v5-c-wizard__main-body">
+
+                <!-- Step 1 -->
+                <form class="pf-v5-c-form" id="wz-step-1" data-wz-step="1" novalidate>
+                  <h2 class="pf-v5-c-title pf-m-xl" tabindex="-1">Thông tin ứng dụng</h2>
+                  <div class="pf-v5-c-form__group" role="radiogroup" aria-labelledby="wz-proto-label">
+                    <div class="pf-v5-c-form__group-label"><span class="pf-v5-c-form__label" id="wz-proto-label"><span class="pf-v5-c-form__label-text">Giao thức</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></span></div>
+                    <div class="pf-v5-c-form__group-control lh-radio-cards">
+                      <label class="lh-radio-card"><input type="radio" name="protocol" value="oidc" checked><span><strong>OpenID Connect</strong><small>Web, SPA, di động, API · khuyến nghị</small></span></label>
+                      <label class="lh-radio-card"><input type="radio" name="protocol" value="saml"><span><strong>SAML 2.0</strong><small>Ứng dụng doanh nghiệp đời cũ</small></span></label>
+                    </div>
+                  </div>
+                  <div class="lh-grid-2">
+                    <div class="pf-v5-c-form__group">
+                      <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-name"><span class="pf-v5-c-form__label-text">Tên hiển thị</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                      <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="wz-name" type="text" maxlength="60" autocomplete="off" autofocus placeholder="Ví dụ: Cổng chấm công"></span>
+                        <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Hiển thị trên trang đăng nhập và trang tài khoản.</span></div></div></div></div>
+                    </div>
+                    <div class="pf-v5-c-form__group">
+                      <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-env"><span class="pf-v5-c-form__label-text">Môi trường</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                      <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><select id="wz-env"><option value="prod">Production</option><option value="uat">UAT</option><option value="dev">Phát triển</option></select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+                        <div class="pf-v5-c-form__helper-text" data-helper><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Production chỉ chấp nhận HTTPS và không cho phép ký tự đại diện.</span></div></div></div></div>
+                    </div>
+                    <div class="pf-v5-c-form__group">
+                      <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-client-id"><span class="pf-v5-c-form__label-text">client_id</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                      <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="wz-client-id" type="text" maxlength="64" autocomplete="off" spellcheck="false"></span>
+                        <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Tự sinh từ tên và môi trường; chữ thường, số, dấu gạch ngang. Không đổi được sau khi tạo.</span></div></div></div></div>
+                    </div>
+                    <div class="pf-v5-c-form__group">
+                      <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-owner"><span class="pf-v5-c-form__label-text">Đơn vị chủ sở hữu</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                      <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><select id="wz-owner"><option value="">Chọn đơn vị</option><option>Khối Công nghệ / Phòng Ứng dụng nội bộ</option><option>Khối Nhân sự / Phòng Tiền lương</option><option>Khối Tài chính - Kế toán / Phòng Kế toán tổng hợp</option><option>Khối Vận hành / Trung tâm Dịch vụ khách hàng</option></select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+                        <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Đơn vị nhận cảnh báo và chịu trách nhiệm xoay vòng khóa.</span></div></div></div></div>
+                    </div>
+                    <div class="pf-v5-c-form__group">
+                      <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-contact"><span class="pf-v5-c-form__label-text">Email kỹ thuật</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                      <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="wz-contact" type="email" autocomplete="off" placeholder="nhom-ung-dung@congty.vn"></span>
+                        <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Hộp thư nhóm, không dùng email cá nhân.</span></div></div></div></div>
+                    </div>
+                    <div class="pf-v5-c-form__group">
+                      <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-acr"><span class="pf-v5-c-form__label-text">Mức xác thực tối thiểu (ACR)</span></label></div>
+                      <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><select id="wz-acr"><option value="lockhead-mfa">lockhead-mfa · mật khẩu + TOTP/Passkey</option><option value="lockhead-phr">lockhead-phr · chỉ Passkey (chống giả mạo)</option></select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span>
+                        <div class="pf-v5-c-form__helper-text" data-helper><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Ứng dụng tài chính và quản trị bắt buộc lockhead-phr.</span></div></div></div></div>
+                    </div>
+                  </div>
+                </form>
+
+                <!-- Step 2 -->
+                <form class="pf-v5-c-form" id="wz-step-2" data-wz-step="2" novalidate hidden>
+                  <h2 class="pf-v5-c-title pf-m-xl" tabindex="-1">Kết nối và phạm vi</h2>
+                  <div data-proto="oidc">
+                    <div class="pf-v5-c-form__group">
+                      <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-redirects"><span class="pf-v5-c-form__label-text">Redirect URI</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                      <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><textarea id="wz-redirects" rows="3" spellcheck="false" placeholder="https://cham-cong.congty.vn/auth/callback"></textarea></span>
+                        <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Mỗi dòng một URI, khớp chính xác. Tối đa 10.</span></div></div></div></div>
+                    </div>
+                    <div class="lh-grid-2">
+                      <div class="pf-v5-c-form__group">
+                        <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-logout"><span class="pf-v5-c-form__label-text">Back-channel logout URL</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                        <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="wz-logout" type="url" spellcheck="false" placeholder="https://cham-cong.congty.vn/auth/backchannel-logout"></span>
+                          <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Bắt buộc: Lockhead gọi khi người dùng đăng xuất hoặc bị khóa.</span></div></div></div></div>
+                      </div>
+                      <div class="pf-v5-c-form__group">
+                        <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-post-logout"><span class="pf-v5-c-form__label-text">Post-logout redirect URI</span></label></div>
+                        <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="wz-post-logout" type="url" spellcheck="false" placeholder="https://cham-cong.congty.vn/"></span>
+                          <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Tùy chọn.</span></div></div></div></div>
+                      </div>
+                    </div>
+                    <fieldset class="pf-v5-c-form__group">
+                      <legend class="pf-v5-c-form__label"><span class="pf-v5-c-form__label-text">Luồng cấp quyền</span></legend>
+                      <div class="pf-v5-c-form__group-control">
+                        <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="wz-flow-code" checked disabled><label class="pf-v5-c-check__label pf-m-disabled" for="wz-flow-code">Authorization Code + PKCE (S256)</label><span class="pf-v5-c-check__description">Luôn bật, không thể tắt. Implicit và password grant bị chặn theo chính sách.</span></div>
+                        <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="wz-flow-cc"><label class="pf-v5-c-check__label" for="wz-flow-cc">Client Credentials (gọi API máy-với-máy)</label><span class="pf-v5-c-check__description">Tạo tài khoản dịch vụ đi kèm; cần lý do khi bật.</span></div>
+                        <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="wz-public"><label class="pf-v5-c-check__label" for="wz-public">Ứng dụng công khai (SPA / di động, không có khóa bí mật)</label></div>
+                      </div>
+                    </fieldset>
+                    <div class="pf-v5-c-form__group" id="wz-cc-reason-group" hidden>
+                      <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-cc-reason"><span class="pf-v5-c-form__label-text">Lý do bật Client Credentials</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                      <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><textarea id="wz-cc-reason" rows="2" maxlength="500"></textarea></span>
+                        <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Tối thiểu 20 ký tự.</span></div></div></div></div>
+                    </div>
+                  </div>
+                  <div data-proto="saml" hidden>
+                    <div class="lh-grid-2">
+                      <div class="pf-v5-c-form__group">
+                        <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-entity"><span class="pf-v5-c-form__label-text">Entity ID của ứng dụng</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                        <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="wz-entity" type="text" spellcheck="false" placeholder="https://erp.congty.vn/saml/metadata"></span>
+                          <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Thường là URL metadata của ứng dụng.</span></div></div></div></div>
+                      </div>
+                      <div class="pf-v5-c-form__group">
+                        <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-acs"><span class="pf-v5-c-form__label-text">ACS URL</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                        <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="wz-acs" type="url" spellcheck="false" placeholder="https://erp.congty.vn/saml/acs"></span>
+                          <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">HTTPS, binding POST.</span></div></div></div></div>
+                      </div>
+                      <div class="pf-v5-c-form__group">
+                        <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-slo"><span class="pf-v5-c-form__label-text">Single Logout URL</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+                        <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><input id="wz-slo" type="url" spellcheck="false" placeholder="https://erp.congty.vn/saml/slo"></span>
+                          <div class="pf-v5-c-form__helper-text" data-helper aria-live="polite"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Bắt buộc để đăng xuất đồng bộ.</span></div></div></div></div>
+                      </div>
+                      <div class="pf-v5-c-form__group">
+                        <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-nameid"><span class="pf-v5-c-form__label-text">NameID</span></label></div>
+                        <div class="pf-v5-c-form__group-control"><span class="pf-v5-c-form-control"><select id="wz-nameid"><option>employee_id (persistent)</option><option>email</option></select><span class="pf-v5-c-form-control__utilities"><span class="pf-v5-c-form-control__toggle-icon" data-icon="angle"></span></span></span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <fieldset class="pf-v5-c-form__group">
+                    <legend class="pf-v5-c-form__label"><span class="pf-v5-c-form__label-text">Thuộc tính / scope cấp cho ứng dụng</span></legend>
+                    <div class="pf-v5-c-form__group-control pf-m-inline">
+                      <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" checked disabled id="sc-openid"><label class="pf-v5-c-check__label pf-m-disabled" for="sc-openid">openid · employee_id</label></div>
+                      <div class="pf-v5-c-check"><input class="pf-v5-c-check__input lh-scope" type="checkbox" checked id="sc-profile"><label class="pf-v5-c-check__label" for="sc-profile">profile (họ tên)</label></div>
+                      <div class="pf-v5-c-check"><input class="pf-v5-c-check__input lh-scope" type="checkbox" checked id="sc-email"><label class="pf-v5-c-check__label" for="sc-email">email</label></div>
+                      <div class="pf-v5-c-check"><input class="pf-v5-c-check__input lh-scope" type="checkbox" id="sc-org"><label class="pf-v5-c-check__label" for="sc-org">lockhead-org (đơn vị)</label></div>
+                      <div class="pf-v5-c-check"><input class="pf-v5-c-check__input lh-scope" type="checkbox" id="sc-groups"><label class="pf-v5-c-check__label" for="sc-groups">lockhead-groups (nhóm chức năng)</label></div>
+                    </div>
+                    <div class="pf-v5-c-form__helper-text"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text">Chỉ cấp thuộc tính ứng dụng thực sự cần (tối thiểu hóa dữ liệu). Số điện thoại và ngày sinh không có trong danh mục.</span></div></div></div>
+                  </fieldset>
+                </form>
+
+                <!-- Step 3 -->
+                <div id="wz-step-3" data-wz-step="3" hidden>
+                  <h2 class="pf-v5-c-title pf-m-xl" tabindex="-1">Khóa bí mật và cấu hình</h2>
+                  <div class="pf-v5-c-alert pf-m-success pf-m-inline pf-v5-u-mb-md">
+                    <div class="pf-v5-c-alert__icon" data-icon="check"></div>
+                    <p class="pf-v5-c-alert__title">Đã tạo <code id="wz-done-id">cham-cong-prod</code> · yêu cầu phê duyệt <a href="05-approvals.html" id="wz-done-req">APR-2026-0418</a></p>
+                    <div class="pf-v5-c-alert__description"><p>Ứng dụng ở trạng thái Chờ phê duyệt. Người phê duyệt phải khác bạn; sau khi duyệt, ứng dụng nhận đăng nhập ngay.</p></div>
+                  </div>
+                  <div class="lh-secret-box" id="wz-secret-box">
+                    <div class="pf-v5-c-alert pf-m-warning pf-m-inline pf-m-plain">
+                      <div class="pf-v5-c-alert__icon" data-icon="warn"></div>
+                      <p class="pf-v5-c-alert__title">Hãy sao chép khóa bí mật ngay. Khóa chỉ hiển thị một lần và không thể xem lại.</p>
+                    </div>
+                    <div class="pf-v5-c-form__group">
+                      <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="wz-secret"><span class="pf-v5-c-form__label-text">Khóa bí mật</span></label></div>
+                      <div class="pf-v5-c-clipboard-copy">
+                        <div class="pf-v5-c-clipboard-copy__group">
+                          <span class="pf-v5-c-form-control pf-m-readonly"><input id="wz-secret" type="password" readonly value="" data-testid="lockhead-secret" aria-label="Khóa bí mật"></span>
+                          <button class="pf-v5-c-button pf-m-control" type="button" data-password-toggle aria-controls="wz-secret" aria-pressed="false" aria-label="Hiện khóa bí mật" data-label-show="Hiện khóa bí mật" data-label-hide="Ẩn khóa bí mật"><svg fill="currentColor" height="1em" width="1em" viewBox="0 0 576 512" aria-hidden="true"><path d="M288 80c-81 0-146 37-193 81-47 43-78 95-93 131a32 32 0 0 0 0 25c15 36 46 88 93 131 47 44 112 81 193 81s146-37 193-81c47-43 78-95 93-131a32 32 0 0 0 0-25c-15-36-46-88-93-131-47-44-112-81-193-81zm-144 176a144 144 0 1 1 288 0 144 144 0 1 1-288 0zm144-64a64 64 0 1 0 0 128 64 64 0 0 0 0-128z"/></svg></button>
+                          <button class="pf-v5-c-button pf-m-control" type="button" data-copy-target="wz-secret" aria-label="Sao chép khóa bí mật" id="wz-copy"><span data-icon="copy"></span></button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="pf-v5-c-check">
+                      <input class="pf-v5-c-check__input" type="checkbox" id="wz-stored">
+                      <label class="pf-v5-c-check__label" for="wz-stored">Tôi đã lưu khóa bí mật vào kho bí mật của nhóm (Vault)</label>
+                      <span class="pf-v5-c-check__description">Bắt buộc trước khi hoàn tất. Mất khóa thì phải xoay vòng và cập nhật ứng dụng.</span>
+                    </div>
+                  </div>
+                  <div class="lh-secret-box" id="wz-saml-box" hidden style="border-style:solid;border-color:var(--lh-line);background:rgba(248,250,252,.9)">
+                    <p class="pf-v5-u-m-0"><strong>SAML không dùng khóa bí mật.</strong> Nạp metadata của Lockhead vào ứng dụng; chứng chỉ ký có hiệu lực đến 07/12/2028.</p>
+                    <div class="pf-v5-c-check">
+                      <input class="pf-v5-c-check__input" type="checkbox" id="wz-saml-loaded">
+                      <label class="pf-v5-c-check__label" for="wz-saml-loaded">Tôi đã gửi metadata cho nhóm ứng dụng</label>
+                    </div>
+                  </div>
+                  <h3 class="pf-v5-c-title pf-m-md pf-v5-u-mt-lg pf-v5-u-mb-sm">Điểm cuối cần cấu hình</h3>
+                  <dl class="lh-endpoints" id="wz-endpoints"></dl>
+                  <div class="pf-v5-u-mt-md" style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="pf-v5-c-button pf-m-secondary" type="button" id="wz-env-file"><span class="lh-btn-icon" data-icon="download"></span>Tải tệp .env mẫu</button>
+                    <button class="pf-v5-c-button pf-m-link" type="button" id="wz-copy-issuer" data-copy-target="ep-issuer"><span class="lh-btn-icon" data-icon="copy"></span>Sao chép issuer</button>
+                  </div>
+                </div>
+
+              </div>
+            </main>
+          </div>
+          <footer class="pf-v5-c-wizard__footer">
+            <button class="pf-v5-c-button pf-m-primary" type="button" id="wz-next">Tiếp theo</button>
+            <button class="pf-v5-c-button pf-m-secondary" type="button" id="wz-back" disabled>Quay lại</button>
+            <div class="pf-v5-c-wizard__footer-cancel"><button class="pf-v5-c-button pf-m-link" type="button" id="wz-cancel" data-modal-close>Hủy</button></div>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MH-29 suspend client (ReasonDialog) -->
+<div class="pf-v5-c-backdrop lh-modal-backdrop" id="modal-suspend" hidden>
+  <div class="pf-v5-l-bullseye">
+    <div class="pf-v5-c-modal-box pf-m-sm" role="dialog" aria-modal="true" aria-labelledby="sus-title" tabindex="-1">
+      <div class="pf-v5-c-modal-box__close"><button class="pf-v5-c-button pf-m-plain" type="button" aria-label="Đóng" data-modal-close><span data-icon="times"></span></button></div>
+      <header class="pf-v5-c-modal-box__header pf-m-icon">
+        <h1 class="pf-v5-c-modal-box__title pf-m-icon" id="sus-title"><span class="pf-v5-c-modal-box__title-icon" data-icon="warn"></span><span class="pf-v5-c-modal-box__title-text">Tạm ngưng ứng dụng</span></h1>
+      </header>
+      <div class="pf-v5-c-modal-box__body">
+        <dl class="lh-summary-box" id="sus-summary"></dl>
+        <form class="pf-v5-c-form pf-v5-u-mt-md" novalidate onsubmit="return false">
+          <fieldset class="pf-v5-c-form__group">
+            <legend class="pf-v5-c-form__label"><span class="pf-v5-c-form__label-text">Hành động kèm theo</span></legend>
+            <div class="pf-v5-c-form__group-control">
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="sus-revoke" checked><label class="pf-v5-c-check__label" for="sus-revoke">Thu hồi mọi token đang hiệu lực của ứng dụng</label><span class="pf-v5-c-check__description">Người dùng đang mở ứng dụng sẽ bị đăng xuất trong tối đa 5 phút.</span></div>
+              <div class="pf-v5-c-check"><input class="pf-v5-c-check__input" type="checkbox" id="sus-notify" checked><label class="pf-v5-c-check__label" for="sus-notify">Gửi thông báo cho đơn vị chủ sở hữu</label></div>
+            </div>
+          </fieldset>
+          <div class="pf-v5-c-form__group">
+            <div class="pf-v5-c-form__group-label"><label class="pf-v5-c-form__label" for="sus-reason"><span class="pf-v5-c-form__label-text">Lý do</span><span class="pf-v5-c-form__label-required" aria-hidden="true">&#42;</span></label></div>
+            <div class="pf-v5-c-form__group-control">
+              <span class="pf-v5-c-form-control"><textarea id="sus-reason" data-testid="lockhead-reason" data-reason-min="20" maxlength="1000" placeholder="Ví dụ: back-channel logout lỗi 503 kéo dài, chờ nhóm ứng dụng sửa"></textarea></span>
+              <div class="pf-v5-c-form__helper-text"><div class="pf-v5-c-helper-text"><div class="pf-v5-c-helper-text__item"><span class="pf-v5-c-helper-text__item-text" data-reason-counter aria-live="polite"></span></div></div></div>
+            </div>
+          </div>
+        </form>
+        <div class="pf-v5-c-alert pf-m-danger pf-m-inline pf-v5-u-mt-md">
+          <div class="pf-v5-c-alert__icon" data-icon="warn"></div>
+          <p class="pf-v5-c-alert__title">Ứng dụng từ chối mọi đăng nhập mới ngay lập tức. Bật lại cần phê duyệt của người thứ hai.</p>
+        </div>
+      </div>
+      <footer class="pf-v5-c-modal-box__footer">
+        <button class="pf-v5-c-button pf-m-danger" type="button" id="sus-confirm" data-reason-submit disabled>Xác nhận tạm ngưng</button>
+        <button class="pf-v5-c-button pf-m-link" type="button" data-modal-close>Hủy</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin-kit.js"></script>
+<script src="assets/js/admin-shell.js"></script>
+<script src="assets/js/clients-page.js"></script>
+<script src="assets/js/lockhead-mockup.js"></script>
+</body>
+</html>
