@@ -89,11 +89,10 @@ export const PaginatingTableToolbar = ({
         </>
       }
       subToolbar={subToolbar}
+      // Lockhead: the bottom pagination renders below the table at full width
       toolbarItemFooter={
         count !== 0 ? (
-          <ToolbarItem variant="pagination">
-            <KeycloakPagination count={count} variant="bottom" {...rest} />
-          </ToolbarItem>
+          <KeycloakPagination count={count} variant="bottom" {...rest} />
         ) : null
       }
       inputGroupName={inputGroupName}

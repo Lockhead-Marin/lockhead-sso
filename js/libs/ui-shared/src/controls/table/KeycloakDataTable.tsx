@@ -104,7 +104,10 @@ const CellRenderer = ({
         const dataLabel = labelKey ? (t ? t(labelKey) : labelKey) : undefined;
         return (
           <Td key={`cell-${i}`} dataLabel={dataLabel}>
-            {(isRow(c) ? c.title : c) as ReactNode}
+            {/* Lockhead: in the stacked mobile grid each Td is a two-column grid
+                (label, value); wrap the content so multi-node values (link + icon,
+                icon + text) stay in the value column */}
+            <div>{(isRow(c) ? c.title : c) as ReactNode}</div>
           </Td>
         );
       })}

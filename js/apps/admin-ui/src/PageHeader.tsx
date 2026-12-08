@@ -117,6 +117,9 @@ export const Header = () => {
     <KeycloakMasthead
       data-testid="page-header"
       keycloak={keycloak}
+      // Lockhead: inline display keeps phones on one masthead row (toggle,
+      // logo, kebab, avatar) instead of PatternFly's default stacked layout
+      display={{ default: "inline" }}
       features={{ hasManageAccount: false }}
       brand={{
         href: logoUrl,
