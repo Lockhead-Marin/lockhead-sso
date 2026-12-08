@@ -78,14 +78,9 @@ export const TableToolbar = ({
       )}
       <Divider />
       {children}
-      {
-        // Lockhead: render the footer toolbar only when footer items are provided
-        toolbarItemFooter && (
-          <Toolbar>
-            <ToolbarContent>{toolbarItemFooter}</ToolbarContent>
-          </Toolbar>
-        )
-      }
+      {/* Lockhead: PatternFly's bottom pagination sits below the table at full
+          width, so its mobile layout (arrows at the edges, page toggle centred) works */}
+      {toolbarItemFooter}
     </>
   );
 };

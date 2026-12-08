@@ -39,6 +39,9 @@
  *   8. .pf-v5-c-select__menu -> no radius/border variables for the select menu.
  *   9. .pf-v5-c-table tbody .pf-v5-c-table__tr:hover -> no variable for hover
  *      background of non-clickable rows.
+ * 10. .pf-v5-c-form-control(::before/::after), .pf-v5-c-menu-toggle.pf-m-typeahead
+ *      (::before/::after) -> the border lines are drawn on ::before/::after, which
+ *      PatternFly does not round; no variable exists, so they inherit the radius.
  *
  * Root literals (no PatternFly variable exists): backdrop-filter, position:sticky on
  * the masthead, border-radius on .pf-v5-c-card / .pf-v5-c-alert / .pf-v5-c-form-control /
@@ -159,6 +162,11 @@
   --pf-v5-global--link--Color--hover: var(--lh-crimson-dark);
   --pf-v5-global--link--Color--light: #fca5a5;
   --pf-v5-global--link--Color--light--hover: #fecaca;
+  /* Tables reset the link colour to PatternFly's --dark link variables. */
+  --pf-v5-global--link--Color--dark: var(--lh-crimson);
+  --pf-v5-global--link--Color--dark--hover: var(--lh-crimson-dark);
+  /* Native checkboxes and radios; accent-color inherits from the root. */
+  accent-color: var(--lh-crimson);
   --pf-v5-global--BorderColor--100: var(--lh-line);
   --pf-v5-global--BorderColor--200: var(--lh-line);
   --pf-v5-global--BorderColor--300: var(--lh-input-border);
@@ -221,6 +229,7 @@
   --pf-v5-c-masthead--m-display-inline__content--MinHeight: 3.75rem;
   --pf-v5-c-masthead__main--before--BorderBottomColor: transparent;
   --pf-v5-c-masthead__toggle--c-button--FontSize: 1.125rem;
+  --pf-v5-c-masthead__toggle--MarginRight: var(--pf-v5-global--spacer--md);
   /* From cbe2bee376: keep toggle text readable on the light glass masthead */
   --pf-v5-c-menu-toggle--Color: var(--lh-ink);
   --pf-v5-c-menu-toggle--hover--Color: var(--lh-ink);
@@ -233,6 +242,14 @@
   -webkit-backdrop-filter: var(--lh-glass-blur);
   backdrop-filter: var(--lh-glass-blur);
   border-bottom: var(--lh-glass-border-soft);
+}
+
+/* PatternFly sets light-on-dark global colours on plain buttons and plain menu toggles inside the masthead
+   (hamburger, kebab, help); on the light glass masthead they must be dark. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-masthead .pf-v5-c-button.pf-m-plain,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-masthead .pf-v5-c-menu-toggle.pf-m-plain {
+  --pf-v5-global--Color--100: var(--lh-ink-mid);
+  --pf-v5-global--Color--200: var(--lh-ink-mid);
 }
 
 /* Keycloak's own brand image; no PatternFly variable for its tint on light glass */
@@ -364,6 +381,14 @@
   --pf-v5-c-table--cell--PaddingBottom: 12px;
   --pf-v5-c-table__thead--cell--FontSize: 12.5px;
   --pf-v5-c-table__thead--cell--FontWeight: 600;
+  /* Stacked mobile rows: hairline separators instead of 8px grey bars. */
+  --pf-v5-c-table__tbody--responsive--border-width--base: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-table__tr--responsive--border-width--base: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-table--responsive--BorderColor: var(--lh-line);
 }
 
 /* Exception: no variable for the hover background of non-clickable rows */
@@ -403,6 +428,15 @@
   border-radius: var(--lh-radius-lg);
 }
 
+/* Exception: the border lines are drawn on ::before/::after, which PatternFly does not
+   round; no variable exists, so they inherit the root radius. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control::before,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control::after,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead::before,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead::after {
+  border-radius: inherit;
+}
+
 /* Pill search field */
 :root:not(.pf-v5-theme-dark) .pf-v5-c-text-input-group {
   --pf-v5-c-text-input-group--BackgroundColor: var(--lh-input-bg);
@@ -427,6 +461,19 @@
   --pf-v5-c-menu-toggle--expanded--after--BorderBottomColor: transparent;
   --pf-v5-c-menu-toggle--m-primary--BackgroundColor: var(--lh-crimson);
   --pf-v5-c-menu-toggle--m-primary--Color: var(--lh-on-accent);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-plain {
+  --pf-v5-c-menu-toggle--BackgroundColor: transparent;
+}
+
+/* Typeahead selects are text fields: same radius and full border as inputs. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead {
+  --pf-v5-c-menu-toggle--BorderRadius: var(--lh-radius-md);
+  --pf-v5-c-menu-toggle--before--BorderBottomWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-menu-toggle--after--BorderBottomColor: transparent;
 }
 
 /* Light dropdown menus */

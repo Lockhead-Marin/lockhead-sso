@@ -7,6 +7,7 @@ import {
   MastheadBrandProps,
   MastheadContent,
   MastheadMainProps,
+  MastheadProps,
   MastheadToggle,
   PageToggleButton,
   Toolbar,
@@ -46,6 +47,8 @@ type KeycloakMastheadProps = MastheadMainProps & {
   keycloak: Keycloak;
   brand: BrandLogo;
   avatar?: AvatarProps;
+  // Lockhead: forward PatternFly's display prop (inline masthead on phones)
+  display?: MastheadProps["display"];
   features?: {
     hasLogout?: boolean;
     hasManageAccount?: boolean;
