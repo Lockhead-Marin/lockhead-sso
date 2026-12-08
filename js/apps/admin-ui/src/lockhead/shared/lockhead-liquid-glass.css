@@ -7,11 +7,11 @@
  * chunks without `!important`. The Liquid Glass look lives on the page card
  * (the main section), not on inner overrides. Look: pearl gradient background,
  * frosted white surfaces, crimson accent, pill buttons/tabs/search/nav,
- * 14px inputs, 24px page cards, light dropdown menus.
+ * 10px inputs, 24px page cards, light dropdown menus.
  *
  * Tokens (:root block):
  *   fonts          --lh-font
- *   radii          --lh-radius-xl/-lg/-md/-pill
+ *   radii          --lh-radius-xl/-lg/-md/-input/-pill
  *   glass surfaces --lh-glass-bg(-card/-faint/-strong), --lh-glass-blur,
  *                  --lh-glass-border(-soft/-color), --lh-glass-shadow(-hover)
  *   palette        --lh-ink/-mid/-soft, --lh-muted, --lh-line, --lh-crimson(-dark),
@@ -20,9 +20,9 @@
  *   gradients      --lh-pearl-gradient, --lh-crimson-pill, --lh-crimson-header
  *   avatar         --lh-avatar-bg, --lh-avatar-fg (read by ui-shared DefaultAvatar)
  *   misc surfaces  --lh-hover-bg, --lh-row-hover, --lh-table-border, --lh-input-bg,
- *                  --lh-input-border, --lh-readonly-bg, --lh-toggle-bg, --lh-tab-active-bg,
- *                  --lh-menu-bg/-shadow/-hover-bg, --lh-modal-bg/-shadow,
- *                  --lh-wizard-nav-bg, --lh-on-accent
+ *                  --lh-input-border(-hover), --lh-readonly-bg, --lh-toggle-bg,
+ *                  --lh-tab-active-bg, --lh-menu-bg/-shadow/-hover-bg,
+ *                  --lh-modal-bg/-shadow, --lh-wizard-nav-bg, --lh-on-accent
  * plus the PatternFly global overrides mapped to those tokens.
  *
  * Exceptions (selectors into inner elements, each also commented in place):
@@ -40,13 +40,28 @@
  *   9. .pf-v5-c-table tbody .pf-v5-c-table__tr:hover -> no variable for hover
  *      background of non-clickable rows.
  * 10. .pf-v5-c-form-control(::before/::after), .pf-v5-c-menu-toggle.pf-m-typeahead
- *      (::before/::after) -> the border lines are drawn on ::before/::after, which
- *      PatternFly does not round; no variable exists, so they inherit the radius.
+ *      (::before/::after), .pf-v5-c-menu-toggle.pf-m-full-width(::before/::after),
+ *      .pf-v5-c-text-input-group__main/__text(::before/::after)
+ *      -> the border lines are drawn on ::before/::after, which PatternFly does not
+ *      round; no variable exists, so they inherit the radius (the pill search field
+ *      chains the inherited radius through __main and __text); .pf-m-full-width
+ *      covers the single-select form dropdowns (e.g. "Require SSL").
+ * 11. .pf-v5-c-form-control > :is(input, textarea, select):focus-visible,
+ *      .pf-v5-c-text-input-group__text-input:focus-visible,
+ *      .pf-v5-c-menu-toggle.pf-m-typeahead input:focus-visible -> the browser draws
+ *      its default focus ring on the inner input; PatternFly has no variable for the
+ *      outline, so it is hidden where focus is shown by the crimson border and glow
+ *      on the control root.
+ * 12. Joined copy controls (.pf-v5-c-input-group__item with .pf-v5-c-button
+ *      .pf-m-control, .pf-v5-c-clipboard-copy) -> no variable for a joined input +
+ *      button radius, so the touching sides are squared via context selectors on the
+ *      component roots and the button ::after border follows the element radius.
  *
  * Root literals (no PatternFly variable exists): backdrop-filter, position:sticky on
  * the masthead, border-radius on .pf-v5-c-card / .pf-v5-c-alert / .pf-v5-c-form-control /
  * .pf-v5-c-text-input-group / .pf-v5-c-menu / .pf-v5-c-modal-box / .pf-v5-c-wizard /
- * .pf-v5-c-tabs, and the tabs container surface.
+ * .pf-v5-c-tabs, the tabs container surface, and the crimson focus glow (box-shadow)
+ * on form controls, the search field and typeaheads.
  */
 
 /* ---------- 1. Tokens ---------- */
@@ -59,6 +74,7 @@
   --lh-radius-xl: 24px;
   --lh-radius-lg: 18px;
   --lh-radius-md: 14px;
+  --lh-radius-input: 10px;
   --lh-radius-pill: 9999px;
 
   /* Glass surfaces */
@@ -137,6 +153,7 @@
   --lh-sidebar-bg: rgba(255, 255, 255, 0.8);
   --lh-input-bg: rgba(255, 255, 255, 0.94);
   --lh-input-border: #cbd5e1;
+  --lh-input-border-hover: #94a3b8;
   --lh-readonly-bg: rgba(241, 245, 249, 0.9);
   --lh-control-border: rgba(15, 23, 42, 0.14);
   --lh-crimson-border: rgba(185, 28, 28, 0.45);
@@ -405,35 +422,88 @@
   --pf-v5-c-form-control--before--BorderRightColor: var(--lh-input-border);
   --pf-v5-c-form-control--before--BorderBottomColor: var(--lh-input-border);
   --pf-v5-c-form-control--before--BorderLeftColor: var(--lh-input-border);
+  /* No ::after underline in any state: the full ::before border is the border. */
+  --pf-v5-c-form-control--after--BorderBottomColor: transparent;
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: transparent;
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: transparent;
+  --pf-v5-c-form-control--m-expanded--after--BorderBottomColor: transparent;
+  --pf-v5-c-form-control--m-error--after--BorderBottomColor: transparent;
+  --pf-v5-c-form-control--m-success--after--BorderBottomColor: transparent;
+  --pf-v5-c-form-control--m-warning--after--BorderBottomColor: transparent;
   --pf-v5-c-form-control--m-disabled--BackgroundColor: var(--lh-disabled-bg);
   --pf-v5-c-form-control--m-disabled--Color: var(--lh-muted);
-  /* The ::after state underline keeps working: hover/focus follow the (crimson)
-   * global primary color, m-error/m-warning/m-success follow the status globals,
-   * readonly and disabled keep their PatternFly colours. */
-  border-radius: var(--lh-radius-md);
+  border-radius: var(--lh-radius-input);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control:hover:not(.pf-m-disabled) {
+  --pf-v5-c-form-control--before--BorderTopColor: var(--lh-input-border-hover);
+  --pf-v5-c-form-control--before--BorderRightColor: var(
+    --lh-input-border-hover
+  );
+  --pf-v5-c-form-control--before--BorderBottomColor: var(
+    --lh-input-border-hover
+  );
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--lh-input-border-hover);
+}
+
+/* Focus: all four borders crimson plus the glow (box-shadow is a root literal,
+ * PatternFly has no focus shadow variable). Readonly fields get the same treatment
+ * through this rule; the readonly rule below only touches the background and the
+ * ::after underline colours, so it cannot override the focus borders. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control:focus-within,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control:focus-within:hover {
+  --pf-v5-c-form-control--before--BorderTopColor: var(--lh-crimson);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--lh-crimson);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--lh-crimson);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--lh-crimson);
+  box-shadow: var(--lh-focus);
+}
+
+/* Error keeps its danger borders when focused; the glow may stay. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control.pf-m-error,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control.pf-m-error:focus-within,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control.pf-m-error:hover {
+  --pf-v5-c-form-control--before--BorderTopColor: var(--lh-danger);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--lh-danger);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--lh-danger);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--lh-danger);
+  --pf-v5-c-form-control--before--BorderTopWidth: 1.5px;
+  --pf-v5-c-form-control--before--BorderRightWidth: 1.5px;
+  --pf-v5-c-form-control--before--BorderBottomWidth: 1.5px;
+  --pf-v5-c-form-control--before--BorderLeftWidth: 1.5px;
+}
+
+/* Success keeps its success borders when focused. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control.pf-m-success,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control.pf-m-success:focus-within,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control.pf-m-success:hover {
+  --pf-v5-c-form-control--before--BorderTopColor: var(--lh-success);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--lh-success);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--lh-success);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--lh-success);
 }
 
 :root:not(.pf-v5-theme-dark) .pf-v5-c-form-control.pf-m-readonly {
   --pf-v5-c-form-control--BackgroundColor: var(--lh-readonly-bg);
-  --pf-v5-c-form-control--m-readonly--hover--after--BorderBottomColor: var(
-    --lh-crimson
-  );
-  --pf-v5-c-form-control--m-readonly--focus--after--BorderBottomColor: var(
-    --lh-crimson
-  );
-}
-
-/* Textareas keep the softer box radius; :has() stays on the component root */
-:root:not(.pf-v5-theme-dark) .pf-v5-c-form-control:has(> textarea) {
-  border-radius: var(--lh-radius-lg);
+  /* No underline on readonly hover/focus either. */
+  --pf-v5-c-form-control--m-readonly--hover--after--BorderBottomColor: transparent;
+  --pf-v5-c-form-control--m-readonly--focus--after--BorderBottomColor: transparent;
 }
 
 /* Exception: the border lines are drawn on ::before/::after, which PatternFly does not
-   round; no variable exists, so they inherit the root radius. */
+   round; no variable exists, so they inherit the radius (typeaheads and full-width
+   form select toggles). The pill search field has no radius variables either, so the
+   radius is inherited down the chain __main/__text. */
 :root:not(.pf-v5-theme-dark) .pf-v5-c-form-control::before,
 :root:not(.pf-v5-theme-dark) .pf-v5-c-form-control::after,
 :root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead::before,
-:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead::after {
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead::after,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-full-width::before,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-full-width::after,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-text-input-group__main,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-text-input-group__text,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-text-input-group__text::before,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-text-input-group__text::after {
   border-radius: inherit;
 }
 
@@ -441,7 +511,111 @@
 :root:not(.pf-v5-theme-dark) .pf-v5-c-text-input-group {
   --pf-v5-c-text-input-group--BackgroundColor: var(--lh-input-bg);
   --pf-v5-c-text-input-group__text--before--BorderColor: var(--lh-input-border);
+  /* No ::after underline in any state. */
+  --pf-v5-c-text-input-group__text--after--BorderBottomColor: transparent;
+  --pf-v5-c-text-input-group--hover__text--after--BorderBottomColor: transparent;
+  --pf-v5-c-text-input-group__text--focus-within--after--BorderBottomColor: transparent;
   border-radius: var(--lh-radius-pill);
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-text-input-group:hover {
+  --pf-v5-c-text-input-group__text--before--BorderColor: var(
+    --lh-input-border-hover
+  );
+}
+
+/* Search focus: crimson border plus the glow (box-shadow is a root literal). */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-text-input-group:focus-within {
+  --pf-v5-c-text-input-group__text--before--BorderColor: var(--lh-crimson);
+  box-shadow: var(--lh-focus);
+}
+
+/* Typeaheads nest a text-input-group in the toggle; the toggle carries both the
+   surface and the focus style, so the inner group must not paint its pill look
+   or add a second glow. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle .pf-v5-c-text-input-group {
+  --pf-v5-c-text-input-group--BackgroundColor: transparent;
+  --pf-v5-c-text-input-group--m-plain--BackgroundColor: transparent;
+  border-radius: inherit;
+}
+
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-menu-toggle
+  .pf-v5-c-text-input-group:focus-within {
+  box-shadow: none;
+}
+
+/* Exception: the browser draws its default focus ring (an orange outline: auto) on
+   the inner input; PatternFly has no variable for it. Focus is shown by the crimson
+   border and glow on the control root instead. */
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-form-control
+  > :is(input, textarea, select):focus-visible,
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-text-input-group__text-input:focus-visible,
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-menu-toggle.pf-m-typeahead
+  input:focus-visible {
+  outline: none;
+}
+
+/* Exception: a joined input + control button (the user ID field) must read as one
+   control; PatternFly has no variable for the joined radius, so the touching sides
+   are squared via context selectors on the component roots. */
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-input-group__item:has(
+    + .pf-v5-c-input-group__item > .pf-v5-c-button.pf-m-control
+  )
+  > .pf-v5-c-form-control {
+  border-radius: var(--lh-radius-input) 0 0 var(--lh-radius-input);
+}
+
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-input-group__item
+  + .pf-v5-c-input-group__item
+  > .pf-v5-c-button.pf-m-control {
+  --pf-v5-c-button--BorderRadius: 0 var(--lh-radius-input)
+    var(--lh-radius-input) 0;
+  --pf-v5-c-button--m-control--after--BorderTopColor: var(--lh-input-border);
+  --pf-v5-c-button--m-control--after--BorderRightColor: var(--lh-input-border);
+  --pf-v5-c-button--m-control--after--BorderBottomColor: var(--lh-input-border);
+  --pf-v5-c-button--m-control--after--BorderLeftColor: var(--lh-input-border);
+  --pf-v5-c-button--m-control--after--BorderWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-button--m-control--hover--after--BorderBottomColor: var(
+    --lh-input-border
+  );
+  --pf-v5-c-button--m-control--focus--after--BorderBottomColor: var(
+    --lh-input-border
+  );
+  --pf-v5-c-button--m-control--active--after--BorderBottomColor: var(
+    --lh-input-border
+  );
+  --pf-v5-c-button--m-control--m-expanded--after--BorderBottomColor: var(
+    --lh-input-border
+  );
+  --pf-v5-c-button--m-control--hover--after--BorderBottomWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-button--m-control--focus--after--BorderBottomWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-button--m-control--active--after--BorderBottomWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-button--m-control--m-expanded--after--BorderBottomWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-button--m-control--BackgroundColor: var(--lh-input-bg);
+}
+
+/* The button border is drawn on ::after, which PatternFly squares with a literal. */
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-input-group__item
+  + .pf-v5-c-input-group__item
+  > .pf-v5-c-button.pf-m-control::after {
+  border-radius: inherit;
 }
 
 /* ---------- 11. Menu toggles, menus, dropdowns, selects ---------- */
@@ -458,7 +632,9 @@
   --pf-v5-c-menu-toggle--before--BorderLeftColor: var(--lh-control-border);
   --pf-v5-c-menu-toggle--after--BorderBottomColor: transparent;
   --pf-v5-c-menu-toggle--hover--after--BorderBottomColor: transparent;
-  --pf-v5-c-menu-toggle--expanded--after--BorderBottomColor: transparent;
+  --pf-v5-c-menu-toggle--focus--after--BorderBottomColor: transparent;
+  --pf-v5-c-menu-toggle--active--after--BorderBottomColor: transparent;
+  --pf-v5-c-menu-toggle--m-expanded--after--BorderBottomColor: transparent;
   --pf-v5-c-menu-toggle--m-primary--BackgroundColor: var(--lh-crimson);
   --pf-v5-c-menu-toggle--m-primary--Color: var(--lh-on-accent);
 }
@@ -467,13 +643,49 @@
   --pf-v5-c-menu-toggle--BackgroundColor: transparent;
 }
 
-/* Typeahead selects are text fields: same radius and full border as inputs. */
-:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead {
-  --pf-v5-c-menu-toggle--BorderRadius: var(--lh-radius-md);
+/* Typeahead selects and full-width form select toggles are text-field-like
+   controls: same radius, background and full border as inputs, with no ::after
+   underline in any state. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-full-width {
+  --pf-v5-c-menu-toggle--BorderRadius: var(--lh-radius-input);
+  --pf-v5-c-menu-toggle--BackgroundColor: var(--lh-input-bg);
+  --pf-v5-c-menu-toggle--hover--BackgroundColor: var(--lh-input-bg);
+  --pf-v5-c-menu-toggle--m-expanded--BackgroundColor: var(--lh-input-bg);
+  --pf-v5-c-menu-toggle--focus--BackgroundColor: var(--lh-input-bg);
+  --pf-v5-c-menu-toggle--before--BorderTopColor: var(--lh-input-border);
+  --pf-v5-c-menu-toggle--before--BorderRightColor: var(--lh-input-border);
+  --pf-v5-c-menu-toggle--before--BorderBottomColor: var(--lh-input-border);
+  --pf-v5-c-menu-toggle--before--BorderLeftColor: var(--lh-input-border);
   --pf-v5-c-menu-toggle--before--BorderBottomWidth: var(
     --pf-v5-global--BorderWidth--sm
   );
   --pf-v5-c-menu-toggle--after--BorderBottomColor: transparent;
+}
+
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead:hover,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-full-width:hover {
+  --pf-v5-c-menu-toggle--before--BorderTopColor: var(--lh-input-border-hover);
+  --pf-v5-c-menu-toggle--before--BorderRightColor: var(--lh-input-border-hover);
+  --pf-v5-c-menu-toggle--before--BorderBottomColor: var(
+    --lh-input-border-hover
+  );
+  --pf-v5-c-menu-toggle--before--BorderLeftColor: var(--lh-input-border-hover);
+}
+
+/* Typeahead focus (and expanded): all four borders crimson plus the glow
+   (box-shadow is a root literal). Full-width form select toggles are plain
+   buttons, so they use :focus-visible instead of :focus-within. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead:focus-within,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-typeahead.pf-m-expanded,
+:root:not(.pf-v5-theme-dark) .pf-v5-c-menu-toggle.pf-m-full-width:focus-visible,
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-menu-toggle.pf-m-full-width.pf-m-expanded {
+  --pf-v5-c-menu-toggle--before--BorderTopColor: var(--lh-crimson);
+  --pf-v5-c-menu-toggle--before--BorderRightColor: var(--lh-crimson);
+  --pf-v5-c-menu-toggle--before--BorderBottomColor: var(--lh-crimson);
+  --pf-v5-c-menu-toggle--before--BorderLeftColor: var(--lh-crimson);
+  box-shadow: var(--lh-focus);
 }
 
 /* Light dropdown menus */
@@ -571,6 +783,58 @@
     --lh-glass-bg-faint
   );
   --pf-v5-c-clipboard-copy__text--m-code--FontSize: 12.5px;
+}
+
+/* Exception: the clipboard copy group joins a form control and a control button
+   (the realm name); no variable for the joined radius, so it reads as one control. */
+:root:not(.pf-v5-theme-dark) .pf-v5-c-clipboard-copy .pf-v5-c-form-control {
+  border-radius: var(--lh-radius-input) 0 0 var(--lh-radius-input);
+}
+
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-clipboard-copy
+  .pf-v5-c-button.pf-m-control {
+  --pf-v5-c-button--BorderRadius: 0 var(--lh-radius-input)
+    var(--lh-radius-input) 0;
+  --pf-v5-c-button--m-control--after--BorderTopColor: var(--lh-input-border);
+  --pf-v5-c-button--m-control--after--BorderRightColor: var(--lh-input-border);
+  --pf-v5-c-button--m-control--after--BorderBottomColor: var(--lh-input-border);
+  --pf-v5-c-button--m-control--after--BorderLeftColor: var(--lh-input-border);
+  --pf-v5-c-button--m-control--after--BorderWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-button--m-control--hover--after--BorderBottomColor: var(
+    --lh-input-border
+  );
+  --pf-v5-c-button--m-control--focus--after--BorderBottomColor: var(
+    --lh-input-border
+  );
+  --pf-v5-c-button--m-control--active--after--BorderBottomColor: var(
+    --lh-input-border
+  );
+  --pf-v5-c-button--m-control--m-expanded--after--BorderBottomColor: var(
+    --lh-input-border
+  );
+  --pf-v5-c-button--m-control--hover--after--BorderBottomWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-button--m-control--focus--after--BorderBottomWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-button--m-control--active--after--BorderBottomWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-button--m-control--m-expanded--after--BorderBottomWidth: var(
+    --pf-v5-global--BorderWidth--sm
+  );
+  --pf-v5-c-button--m-control--BackgroundColor: var(--lh-input-bg);
+}
+
+/* The button border is drawn on ::after, which PatternFly squares with a literal. */
+:root:not(.pf-v5-theme-dark)
+  .pf-v5-c-clipboard-copy
+  .pf-v5-c-button.pf-m-control::after {
+  border-radius: inherit;
 }
 
 :root:not(.pf-v5-theme-dark) .pf-v5-c-code-editor {

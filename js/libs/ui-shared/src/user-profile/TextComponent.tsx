@@ -1,4 +1,9 @@
-import { TextInput, TextInputTypes } from "@patternfly/react-core";
+import {
+  TextInput,
+  TextInputTypes,
+  ValidatedOptions,
+} from "@patternfly/react-core";
+import { get } from "lodash-es";
 
 import { UserProfileFieldProps } from "./UserProfileFields";
 import { UserProfileGroup } from "./UserProfileGroup";
@@ -10,6 +15,7 @@ export const TextComponent = (props: UserProfileFieldProps) => {
   const type = inputType.startsWith("html")
     ? (inputType.substring("html".length + 2) as TextInputTypes)
     : "text";
+  const error = get(form.formState.errors, fieldName(attribute.name));
 
   return (
     <UserProfileGroup {...props}>
@@ -31,6 +37,8 @@ export const TextComponent = (props: UserProfileFieldProps) => {
         }
         isDisabled={attribute.readOnly}
         isRequired={isRequired}
+        // Lockhead: lets the Liquid Glass error border show on user-profile fields.
+        validated={error ? ValidatedOptions.error : ValidatedOptions.default}
         defaultValue={attribute.defaultValue}
         {...form.register(fieldName(attribute.name))}
       />
